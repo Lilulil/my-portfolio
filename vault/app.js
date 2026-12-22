@@ -46,11 +46,11 @@ function toggleReadlist(slug){
 /* ---------- komponen ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
 let filterTipe = null, page = 1;
-const PER_PAGE = 20;
+const perPage = () => window.innerWidth < 600 ? 18 : 20;
 const cocok = x => !filterTipe || (filterTipe === '21+' ? x.adult : (x.ty === filterTipe && !x.adult));
 const homeList = () => DATA.filter(cocok);
-const totalPages = () => Math.max(1, Math.ceil(homeList().length / PER_PAGE));
-const gridHTML = () => homeList().slice((page - 1) * PER_PAGE, page * PER_PAGE).map((x,i)=>card(x,i)).join('');
+const totalPages = () => Math.max(1, Math.ceil(homeList().length / perPage()));
+const gridHTML = () => homeList().slice((page - 1) * perPage(), page * perPage()).map((x,i)=>card(x,i)).join('');
 function pagerHTML(){
   const tp = totalPages();
   if (tp <= 1) return '';
@@ -172,7 +172,7 @@ function viewHome(){
 }
 
 /* ---------- view: browse ---------- */
-const PER_BROWSE = 20;
+const perBrowse = () => window.innerWidth < 600 ? 18 : 20;
 const ABAIKAN_TAG = ['Long Strip','Web Comic','Full Color','Adaptation'];
 const GENRE_LIST = (() => {
   const c = {};
@@ -214,9 +214,9 @@ function browsePager(tp){
 }
 function viewBrowse(){
   const semua = filtered();
-  const tp = Math.max(1, Math.ceil(semua.length / PER_BROWSE));
+  const tp = Math.max(1, Math.ceil(semua.length / perBrowse()));
   if (state.page > tp) state.page = tp;
-  const list = semua.slice((state.page - 1) * PER_BROWSE, state.page * PER_BROWSE);
+  const list = semua.slice((state.page - 1) * perBrowse(), state.page * perBrowse());
   const statuses = [['all','Semua'],['ongoing','Ongoing'],['completed','Completed'],['hiatus','Hiatus']];
   const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga'],['21+','21+']];
   const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
@@ -260,9 +260,9 @@ function viewBrowse(){
 }
 function repaintBrowse(){
   const semua = filtered();
-  const tp = Math.max(1, Math.ceil(semua.length / PER_BROWSE));
+  const tp = Math.max(1, Math.ceil(semua.length / perBrowse()));
   if (state.page > tp) state.page = tp;
-  const list = semua.slice((state.page - 1) * PER_BROWSE, state.page * PER_BROWSE);
+  const list = semua.slice((state.page - 1) * perBrowse(), state.page * perBrowse());
   const g = document.getElementById('bgrid'), c = document.getElementById('bcount'), pg = document.getElementById('bpager');
   if (g) g.innerHTML = cards(list);
   if (c) c.textContent = `${semua.length} series ditemukan · halaman ${state.page} dari ${tp}`;
@@ -462,7 +462,7 @@ function bindView(page){
     document.getElementById('bpager').addEventListener('click', e => {
       const b = e.target.closest('[data-bp]');
       if (!b || b.disabled) return;
-      const tp = Math.max(1, Math.ceil(filtered().length / PER_BROWSE));
+      const tp = Math.max(1, Math.ceil(filtered().length / perBrowse()));
       const v = b.dataset.bp;
       const tujuan = v === 'prev' ? state.page - 1 : v === 'next' ? state.page + 1 : Number(v);
       if (tujuan >= 1 && tujuan <= tp && tujuan !== state.page){
@@ -677,6 +677,17 @@ document.addEventListener('click', e => {
   }
 });
 window.addEventListener('hashchange', route);
+let __perLama = perPage();
+let __tResize = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(__tResize);
+  __tResize = setTimeout(() => {
+    const baru = perPage();
+    if (baru === __perLama) return;
+    __perLama = baru;
+    route();
+  }, 180);
+});
 route();
 
 
