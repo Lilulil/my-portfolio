@@ -317,8 +317,12 @@ img{display:block;max-width:100%}
   stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tipo .chip.on{background:#f0b429;color:#33260a;font-weight:600}
 /* badge & baris chapter */
-.card .cover .srcbadge{position:absolute;top:6px;left:6px;z-index:2;font-size:9.5px;font-weight:600;
-  padding:2px 6px;border-radius:5px;background:rgba(10,10,10,.78);color:#e5e5e5}
+.srcbadge{position:absolute;top:6px;left:6px;z-index:3;display:block}
+.cover .srcbadge{top:6px;left:6px}
+.rcover .srcbadge{width:30px;height:21px}
+.cf-media .srcbadge{top:9px;left:9px;width:40px;height:28px}
+.thumb .srcbadge{width:24px;height:17px;top:4px;left:4px}
+.thumb .srcbadge.adult,.rcover .srcbadge.adult,.cf-media .srcbadge.adult{width:auto;height:auto}
 .card .cover .newbadge{position:absolute;top:6px;right:6px;z-index:2;font-size:9px;font-weight:700;
   letter-spacing:.02em;padding:2px 5px;border-radius:5px;background:#f0b429;color:#33260a}
 .card .cover .cornericon{position:absolute;right:6px;bottom:6px;z-index:2;width:20px;height:20px;
@@ -433,7 +437,22 @@ html{scroll-padding-top:104px}
 /* badge bendera & 21+ */
 .srcbadge{font-weight:600;letter-spacing:.02em}
 .srcbadge.flag{width:34px;height:24px;padding:0;border-radius:4px;overflow:hidden;
-  background:#000;box-shadow:0 1px 4px rgba(0,0,0,.55);line-height:0}
+  background:#000;box-shadow:0 1px 5px rgba(0,0,0,.55);line-height:0}
 .srcbadge.flag svg{width:100%;height:100%;display:block}
-.srcbadge.adult{background:#ef4444;color:#fff;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.02em}
+.srcbadge.adult{background:linear-gradient(135deg,#ff3b30,#c81e11);color:#fff;
+  font-size:14px;font-weight:800;line-height:1;padding:6px 10px;border-radius:8px;
+  letter-spacing:.03em;border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 2px 8px rgba(200,30,17,.55)}
+.cf-media .srcbadge.adult{font-size:15px;padding:7px 12px;border-radius:9px}
+.thumb .srcbadge.adult{font-size:10px;padding:3px 5px;border-radius:5px;letter-spacing:0}
+.rcover .srcbadge.adult{font-size:12px;padding:4px 7px;border-radius:6px}
 .chip.adult-chip.is-on{background:#ef4444;color:#fff;border-color:#ef4444}
+
+/* ukuran badge per tempat (menang urutan) */
+
+
+
+.cover .srcbadge.flag{width:34px;height:24px}
+.cf-media .srcbadge.flag{width:40px;height:28px;top:9px;left:9px}
+.rcover .srcbadge.flag{width:30px;height:21px;top:5px;left:5px}
+.thumb .srcbadge.flag{width:24px;height:17px;top:4px;left:4px}

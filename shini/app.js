@@ -4,34 +4,26 @@ const BENDERA = {
   Manhua:`<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#de2910"/><path d="M5.4 2.6l.95 2.55 2.55.1-2 1.6.72 2.5-2.22-1.5-2.2 1.5.7-2.5-2-1.6 2.55-.1z" fill="#ffde00"/></svg>`,
   Manga:`<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.2" fill="#bc002d"/></svg>`
 };
+const badge = s => s.adult
+  ? `<span class="srcbadge adult">21+</span>`
+  : `<span class="srcbadge flag" title="${s.ty}">${BENDERA[s.ty]||""}</span>`;
 let filterTipe = null, limitGrid = 20;
 const cocok = s => !filterTipe || (filterTipe==="21+" ? s.adult : (s.ty===filterTipe && !s.adult));
 const gridHTML = () => SERIES.filter(cocok).slice(0, limitGrid).map((s,i)=>card(s,i)).join("");
-const RANK = [...SERIES].sort((a,b)=>b.ch-a.ch).slice(0,7).map(x=>({t:x.t, ch:x.ch, up:x.ty}));
-const BACA = SERIES.slice(0,3).map((x,i)=>({t:x.t, ch:"Chapter "+x.ch, pct:[62,18,88][i%3], ty:x.ty}));
-
+const RANK = [...SERIES].sort((a,b)=>b.ch-a.ch).slice(0,7);
 const HUE = s => { let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))%360; return h; };
-const grad = s => {
-  const h = HUE(s);
-  return `linear-gradient(150deg,hsl(${h} 42% 34%),hsl(${(h+38)%360} 48% 16%) 72%,#141414)`;
-};
-const SEED = {"Pewaris Pedang Naga": "pewaris-pedang-naga","Sekolah Para Iblis": "sekolah-para-iblis-c","Cinta di Balik Topeng": "cinta-di-balik-topeng-c","Akademi Sihir Terlarang": "akademi-sihir-terlarang","Istri Kedua Sang Duke": "istri-kedua-sang-duke-b","Raja Bayangan": "raja-bayangan-c","Detektif Kota Tua": "detektif-kota-tua-e","Gerbang Langit": "gerbang-langit-b","Sang Alkemis Terakhir": "sang-alkemis-terakhir-d","Ksatria Bulan Purnama": "ksatria-bulan-purnama","Pembalap Terakhir": "pembalap-terakhir","Dunia Kedua": "dunia-kedua"};
-const slug = s => SEED[s] || s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const imgOf = o => (o && o.img) ? o.img : null;
-const img = (nama,w,h) => {
-  const hit = SERIES.find(x=>x.t===nama);
-  return (hit && hit.img) ? hit.img : `https://picsum.photos/seed/${slug(nama)}/${w}/${h}`;
-};
-const coverHTML = s => `<div class="cover" style="--g:${grad(s.t)}">
-  <img src="${img(s.t,480,640)}" alt="${s.t}" loading="lazy" decoding="async"></div>`;
-
-const waktu = i => ["4 hr","1 hari","2 hari","1 minggu","1 minggu","2 minggu","3 minggu"][i % 7];
+const grad = s => { const h=HUE(s);
+  return `linear-gradient(150deg,hsl(${h} 42% 34%),hsl(${(h+38)%360} 48% 16%) 72%,#141414)`; };
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const img = (nama,w,h) => { const hit = SERIES.find(x=>x.t===nama);
+  return (hit && hit.img) ? hit.img : `https://picsum.photos/seed/${slug(nama)}/${w}/${h}`; };
+const BACA = SERIES.slice(0,3).map((x,i)=>({...x, chLabel:"Chapter "+x.ch, pct:[62,18,88][i%3]}));
 function card(s, i=0){
   const baru = i < 3;
   return `<article class="card" data-open="${s.t}">
     <div class="cover" style="--g:${grad(s.t)}">
       <img src="${img(s.t,480,640)}" alt="${s.t}" loading="lazy" decoding="async">
-      ${s.adult?`<span class="srcbadge adult">21+</span>`:`<span class="srcbadge flag" title="${s.ty}">${BENDERA[s.ty]||""}</span>`}
+      ${badge(s)}
       ${baru?`<span class="newbadge">BARU</span>`:""}
       <span class="cornericon"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg></span>
     </div>
@@ -47,7 +39,7 @@ function heroSlide(s){
     <span class="cf-glow" style="--glow:${glow}"></span>
     <div class="cf-media" style="--g:${grad(s.t)}">
       <img src="${img(s.t,420,560)}" alt="${s.t}" loading="lazy" decoding="async">
-      <span class="cf-badge">${s.ty}</span>
+      ${badge(s)}
     </div>
     <div class="cf-caption"><b>${s.t}</b><div class="tiny">${s.ty} · Ch. ${s.ch}</div></div>
   </div></div>`;
@@ -63,9 +55,9 @@ const views = {
       <div class="chips rank-tabs">${["Rekomendasi","Rank Harian","Rank Mingguan","Rank All Time"]
         .map((c,i)=>`<button class="chip ${i?"":"on"}">${c}</button>`).join("")}</div>
       <div class="rank-row">${RANK.map((b,i)=>`<article class="rcard" data-open="${b.t}">
-        <div class="rcover" style="--g:${grad(b.t)}"><img src="${img(b.t,300,400)}" alt="" loading="lazy"></div>
+        <div class="rcover" style="--g:${grad(b.t)}"><img src="${img(b.t,300,400)}" alt="" loading="lazy">${badge(b)}</div>
         <div class="rmeta"><span class="rnum">${i+1}</span>
-        <div class="rtext"><b>${b.t}</b><div class="tiny">Ch. ${b.ch} · ${b.up}</div></div></div></article>`).join("")}</div>
+        <div class="rtext"><b>${b.t}</b><div class="tiny">Ch. ${b.ch} · ${b.ty}</div></div></div></article>`).join("")}</div>
       <div class="rank-nav">
         <button class="rnav" data-r="-1" aria-label="Sebelumnya" disabled>
           <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -74,8 +66,8 @@ const views = {
       </div>
     </section>
     <div class="cont" style="padding-top:20px">${BACA.map(b=>`<div class="cont-card" data-open="${b.t}">
-      <div class="thumb" style="--g:${grad(b.t)}"><img src="${img(b.t,120,160)}" alt="" loading="lazy"></div>
-      <div class="cont-info"><b>${b.t}</b><div class="tiny">${b.ch}</div>
+      <div class="thumb" style="--g:${grad(b.t)}"><img src="${img(b.t,120,160)}" alt="" loading="lazy">${badge(b)}</div>
+      <div class="cont-info"><b>${b.t}</b><div class="tiny">${b.chLabel}</div>
       <div class="bar"><i style="width:${b.pct}%"></i></div></div></div>`).join("")}</div>
     <section class="sec"><div class="chips rank-tabs tipo" id="tipoTabs">
       <button class="chip is-on" data-f="" aria-pressed="true">Semua</button>
@@ -102,8 +94,8 @@ const views = {
     <div class="chips">${["Riwayat","Bookmark","Antrean"].map((c,i)=>
       `<button class="chip ${i?"":"on"}">${c}</button>`).join("")}</div>
     <div class="rows">${BACA.map(b=>`<div class="row" data-open="${b.t}">
-      <div class="thumb" style="--g:${grad(b.t)}"><img src="${img(b.t,120,160)}" alt="" loading="lazy"></div>
-      <div class="row-main"><b>${b.t}</b><div class="tiny">${b.ch} · ${b.pct}% terbaca</div>
+      <div class="thumb" style="--g:${grad(b.t)}"><img src="${img(b.t,120,160)}" alt="" loading="lazy">${badge(b)}</div>
+      <div class="row-main"><b>${b.t}</b><div class="tiny">${b.chLabel} · ${b.pct}% terbaca</div>
       <div class="bar"><i style="width:${b.pct}%"></i></div></div>
       <div class="chev">›</div></div>`).join("")}</div>`,
 
