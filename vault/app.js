@@ -44,9 +44,30 @@ function toggleReadlist(slug){
 
 /* ---------- komponen ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
-let filterTipe = null, limitGrid = 20;
+let filterTipe = null, page = 1;
+const PER_PAGE = 20;
 const cocok = x => !filterTipe || (filterTipe === '21+' ? x.adult : (x.ty === filterTipe && !x.adult));
-const gridHTML = () => DATA.filter(cocok).slice(0, limitGrid).map((x,i)=>card(x,i)).join('');
+const homeList = () => DATA.filter(cocok);
+const totalPages = () => Math.max(1, Math.ceil(homeList().length / PER_PAGE));
+const gridHTML = () => homeList().slice((page - 1) * PER_PAGE, page * PER_PAGE).map((x,i)=>card(x,i)).join('');
+function pagerHTML(){
+  const tp = totalPages();
+  if (tp <= 1) return '';
+  const nums = Array.from({length: tp}, (_,i) => i + 1);
+  return `<button class="pg-arrow" data-pg="prev" aria-label="Halaman sebelumnya"${page === 1 ? ' disabled' : ''}>‹</button>` +
+    nums.map(n => `<button class="pg-num${n === page ? ' on' : ''}" data-pg="${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>`).join('') +
+    `<button class="pg-arrow" data-pg="next" aria-label="Halaman berikutnya"${page === tp ? ' disabled' : ''}>›</button>`;
+}
+function repaintGrid(scrollTo){
+  const g = document.getElementById('homegrid');
+  if (g) g.innerHTML = gridHTML();
+  const p = document.getElementById('pager');
+  if (p) p.innerHTML = pagerHTML();
+  if (scrollTo && g){
+    const y = g.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({top: y, behavior: 'smooth'});
+  }
+}
 const pillRow = x => `<div class="crow">
       <span class="cpill ch-pill">Chapter ${x.ch || '—'}</span>
       <span class="cpill rate-pill">${STAR}${x.rating ? x.rating.toFixed(1) : '—'}</span>
@@ -133,7 +154,7 @@ function viewHome(){
       </div>
     </section>
     <div class="grid" id="homegrid">${gridHTML()}</div>
-    <div class="more-wrap"><button class="more" id="btnMore">Muat lainnya</button></div>
+    <nav class="pager" id="pager" aria-label="Halaman daftar komik">${pagerHTML()}</nav>
     <section class="sec is-off">
       <div class="sechead"><h2>Populer</h2><span class="more">Berdasarkan follower</span></div>
       ${cards(popular)}
@@ -423,19 +444,19 @@ document.addEventListener('click', e => {
     document.querySelectorAll('#tipoTabs .chip').forEach(c => { const on = c === tf;
       c.classList.toggle('is-on', on); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     filterTipe = tf.dataset.f || null;
-    limitGrid = 20;
-    const g = document.getElementById('homegrid');
-    if (g) g.innerHTML = gridHTML();
-    const btn = document.getElementById('btnMore');
-    if (btn) btn.style.display = DATA.filter(cocok).length > limitGrid ? '' : 'none';
+    page = 1;
+    repaintGrid(false);
     return;
   }
-  if (e.target.closest('#btnMore')){
-    const g = document.getElementById('homegrid');
-    limitGrid += 20;
-    if (g) g.innerHTML = gridHTML();
-    const btn = document.getElementById('btnMore');
-    if (btn && DATA.filter(cocok).length <= limitGrid) btn.style.display = 'none';
+  const pg = e.target.closest('#pager [data-pg]');
+  if (pg && !pg.disabled){
+    const tp = totalPages();
+    const v = pg.dataset.pg;
+    const tujuan = v === 'prev' ? page - 1 : v === 'next' ? page + 1 : Number(v);
+    if (tujuan >= 1 && tujuan <= tp && tujuan !== page){
+      page = tujuan;
+      repaintGrid(true);
+    }
     return;
   }
   const rt = e.target.closest('#rankTabs .chip');

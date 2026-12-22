@@ -520,3 +520,22 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
   color:#fff;font-size:14px;font-weight:500;cursor:pointer}
 .more:hover{background:#242424;border-color:#3a3a3a}
 @media (max-width:700px){ .chips.tipo{justify-content:flex-start} }
+
+/* pagination daftar komik */
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:26px 0 10px}
+.pager button{font-family:Rubik,Inter,system-ui,sans-serif;min-width:38px;height:38px;padding:0 12px;
+  border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#111a2b;color:#dbe2f2;
+  font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .18s,border-color .18s,transform .12s}
+.pager button:hover:not(:disabled){border-color:rgba(79,140,255,.6);background:#16233b;color:#fff}
+.pager button:active:not(:disabled){transform:translateY(1px)}
+.pager button.on{background:linear-gradient(180deg,#6aa7ff 0%,#3b82f6 55%,#2f6fe0 100%);
+  color:#fff;font-weight:800;border-color:rgba(255,255,255,.3);
+  box-shadow:0 0 0 1px rgba(255,255,255,.16) inset,0 6px 18px rgba(79,140,255,.5)}
+.pager button:disabled{opacity:.38;cursor:default;color:#7b8598;background:#0d1422;border-color:rgba(255,255,255,.07)}
+.pager .pg-arrow{font-size:18px;line-height:1;font-weight:500}
+@media (max-width:480px){
+  .pager{gap:6px}
+  .pager button{min-width:33px;height:33px;font-size:13px;padding:0 9px;border-radius:9px}
+  .pager .pg-arrow{font-size:16px}
+}
