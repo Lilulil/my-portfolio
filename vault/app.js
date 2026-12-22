@@ -350,27 +350,49 @@ function viewSeries(slug){
 }
 
 /* ---------- view: reader ---------- */
+function halamanContoh(x, i, total){
+  const h = hue(x.t), v = 16 + (i % 4) * 3;
+  const panel = (px, py, w, hh, k) => `<rect x="${px}" y="${py}" width="${w}" height="${hh}" rx="8" fill="hsl(${(h + k * 12) % 360} 22% ${v + k * 4}%)"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200"><rect width="800" height="1200" fill="hsl(${h} 16% ${v - 6}%)"/>
+    ${panel(40, 40, 720, 300, 0)}${panel(40, 360, 340, 420, 1)}${panel(420, 360, 340, 420, 2)}
+    ${panel(40, 800, 720, 220, 3)}
+    <text x="400" y="1120" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" fill="rgba(255,255,255,.5)">Halaman ${i} / ${total} · contoh</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
 function viewReader(slug, ch){
   const x = bySlug(slug);
-  if (!x) return `<div class="empty">Komik tidak ditemukan.</div>`;
-  const n = Math.max(1, Number(ch) || 1);
-  const prev = n < x.ch ? n + 1 : null;
-  const next = n > 1 ? n - 1 : null;
-  const pages = Array.from({length: 4}, () => `<img src="${x.img}" alt="Halaman" loading="lazy">`).join('');
+  if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="#/browse">Lihat daftar</a></div>`;
+  const total = Math.max(1, x.ch || 1);
+  const n = Math.min(total, Math.max(1, Number(ch) || 1));
+  const dalam = n > 1 ? n - 1 : null;            // chapter sebelumnya
+  const seterus = n < total ? n + 1 : null;        // chapter berikutnya
+  const jml = 8;
+  const pages = Array.from({length: jml}, (_, i) => `<img src="${halamanContoh(x, i + 1, jml)}" alt="Halaman ${i + 1}" loading="lazy" width="800" height="1200">`).join('');
+  const opsi = Array.from({length: Math.min(total, 200)}, (_, i) => total - i);
   return `
-    <div class="reader">
+    <div class="reader" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
-        <a href="#/manga/${slug}" class="ghost" style="height:34px;display:grid;place-items:center;padding:0 12px;border-radius:8px;font-size:12.5px">← Detail</a>
-        <b>${esc(x.t)} · Ch. ${n}</b>
-        <select aria-label="Pilih chapter">
-          ${Array.from({length: Math.min(30, Math.max(1, x.ch))}, (_,i) => {
-            const c = x.ch - i; return `<option value="${c}"${c===n?' selected':''}>Chapter ${c}</option>`; }).join('')}
-        </select>
+        <a class="rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+        <div class="rtitle"><b>${esc(x.t)}</b><span>Chapter ${n}${total > 1 ? ` / ${total}` : ''}</span></div>
+        <div class="rctrls">
+          ${dalam ? `<a class="ricon" href="#/read/${slug}/${dalam}" aria-label="Chapter ${dalam} (sebelumnya)" title="Chapter sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>` : `<button class="ricon" disabled aria-label="Chapter sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>`}
+          <select id="rch" aria-label="Pilih chapter">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
+          ${seterus ? `<a class="ricon" href="#/read/${slug}/${seterus}" aria-label="Chapter ${seterus} (berikutnya)" title="Chapter berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="ricon" disabled aria-label="Chapter berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`}
+          <button class="ricon" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter">
+            <svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg></button>
+        </div>
       </div>
-      <div class="pages">${pages}</div>
-      <div class="rnav">
-        ${prev ? `<a href="#/read/${slug}/${prev}">‹ Chapter ${prev}</a>` : '<span></span>'}
-        ${next ? `<a href="#/read/${slug}/${next}">Chapter ${next} ›</a>` : '<span></span>'}
+      <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
+      <div class="pages" id="rpages">${pages}</div>
+      <div class="rend">
+        <div class="rend-kiri">
+          ${seterus ? `<a class="rend-btn" href="#/read/${slug}/${seterus}"><span>Chapter berikutnya</span><b>Ch. ${seterus}</b></a>` : `<span class="rend-hab">Chapter terakhir</span>`}
+        </div>
+        <div class="rend-kanan">
+          ${dalam ? `<a class="rend-btn ghost" href="#/read/${slug}/${dalam}"><span>Sebelumnya</span><b>Ch. ${dalam}</b></a>` : ''}
+          <a class="rend-btn ghost" href="#/manga/${slug}"><span>Kembali</span><b>Detail seri</b></a>
+        </div>
       </div>
     </div>`;
 }
@@ -400,6 +422,7 @@ function viewProfile(){
 
 /* ---------- router ---------- */
 function route(){
+  if (document.__rkey){ document.removeEventListener('keydown', document.__rkey); document.__rkey = null; }
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/').filter(Boolean);
   let html = '', crumb = 'home';
@@ -472,6 +495,37 @@ function bindView(page){
         window.scrollTo({top: y, behavior: 'smooth'});
       }
     });
+  }
+  if (page === 'read'){
+    const el = document.querySelector('.reader');
+    if (el){
+      const slug = el.dataset.slug, n = Number(el.dataset.ch);
+      const x = bySlug(slug);
+      try { localStorage.setItem('kvlt:last', JSON.stringify({slug, ch: n, t: Date.now()})); } catch(e){}
+      const sel = document.getElementById('rch');
+      if (sel) sel.addEventListener('change', () => { location.hash = `#/read/${slug}/${sel.value}`; });
+      const prog = document.getElementById('rprog');
+      const halaman = document.getElementById('rpages');
+      if (prog && halaman){
+        const ukur = () => {
+          const r = halaman.getBoundingClientRect(), vh = innerHeight;
+          const total2 = r.height - vh + 200;
+          const lewat = Math.min(1, Math.max(0, (-r.top + 160) / Math.max(1, total2)));
+          prog.style.width = Math.round(lewat * 100) + '%';
+        };
+        window.addEventListener('scroll', ukur, {passive: true});
+        ukur();
+      }
+      const lapor = document.getElementById('rLapor');
+      if (lapor) lapor.addEventListener('click', () => bukaLapor('rusak', `${x ? x.t : ''} · Chapter ${n}`));
+      const kunci = e => {
+        if (e.target.closest('input,textarea,select')) return;
+        if (e.key === 'ArrowLeft' && x && n > 1) location.hash = `#/read/${slug}/${n - 1}`;
+        if (e.key === 'ArrowRight' && x && n < (x.ch || 1)) location.hash = `#/read/${slug}/${n + 1}`;
+      };
+      document.addEventListener('keydown', kunci);
+      document.__rkey = kunci;
+    }
   }
   if (page === 'manga'){
     document.querySelectorAll('#dtabs button').forEach(b => b.addEventListener('click', () => {
