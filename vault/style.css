@@ -810,3 +810,17 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
 }
 
 .rend-btn.alt:hover{border-color:rgba(79,140,255,.55)}
+
+/* reader mode penuh: halaman mengisi lebar layar */
+body:has(.reader) main{max-width:none;padding-left:0;padding-right:0}
+.reader{max-width:none;width:100%;margin:0;padding:0}
+.reader .rtool{max-width:none;padding-left:22px;padding-right:22px}
+.reader .rbar{margin-left:22px;margin-right:22px}
+.reader .pages{background:#05070c;display:flex;flex-direction:column;align-items:center}
+.reader .pages img{width:100%;max-width:100%;height:auto;border-radius:0;margin:0;display:block}
+.reader .rend{max-width:var(--max);margin-left:auto;margin-right:auto;padding:0 22px}
+@media (max-width:700px){
+  .reader .rtool{padding-left:14px;padding-right:14px}
+  .reader .rbar{margin-left:14px;margin-right:14px}
+  .reader .rend{padding:0 14px}
+}
