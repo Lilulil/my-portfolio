@@ -1036,3 +1036,14 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
   .rend-home svg{width:17px;height:17px}
   .chmenu{bottom:calc(96px + env(safe-area-inset-bottom));width:min(210px,60vw);max-height:290px}
 }
+
+/* endnav: Prev kiri, Next kanan, Chapter + home di tengah */
+.rend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
+.rend-tengah{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+@media (max-width:700px){
+  .rend{gap:8px;padding:0 12px}
+  .rend .rend-btn{flex:0 0 40px;width:40px;min-width:40px;padding:0}
+  .rend-tengah{gap:6px}
+  .rend-sel{flex:0 0 auto;width:auto;min-width:104px;max-width:150px;padding:0 10px}
+  .rend-home{flex:0 0 38px}
+}

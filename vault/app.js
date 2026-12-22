@@ -455,7 +455,11 @@ function bukaChm(slug, n, total){
   chmEl.innerHTML = Array.from({length: total}, (_, i) => total - i)
     .map(c => `<a role="option" href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-selected="true"' : ''}>Chapter ${c}</a>`).join('');
   chmEl.classList.add('open');
-  const btn = document.getElementById('rChBtn'); if (btn) btn.setAttribute('aria-expanded', 'true');
+  const btn = document.getElementById('rChBtn'); if (btn){
+    btn.setAttribute('aria-expanded', 'true');
+    const bar = btn.closest('.rend') || btn;
+    chmEl.style.bottom = Math.max(12, Math.round(innerHeight - bar.getBoundingClientRect().top + 10)) + 'px';
+  }
   const aktif = chmEl.querySelector('.on'); if (aktif) aktif.scrollIntoView({block: 'center'});
 }
 document.addEventListener('click', e => {
@@ -577,8 +581,10 @@ function viewReader(slug, ch){
       <div class="pages" id="rpages">${pages}</div>
       <div class="rend">
         ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</a>` : `<button class="rend-btn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</button>`}
-        <button type="button" class="rend-sel" id="rChBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+        <div class="rend-tengah">
+          <button type="button" class="rend-sel" id="rChBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+        </div>
         ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="rend-btn next" type="button" disabled>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}
       </div>
       <div class="rbotbar">
