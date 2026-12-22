@@ -711,7 +711,8 @@ function bindView(page){
       const pgEl = document.getElementById('rpages');
       if (pgEl) pgEl.addEventListener('click', e => {
         if (!RSET.klik || !el.classList.contains('mode-strip') || e.target.closest('a,button')) return;
-        window.scrollBy({top: Math.round(innerHeight * .88), behavior: 'smooth'});
+        const arah = e.clientY < innerHeight / 2 ? -1 : 1;
+        window.scrollBy({top: arah * Math.round(innerHeight * .88), behavior: 'smooth'});
       });
       window.addEventListener('scroll', ukur, {passive: true});
       document.__rscroll = ukur;
