@@ -2,8 +2,28 @@ const DATA = (window.SHINI || []).map(x => ({...x, slug: x.t.toLowerCase().repla
 const app = document.getElementById('app');
 const LS = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
+const AUTH = {
+  user: () => LS.get('kvlt:user', null),
+  akun: () => LS.get('kvlt:akun', []),
+  masuk(u){ LS.set('kvlt:user', u); },
+  keluar(){ LS.del('kvlt:user'); }
+};
+function segarkanMasuk(){
+  const u = AUTH.user(), b = document.getElementById('btnMasuk');
+  if (!b) return;
+  if (u){
+    b.classList.add('is-masuk');
+    b.innerHTML = `<span class="av-mini">${esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase())}</span><span class="nm">${esc(u.nama || 'Pembaca')}</span>`;
+    b.title = u.email || '';
+  } else {
+    b.classList.remove('is-masuk');
+    b.textContent = 'Masuk';
+    b.title = '';
+  }
+}
 const BENDERA = {
   Manhwa:`<img src="img/flags/kr.png" alt="Korea" loading="lazy">`,
   Manhua:`<img src="img/flags/cn.png" alt="China" loading="lazy">`,
@@ -612,15 +632,59 @@ function viewBookmarks(){
 }
 function viewProfile(){
   const bm = bookmarks().length, rl = readlist().length;
+  const u = AUTH.user();
+  const av = u ? esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase()) : 'P';
   return `
-    <div class="prof">
-      <div class="av">P</div>
-      <div><h2>Pembaca</h2><div style="color:var(--mut);font-size:12.5px">Belum masuk · data tersimpan di perangkat ini</div></div>
+    <div class="prof ${u ? 'is-masuk' : ''}">
+      <div class="av">${av}</div>
+      <div class="prof-txt">
+        <h2>${u ? esc(u.nama || 'Pembaca') : 'Pembaca'}</h2>
+        <div class="prof-sub">${u ? esc(u.email || '') : 'Belum masuk · data tersimpan di perangkat ini'}</div>
+      </div>
+      ${u
+        ? `<button type="button" class="prof-btn" id="btnKeluar">Keluar</button>`
+        : `<a class="prof-btn solid" href="#/masuk">Masuk</a>`}
     </div>
     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${bm}</div>Bookmark</div>
       <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${rl}</div>Readlist</div>
     </div>`;
+}
+
+function viewMasuk(tab){
+  const daftar = tab === 'daftar';
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="auth-logo" aria-hidden="true">KV</span>
+        <h1>${daftar ? 'Buat akun Vault' : 'Masuk ke Vault'}</h1>
+        <p>${daftar ? 'Simpan bookmark & readlist kamu — baca lanjut kapan aja.' : 'Lanjut baca, simpan bookmark, dan rapiin readlist kamu.'}</p>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <a href="#/masuk" role="tab" aria-selected="${!daftar}" class="${!daftar ? 'on' : ''}">Masuk</a>
+        <a href="#/masuk/daftar" role="tab" aria-selected="${daftar}" class="${daftar ? 'on' : ''}">Daftar</a>
+      </div>
+      <form class="auth-form" id="authForm" novalidate>
+        ${daftar ? `<div class="lapor-f"><label for="authNama">Nama</label><input id="authNama" placeholder="Nama panggilan" autocomplete="name"></div>` : ''}
+        <div class="lapor-f"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="nama@email.com" autocomplete="email" inputmode="email"></div>
+        <div class="lapor-f"><label for="authPw">Password</label>
+          <div class="auth-pw">
+            <input id="authPw" type="password" placeholder="Minimal 6 karakter" autocomplete="${daftar ? 'new-password' : 'current-password'}">
+            <button type="button" class="auth-mata" id="authMata" aria-label="Tampilkan password" title="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+          </div>
+        </div>
+        <span class="lapor-err" id="authErr" role="alert"></span>
+        <button type="submit" class="auth-kirim">${daftar ? 'Buat akun' : 'Masuk'}</button>
+      </form>
+      <div class="auth-alt"><span>atau</span></div>
+      <button type="button" class="auth-google" id="authGoogle">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 01-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2z" fill="#4285f4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0012 22z" fill="#34a853"/><path d="M6.4 14a6 6 0 010-3.9V7.5H3.1a10 10 0 000 9l3.3-2.5z" fill="#fbbc05"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 003.1 7.5l3.3 2.6C7.2 7.6 9.4 5.9 12 5.9z" fill="#ea4335"/></svg>
+        Lanjut dengan Google
+      </button>
+      <p class="auth-note">Prototipe — akun disimpan lokal di perangkat ini.</p>
+    </div>
+  </div>`;
 }
 
 /* ---------- router ---------- */
@@ -642,6 +706,7 @@ function route(){
     html = viewBrowse(); crumb = 'browse'; }
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
+  else if (p[0] === 'masuk'){ html = viewMasuk(p[1]); crumb = ''; }
   else if (p[0] === 'manga' && p[1]){ if (state.seriesSlug !== p[1]){ state.seriesSlug = p[1]; state.tab = 'overview'; } html = viewSeries(p[1]); crumb = 'browse'; }
   else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
   else html = viewHome();
@@ -649,9 +714,62 @@ function route(){
   document.querySelectorAll('#topnav a,#botnav a').forEach(a => { const aktif = a.dataset.r === crumb; a.classList.toggle('on', aktif); if (aktif) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo({top:0, left:0, behavior:'instant'});
   if (!p.length) wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
+  segarkanMasuk();
   bindView(p[0]);
 }
 function bindView(page){
+  if (page === 'masuk'){
+    const f = document.getElementById('authForm');
+    const daftar = !!document.getElementById('authNama');
+    const err = document.getElementById('authErr');
+    const pw = document.getElementById('authPw');
+    const emailInp = document.getElementById('authEmail');
+    document.getElementById('authMata').addEventListener('click', () => {
+      const lihat = pw.type === 'password';
+      pw.type = lihat ? 'text' : 'password';
+      document.getElementById('authMata').setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Tampilkan password');
+    });
+    pw.addEventListener('input', () => { err.textContent = ''; pw.classList.remove('galat'); });
+    emailInp.addEventListener('input', () => { err.textContent = ''; emailInp.classList.remove('galat'); });
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const namaInp = daftar ? document.getElementById('authNama') : null;
+      const nama = namaInp ? namaInp.value.trim() : '';
+      const email = emailInp.value.trim().toLowerCase();
+      const pass = pw.value;
+      err.textContent = ''; emailInp.classList.remove('galat'); pw.classList.remove('galat');
+      if (daftar && nama.length < 2){ err.textContent = 'Nama minimal 2 karakter.'; namaInp.classList.add('galat'); namaInp.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = 'Format email belum benar.'; emailInp.classList.add('galat'); emailInp.focus(); return; }
+      if (pass.length < 6){ err.textContent = 'Password minimal 6 karakter.'; pw.classList.add('galat'); pw.focus(); return; }
+      const akun = AUTH.akun();
+      if (daftar){
+        if (akun.some(a => a.email === email)){ err.textContent = 'Email ini sudah terdaftar — coba masuk.'; emailInp.classList.add('galat'); emailInp.focus(); return; }
+        akun.push({ nama, email, pw: pass });
+        LS.set('kvlt:akun', akun);
+        AUTH.masuk({ nama, email });
+        toast(`Akun dibuat — selamat datang, ${nama}`);
+      } else {
+        const ada = akun.find(a => a.email === email);
+        if (!ada){ err.textContent = 'Email belum terdaftar — daftar dulu.'; emailInp.classList.add('galat'); emailInp.focus(); return; }
+        if (ada.pw !== pass){ err.textContent = 'Password salah.'; pw.classList.add('galat'); pw.focus(); return; }
+        AUTH.masuk({ nama: ada.nama, email });
+        toast(`Selamat datang lagi, ${ada.nama}`);
+      }
+      location.hash = '#/profile';
+      segarkanMasuk();
+    });
+    document.getElementById('authGoogle').addEventListener('click', () => {
+      AUTH.masuk({ nama: 'Pembaca Demo', email: 'demo@vault.local' });
+      toast('Masuk dengan Google (demo)');
+      location.hash = '#/profile';
+      segarkanMasuk();
+    });
+    return;
+  }
+  if (page === 'profile'){
+    const kl = document.getElementById('btnKeluar');
+    if (kl) kl.addEventListener('click', () => { AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); route(); });
+  }
   if (page === 'browse'){
     const q = document.getElementById('bq'), sort = document.getElementById('bsort');
     const st = document.getElementById('bstatus'), ty = document.getElementById('btype');
@@ -985,7 +1103,8 @@ document.addEventListener('click', e => {
     else toast(url);
     return;
   }
-  if (e.target.closest('#btnMasuk')){ toast('Login belum aktif di prototipe'); return; }
+  if (e.target.closest('#btnMasuk')){ location.hash = AUTH.user() ? '#/profile' : '#/masuk'; return; }
+  if (e.target.closest('#btnKeluar')){ AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); location.hash = '#/profile'; return; }
   if (e.target.closest('#btnPremium')){ openPremium(); return; }
   if (e.target.id === 'veil'){ closeModal(); }
   const per = e.target.closest('[data-periode]');

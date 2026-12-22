@@ -1462,3 +1462,77 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
   .rbb-ch svg{width:20px;height:20px}
   body:has(.reader) .reader{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 }
+
+/* PC: endnav dikecilin dari 2x (120 → 88) */
+@media (min-width:901px){
+  .rend .rend-btn{width:88px;min-width:88px;height:88px;flex:0 0 88px}
+  .rend .rend-btn svg{width:34px;height:34px}
+  .rend-kosong{flex:0 0 88px;width:88px;height:88px}
+  .rend-sel{height:88px;min-width:270px;padding:0 30px;font-size:23px;gap:12px}
+  .rend-sel svg{width:24px;height:24px}
+  .rend-home{width:88px;height:88px}
+  .rend-home svg{width:34px;height:34px}
+}
+
+/* halaman masuk / daftar */
+.auth-wrap{display:flex;justify-content:center;padding:48px 18px 110px}
+.auth-card{width:min(480px,100%);background:linear-gradient(180deg,#0e1626,#0a111f);border:1px solid var(--line2);border-radius:20px;
+  padding:32px;box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.auth-head{text-align:center}
+.auth-logo{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;margin-bottom:14px;
+  background:linear-gradient(160deg,#f6c96f,#dfa93e);color:#1b1204;font-weight:800;font-size:18px;letter-spacing:.02em;
+  box-shadow:0 10px 26px rgba(224,169,62,.3),inset 0 1px 0 rgba(255,255,255,.45)}
+.auth-head h1{margin:0;font-family:var(--serif);font-weight:400;font-size:29px;color:var(--head)}
+.auth-head p{margin:8px 0 0;font-size:13px;color:var(--mut);line-height:1.5}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:22px 0 18px;padding:4px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.auth-tabs a{display:block;text-align:center;padding:9px 8px;border-radius:9px;color:#9aa6bd;text-decoration:none;font-size:13px;font-weight:700}
+.auth-tabs a:hover{color:#e8eefb}
+.auth-tabs a.on{background:linear-gradient(180deg,#4f8cff,#3b74d9);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(79,140,255,.28)}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-pw{position:relative}
+.auth-pw input{padding-right:46px}
+.auth-mata{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;
+  background:transparent;color:#8b93a6;display:grid;place-items:center;cursor:pointer}
+.auth-mata:hover{background:rgba(255,255,255,.07);color:#dfe7f5}
+.auth-mata svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.auth-kirim{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,#5b97ff,#3b74d9);color:#fff;font:inherit;font-size:14.5px;font-weight:800;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px rgba(79,140,255,.3);transition:filter .15s,transform .12s}
+.auth-kirim:hover{filter:brightness(1.07)}
+.auth-kirim:active{transform:scale(.985)}
+.auth-alt{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:#6b7590;font-size:12px}
+.auth-alt::before,.auth-alt::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#e6ecf8;font:inherit;font-size:13.5px;font-weight:600}
+.auth-google:hover{border-color:rgba(79,140,255,.5);background:rgba(255,255,255,.07)}
+.auth-google svg{width:19px;height:19px}
+.auth-note{text-align:center;margin:16px 0 0;font-size:11.5px;color:#66708a}
+
+/* status masuk: header + profil */
+.hact .ghost.is-masuk{display:inline-flex;align-items:center;gap:8px;padding-left:6px}
+.av-mini{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(160deg,#f6c96f,#dfa93e);color:#1b1204;font-size:12px;font-weight:800}
+.prof-txt{flex:1;min-width:0}
+.prof-sub{font-size:12.5px;color:var(--mut);margin-top:3px}
+.prof.is-masuk .av{background:linear-gradient(160deg,#f6c96f,#dfa93e);color:#1b1204;font-weight:800}
+.prof-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 18px;border-radius:10px;text-decoration:none;
+  font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#c6d0e3;cursor:pointer}
+.prof-btn:hover{border-color:rgba(79,140,255,.5);color:#fff}
+.prof-btn.solid{border-color:transparent;background:linear-gradient(180deg,#5b97ff,#3b74d9);color:#fff;box-shadow:0 8px 20px rgba(79,140,255,.28)}
+@media (max-width:520px){ .auth-card{padding:24px 20px} .auth-head h1{font-size:25px} }
+
+/* input halaman masuk ikut tema gelap */
+.auth-form label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8b93a6}
+.auth-form input{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:11px;color:#e9edf6;font:inherit;font-size:14px;
+  padding:12px 13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.auth-form input::placeholder{color:#6b7590}
+.auth-form input:focus{border-color:rgba(79,140,255,.7);box-shadow:0 0 0 3px rgba(79,140,255,.15)}
+.auth-form input.galat{border-color:rgba(255,90,90,.75);box-shadow:0 0 0 3px rgba(255,90,90,.13)}
+.auth-form input:-webkit-autofill{-webkit-text-fill-color:#e9edf6;-webkit-box-shadow:0 0 0 1000px #0b1424 inset;caret-color:#e9edf6}
+
+/* HP: akun di header cukup avatar (nama bikin sesak) */
+@media (max-width:700px){
+  .hact{gap:6px}
+  .hact .ghost.is-masuk{padding:4px;width:34px;height:34px;min-width:34px;justify-content:center;gap:0}
+  .hact .ghost.is-masuk .nm{display:none}
+}
