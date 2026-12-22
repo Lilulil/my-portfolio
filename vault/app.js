@@ -371,7 +371,7 @@ function viewReader(slug, ch){
   const pages = nyata
     ? nyata.map((src, i) => `<img src="${src}" alt="Halaman ${i + 1}" loading="lazy" decoding="async">`).join('')
     : Array.from({length: jml}, (_, i) => `<img src="${halamanContoh(x, i + 1, jml)}" alt="Halaman ${i + 1}" loading="lazy" width="800" height="1200">`).join('');
-  const opsi = [...new Set([n, ...Array.from({length: Math.min(total, 200)}, (_, i) => total - i)])].sort((a, b) => b - a);
+  const opsi = Array.from({length: total}, (_, i) => total - i);
   return `
     <div class="reader" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
@@ -389,13 +389,15 @@ function viewReader(slug, ch){
       <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
       <div class="pages" id="rpages">${pages}</div>
       <div class="rend">
-        <div class="rend-kiri">
-          ${seterus ? `<a class="rend-btn" href="#/read/${slug}/${seterus}"><span>Chapter berikutnya</span><b>Ch. ${seterus}</b></a>` : `<span class="rend-hab">Chapter terakhir</span>`}
-        </div>
-        <div class="rend-kanan">
-          ${dalam ? `<a class="rend-btn alt" href="#/read/${slug}/${dalam}"><span>Sebelumnya</span><b>Ch. ${dalam}</b></a>` : ''}
-          <a class="rend-btn alt" href="#/manga/${slug}"><span>Kembali</span><b>Detail seri</b></a>
-        </div>
+        ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</a>` : `<button class="rend-btn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</button>`}
+        <select class="rend-sel rsel" aria-label="Pilih chapter">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
+        <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+        ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="rend-btn next" type="button" disabled>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}
+      </div>
+      <div class="rbotbar">
+        ${dalam ? `<a class="rbb-btn" href="#/read/${slug}/${dalam}">← Prev</a>` : `<button class="rbb-btn" type="button" disabled>← Prev</button>`}
+        <select class="rsel" aria-label="Pilih chapter (bawah)">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
+        ${seterus ? `<a class="rbb-btn next" href="#/read/${slug}/${seterus}">Next →</a>` : `<button class="rbb-btn next" type="button" disabled>Next →</button>`}
       </div>
     </div>`;
 }
@@ -426,6 +428,7 @@ function viewProfile(){
 /* ---------- router ---------- */
 function route(){
   if (document.__rkey){ document.removeEventListener('keydown', document.__rkey); document.__rkey = null; }
+  const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/').filter(Boolean);
   let html = '', crumb = 'home';
@@ -505,8 +508,9 @@ function bindView(page){
       const slug = el.dataset.slug, n = Number(el.dataset.ch);
       const x = bySlug(slug);
       try { localStorage.setItem('kvlt:last', JSON.stringify({slug, ch: n, t: Date.now()})); } catch(e){}
-      const sel = document.getElementById('rch');
-      if (sel) sel.addEventListener('change', () => { location.hash = `#/read/${slug}/${sel.value}`; });
+      document.querySelectorAll('.reader select.rsel, .reader #rch').forEach(sel => sel.addEventListener('change', () => {
+        location.hash = `#/read/${slug}/${sel.value}`;
+      }));
       const prog = document.getElementById('rprog');
       const halaman = document.getElementById('rpages');
       if (prog && halaman){
@@ -518,6 +522,12 @@ function bindView(page){
         };
         window.addEventListener('scroll', ukur, {passive: true});
         ukur();
+      }
+      const akhir = document.querySelector('.rend');
+      if (akhir && 'IntersectionObserver' in window){
+        const io = new IntersectionObserver(es => es.forEach(en => el.classList.toggle('di-akhir', en.isIntersecting)), {threshold: .35});
+        io.observe(akhir);
+        el.__io = io;
       }
       const lapor = document.getElementById('rLapor');
       if (lapor) lapor.addEventListener('click', () => bukaLapor('rusak', `${x ? x.t : ''} · Chapter ${n}`));
