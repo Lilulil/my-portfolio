@@ -44,6 +44,9 @@ function toggleReadlist(slug){
 
 /* ---------- komponen ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+let filterTipe = null, limitGrid = 20;
+const cocok = x => !filterTipe || (filterTipe === '21+' ? x.adult : (x.ty === filterTipe && !x.adult));
+const gridHTML = () => DATA.filter(cocok).slice(0, limitGrid).map((x,i)=>card(x,i)).join('');
 const pillRow = x => `<div class="crow">
       <span class="cpill ch-pill">Chapter ${x.ch || '—'}</span>
       <span class="cpill rate-pill">${STAR}${x.rating ? x.rating.toFixed(1) : '—'}</span>
@@ -121,9 +124,16 @@ function viewHome(){
       </div>
     </section>
     <section class="sec">
-      <div class="sechead"><h2>Rilisan <em>Terbaru</em></h2><a class="more" href="#/browse">Semua update →</a></div>
-      ${cards(latest)}
+      <div class="chips rank-tabs tipo" id="tipoTabs">
+        <button class="chip is-on" data-f="" aria-pressed="true">Semua</button>
+        <button class="chip" data-f="Manhwa"><img src="img/flags/kr.png" alt="" loading="lazy">Manhwa</button>
+        <button class="chip" data-f="Manhua"><img src="img/flags/cn.png" alt="" loading="lazy">Manhua</button>
+        <button class="chip" data-f="Manga"><img src="img/flags/jp.png" alt="" loading="lazy">Manga</button>
+        <button class="chip adult-chip" data-f="21+">21+</button>
+      </div>
     </section>
+    <div class="grid" id="homegrid">${gridHTML()}</div>
+    <div class="more-wrap"><button class="more" id="btnMore">Muat lainnya</button></div>
     <section class="sec is-off">
       <div class="sechead"><h2>Populer</h2><span class="more">Berdasarkan follower</span></div>
       ${cards(popular)}
@@ -408,6 +418,26 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('click', e => {
+  const tf = e.target.closest('#tipoTabs .chip');
+  if (tf){
+    document.querySelectorAll('#tipoTabs .chip').forEach(c => { const on = c === tf;
+      c.classList.toggle('is-on', on); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    filterTipe = tf.dataset.f || null;
+    limitGrid = 20;
+    const g = document.getElementById('homegrid');
+    if (g) g.innerHTML = gridHTML();
+    const btn = document.getElementById('btnMore');
+    if (btn) btn.style.display = DATA.filter(cocok).length > limitGrid ? '' : 'none';
+    return;
+  }
+  if (e.target.closest('#btnMore')){
+    const g = document.getElementById('homegrid');
+    limitGrid += 20;
+    if (g) g.innerHTML = gridHTML();
+    const btn = document.getElementById('btnMore');
+    if (btn && DATA.filter(cocok).length <= limitGrid) btn.style.display = 'none';
+    return;
+  }
   const rt = e.target.closest('#rankTabs .chip');
   if (rt){
     document.querySelectorAll('#rankTabs .chip').forEach(c => c.classList.toggle('on', c === rt));

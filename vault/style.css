@@ -506,3 +506,17 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
 .rcard .cpill.rate-pill,.cf-caption .cpill.rate-pill{flex:0 0 auto}
 .cf-slide{min-width:0}
 .cf-caption{min-width:0;overflow:hidden}
+
+/* tab tipe (Semua / Manhwa / Manhua / Manga / 21+) + tombol Muat lainnya — gaya shini */
+.chips.tipo{gap:6px;padding:0 0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center}
+.chips.tipo::-webkit-scrollbar{display:none}
+.tipo .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:6px 12px;border-radius:8px;
+  border:0;background:#1a1a1a;color:#eee;font-size:13px;font-weight:500;white-space:nowrap}
+.tipo .chip img{width:17px;height:11px;border-radius:2px;object-fit:cover;display:block}
+.tipo .chip.on,.tipo .chip.is-on{background:var(--gold);color:#04101f;font-weight:600}
+.tipo .chip.adult-chip.on,.tipo .chip.adult-chip.is-on{background:#ef4444;color:#fff}
+.more-wrap{display:flex;justify-content:center;padding:26px 0 10px}
+.more{height:40px;padding:0 20px;border-radius:8px;border:1px solid #262626;background:#1a1a1a;
+  color:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.more:hover{background:#242424;border-color:#3a3a3a}
+@media (max-width:700px){ .chips.tipo{justify-content:flex-start} }
