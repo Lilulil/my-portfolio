@@ -848,7 +848,7 @@ laporEl.innerHTML = `
         <span class="lapor-err" id="laporErr" role="alert"></span>
       </div>
       <div class="lapor-f">
-        <label for="laporPesan">Detail <em>opsional</em></label>
+        <label for="laporPesan"><span id="laporLab2">Detail</span> <em>opsional</em></label>
         <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
       </div>
       <button class="lapor-kirim" id="laporKirim" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span>Kirim laporan</span></button>
@@ -856,8 +856,8 @@ laporEl.innerHTML = `
     </div>
     <div class="lapor-sukses" aria-live="polite">
       <span class="lapor-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-      <b>Laporan terkirim</b>
-      <p>Makasih — laporanmu segera kami cek.</p>
+      <b id="laporOkTtl">Laporan terkirim</b>
+      <p id="laporOkSub">Makasih — laporanmu segera kami cek.</p>
       <div class="lapor-sukses-aksi">
         <button type="button" id="laporLagi">Kirim lagi</button>
         <button type="button" id="laporSelesai">Tutup</button>
@@ -867,12 +867,45 @@ laporEl.innerHTML = `
 document.body.appendChild(laporEl);
 let jenisLapor = "rusak";
 const laporCard = laporEl.querySelector(".lapor-card");
+const LAPOR_TEKS = {
+  rusak: {
+    ttl: "Lapor masalah", sub: "Bantu kami perbaiki — laporanmu kami cek.",
+    lab: "Judul komik atau link chapter", ph: "mis. Chainsaw Man · Chapter 10",
+    lab2: "Detail", ph2: "Ceritakan masalahnya — gambar tidak muncul, chapter kelewat, halaman kosong…",
+    btn: "Kirim laporan", ok: "Laporan terkirim", okSub: "Makasih — laporanmu segera kami cek.",
+    err: "Isi judul komik atau link chapter dulu."
+  },
+  request: {
+    ttl: "Request komik", sub: "Cari judul yang belum ada di Vault? Kasih tahu kami.",
+    lab: "Judul komik yang kamu cari", ph: "mis. Solo Leveling · manhwa",
+    lab2: "Judul lain, penulis, atau link referensi", ph2: "Opsional — mis. judul alternatif, nama author, atau link sumbernya",
+    btn: "Kirim request", ok: "Request terkirim", okSub: "Makasih — request-mu kami cek buat ditambahin.",
+    err: "Tulis judul komik yang mau diminta dulu."
+  },
+  lain: {
+    ttl: "Lainnya", sub: "Saran, masukan, atau hal lain — tulis di sini.",
+    lab: "Judul komik atau topik", ph: "Opsional — mis. Chainsaw Man",
+    lab2: "Pesan", ph2: "Tulis saran atau masukannya di sini…",
+    btn: "Kirim pesan", ok: "Pesan terkirim", okSub: "Makasih — masukannya kami baca.",
+    err: "Tulis dulu saran atau masukannya."
+  }
+};
 function isiLapor(j){
+  if (!LAPOR_TEKS[j]) j = "rusak";
   jenisLapor = j;
+  const t = LAPOR_TEKS[j];
   laporEl.querySelectorAll("#laporJenis button").forEach(b => b.classList.toggle("is-on", b.dataset.j === j));
-  document.getElementById("laporJudul").textContent = j === "request" ? "Request komik" : j === "lain" ? "Lainnya" : "Lapor masalah";
-  document.getElementById("laporSub").textContent = j === "request" ? "Judul yang belum ada di Vault? Kasih tahu kami." : j === "lain" ? "Saran, masukan, atau hal lain — tulis di sini." : "Bantu kami perbaiki — laporanmu kami cek.";
-  document.getElementById("laporLab").textContent = j === "request" ? "Judul komik yang diminta" : j === "lain" ? "Judul komik / topik (opsional)" : "Judul komik atau link chapter";
+  laporEl.classList.toggle("j-request", j === "request");
+  document.getElementById("laporJudul").textContent = t.ttl;
+  document.getElementById("laporSub").textContent = t.sub;
+  document.getElementById("laporLab").textContent = t.lab;
+  document.getElementById("laporLab2").textContent = t.lab2;
+  document.getElementById("laporOkTtl").textContent = t.ok;
+  document.getElementById("laporOkSub").textContent = t.okSub;
+  document.querySelector("#laporKirim span").textContent = t.btn;
+  const inp = document.getElementById("laporSasaran"), ta = document.getElementById("laporPesan");
+  inp.placeholder = t.ph; ta.placeholder = t.ph2;
+  if (j === "request") inp.required = true;
 }
 laporEl.addEventListener("click", e => {
   if (e.target === laporEl || e.target.closest("#laporTutup") || e.target.closest("#laporSelesai")){ laporEl.classList.remove("open"); return; }
@@ -883,10 +916,10 @@ laporEl.addEventListener("click", e => {
     const inp = document.getElementById("laporSasaran"), err = document.getElementById("laporErr");
     const sasaran = inp.value.trim(), pesan = document.getElementById("laporPesan").value.trim();
     if (!sasaran && jenisLapor !== "lain"){
-      err.textContent = jenisLapor === "request" ? "Tulis judul komik yang mau diminta dulu." : "Isi judul komik atau link chapter dulu.";
+      err.textContent = LAPOR_TEKS[jenisLapor].err;
       inp.classList.add("galat"); inp.focus(); return;
     }
-    if (!sasaran && !pesan){ err.textContent = "Tulis dulu saran atau masukannya."; inp.classList.add("galat"); return; }
+    if (!sasaran && !pesan){ err.textContent = LAPOR_TEKS[jenisLapor].err; inp.classList.add("galat"); return; }
     const daftar = LS.get("kvlt:lapor", []);
     daftar.push({jenis: jenisLapor, sasaran, pesan, waktu: Date.now()});
     LS.set("kvlt:lapor", daftar);
