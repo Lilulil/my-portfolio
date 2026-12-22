@@ -60,6 +60,7 @@ function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).joi
 /* ---------- hero coverflow (gaya shini) ---------- */
 const kocok = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const heroList = () => kocok(DATA).slice(0,16);
+const grad = t => { const h = hue(t); return `linear-gradient(150deg,hsl(${h} 42% 34%),hsl(${(h+38)%360} 48% 16%) 72%,#141414)`; };
 const hue = str => { let h=0; for (const c of str) h=(h*31+c.charCodeAt(0))%360; return h; };
 function heroSlide(x){
   const glow = `hsl(${hue(x.t)} 78% 58%)`;
@@ -87,7 +88,7 @@ const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
   : 'Ch. '+b.ch+' · '+fmtNum(b.follows)+' follower';
 function rankRow(tab){
   return rankList(tab).map((b,i)=>`<a class="rcard" href="#/manga/${b.slug}">
-    <div class="rcover"><img src="${b.img}" alt="" loading="lazy"></div>
+    <div class="rcover" style="--g:${grad(b.t)}"><img src="${b.img}" alt="" loading="lazy">${badge(b)}</div>
     <div class="rmeta"><span class="rnum">${i+1}</span>
     <div class="rtext"><b>${esc(b.t)}</b><div class="tiny">${rankInfo(b,tab)}</div></div></div></a>`).join('');
 }
@@ -103,7 +104,7 @@ function viewHome(){
     <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
     <div class="hero-dots" id="dots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
     <section class="sec ranksec">
-      <div class="rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
+      <div class="chips rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
         `<button class="chip${i ? '' : ' on'}" data-rank="${c}">${c}</button>`).join('')}</div>
       <div class="rank-row" id="rankRow">${rankRow('Rekomendasi')}</div>
       <div class="rank-nav">
