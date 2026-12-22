@@ -1,0 +1,431 @@
+const DATA = (window.SHINI || []).map(x => ({...x, slug: x.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}));
+const app = document.getElementById('app');
+const LS = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => n >= 1000 ? (n/1000).toFixed(n >= 10000 ? 0 : 1).replace('.0','') + 'k' : String(n);
+const bySlug = s => DATA.find(x => x.slug === s);
+
+/* ---------- state ---------- */
+const state = {
+  q: '', sort: 'popular', status: 'all', type: 'all',
+  tab: 'chapter'
+};
+
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1700);
+}
+function bookmarks(){ return LS.get('kvlt:bookmark', []); }
+function toggleBookmark(slug){
+  const list = bookmarks(); const i = list.indexOf(slug);
+  if (i >= 0) list.splice(i, 1); else list.push(slug);
+  LS.set('kvlt:bookmark', list); toast(i >= 0 ? 'Dihapus dari bookmark' : 'Ditambahkan ke bookmark');
+  return i < 0;
+}
+function readlist(){ return LS.get('kvlt:readlist', []); }
+function toggleReadlist(slug){
+  const list = readlist(); const i = list.indexOf(slug);
+  if (i >= 0) list.splice(i, 1); else list.push(slug);
+  LS.set('kvlt:readlist', list); toast(i >= 0 ? 'Dihapus dari readlist' : 'Ditambahkan ke readlist');
+  return i < 0;
+}
+
+/* ---------- komponen ---------- */
+function card(x, i = 0){
+  const baru = i < 8;
+  return `<a class="card" href="#/manga/${x.slug}">
+    <div class="cv">
+      <img src="${x.img}" alt="${esc(x.t)}" loading="lazy">
+      ${baru ? '<span class="baru">BARU</span>' : ''}
+      <span class="ch"><span>Ch. ${x.ch}</span><span>★ ${x.rating ? x.rating.toFixed(1) : '7.0'}</span></span>
+    </div>
+    <h3>${esc(x.t)}</h3>
+    <div class="meta"><b>${x.ty}</b><span>·</span><span>${x.follows ? fmt(x.follows) : 'baru'}</span></div>
+  </a>`;
+}
+function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).join('')}</div>`; }
+
+/* ---------- hero coverflow ---------- */
+const kocok = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const heroList = () => kocok(DATA).slice(0,14);
+const hue = str => { let h=0; for (const c of str) h=(h*31+c.charCodeAt(0))%360; return h; };
+function heroSlide(x){
+  const glow = `hsl(${hue(x.t)} 62% 52%)`;
+  return `<div class="cf-slide"><a class="cf-inner" href="#/manga/${x.slug}">
+    <span class="cf-glow" style="--glow:${glow}"></span>
+    <div class="cf-media"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></div>
+    <div class="cf-cap"><b>${esc(x.t)}</b><small>${x.ty} · Ch. ${x.ch}${x.rating ? ' · ★ ' + x.rating.toFixed(1) : ''}</small></div>
+  </a></div>`;
+}
+
+/* ---------- view: home ---------- */
+function viewHome(){
+  const latest = DATA.slice(0, 12);
+  const popular = [...DATA].sort((a,b) => b.follows - a.follows).slice(0, 12);
+  const trending = [...DATA].sort((a,b) => (b.rating*b.ch) - (a.rating*a.ch)).slice(0, 8);
+  const hero = heroList();
+  const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
+  return `
+    <section class="vhero">
+      <div class="cf" id="cf">${heroHTML}</div>
+      <div class="dots" id="vdots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    </section>
+    <section class="sec">
+      <div class="sechead"><h2>Rilisan <em>Terbaru</em></h2><a class="more" href="#/browse">Semua update →</a></div>
+      ${cards(latest)}
+    </section>
+    <section class="sec">
+      <div class="sechead"><h2>Populer</h2><span class="more">Berdasarkan follower</span></div>
+      ${cards(popular)}
+    </section>
+    <section class="sec">
+      <div class="sechead"><h2>Trending <em>Hari Ini</em></h2><span class="more">Rating × chapter</span></div>
+      <div class="trows">${trending.map((x,i)=>`
+        <a class="trow" href="#/manga/${x.slug}">
+          <span class="num">${i+1}</span>
+          <span class="th"><img src="${x.img}" alt="" loading="lazy"></span>
+          <span class="tt"><b>${esc(x.t)}</b><span>Ch. ${x.ch} · ★ ${x.rating ? x.rating.toFixed(1) : '7.0'} · ${x.ty}</span></span>
+        </a>`).join('')}</div>
+    </section>`;
+}
+
+/* ---------- view: browse ---------- */
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  let list = DATA.filter(x => {
+    if (state.type !== 'all' && x.ty.toLowerCase() !== state.type) return false;
+    if (state.status === 'ongoing' && x.ch <= 1) return false;
+    if (q && !x.t.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const s = state.sort;
+  if (s === 'popular') list.sort((a,b) => b.follows - a.follows);
+  else if (s === 'rating') list.sort((a,b) => b.rating - a.rating);
+  else if (s === 'az') list.sort((a,b) => a.t.localeCompare(b.t));
+  else if (s === 'newest') list.sort((a,b) => b.ch - a.ch);
+  return list;
+}
+function viewBrowse(){
+  const list = filtered();
+  const statuses = [['all','Semua'],['ongoing','Ongoing'],['done','Completed']];
+  const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga']];
+  return `
+    <div class="bhead">
+      <h1>Daftar Komik</h1>
+      <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga</p>
+    </div>
+    <div class="filters">
+      <div class="f"><label>Cari series</label>
+        <input id="bq" placeholder="Ketik judul…" value="${esc(state.q)}"></div>
+      <div class="f"><label>Urutkan</label>
+        <select id="bsort">
+          <option value="popular"${state.sort==='popular'?' selected':''}>Popular</option>
+          <option value="rating"${state.sort==='rating'?' selected':''}>Rating</option>
+          <option value="az"${state.sort==='az'?' selected':''}>A–Z</option>
+          <option value="newest"${state.sort==='newest'?' selected':''}>Chapter Terbaru</option>
+        </select></div>
+    </div>
+    <div class="chips" id="fstatus">${statuses.map(([k,l]) =>
+      `<button class="chip${state.status===k?' on':''}" data-st="${k}">${l}</button>`).join('')}</div>
+    <div class="chips" id="ftype">${types.map(([k,l]) =>
+      `<button class="chip${state.type===k?' on':''}" data-ty="${k}">${l}</button>`).join('')}</div>
+    <div class="bcount" id="bcount">${list.length} series ditemukan</div>
+    <div id="bgrid">${cards(list)}</div>`;
+}
+function repaintBrowse(){
+  const list = filtered();
+  const g = document.getElementById('bgrid'), c = document.getElementById('bcount');
+  if (g) g.innerHTML = cards(list);
+  if (c) c.textContent = list.length + ' series ditemukan';
+}
+
+/* ---------- view: detail ---------- */
+function viewSeries(slug){
+  const x = bySlug(slug);
+  if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="#/browse">Lihat daftar</a></div>`;
+  const marked = bookmarks().includes(slug);
+  const inList = readlist().includes(slug);
+  const tabs = [['chapter','Chapter'],['overview','Overview'],['comment','Comment']];
+  const chapters = Array.from({length: Math.min(24, Math.max(1, x.ch))}, (_,i) => x.ch - i);
+  let body = '';
+  if (state.tab === 'chapter'){
+    body = `<div class="chlist">${chapters.map(n =>
+      `<a href="#/read/${slug}/${n}"><span>Chapter ${n}</span><span>${x.ty}</span></a>`).join('')}</div>`;
+  } else if (state.tab === 'overview'){
+    body = `<p class="syn">${esc(x.t)} — ${x.ty} bergenre ${x.adult ? 'dewasa (21+)' : 'aksi, fantasi'}.
+      Dirilis lebih dari ${x.ch} chapter, saat ini bersumber dari ${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}.
+      Data ini diambil otomatis sebagai contoh tampilan.</p>`;
+  } else {
+    body = `<div class="comment"><div class="av"></div><div class="cb"><b>Pembaca1</b>Chapter barunya mantap, ditunggu lanjutannya.</div></div>
+      <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca2</b>Gambarnya jernih, enak dibaca di HP.</div></div>
+      <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca3</b>Kalau ada halaman rusak langsung dilaporin ya.</div></div>`;
+  }
+  return `
+    <div class="series">
+      <div class="big"><img src="${x.img}" alt="${esc(x.t)}"></div>
+      <div>
+        <h1>${esc(x.t)}</h1>
+        <div class="tags">
+          <span class="tag gold">${x.ty}</span>
+          <span class="tag">${x.adult ? '21+' : 'Semua umur'}</span>
+          <span class="tag">${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}</span>
+        </div>
+        <dl class="dl">
+          <div><dt>Chapter</dt><dd>${x.ch}</dd></div>
+          <div><dt>Rating</dt><dd>★ ${x.rating ? x.rating.toFixed(2) : '7.00'}</dd></div>
+          <div><dt>Follower</dt><dd>${x.follows ? fmt(x.follows) : '—'}</dd></div>
+          <div><dt>Status</dt><dd>${x.ch > 1 ? 'Ongoing' : 'Baru'}</dd></div>
+        </dl>
+        <div class="acts">
+          <button class="primary" data-read="${slug}">Baca Chapter ${x.ch}</button>
+          <button data-bm="${slug}" class="${marked ? 'on' : ''}">${marked ? '★ Tersimpan' : '☆ Bookmark'}</button>
+          <button data-rl="${slug}" class="${inList ? 'on' : ''}">${inList ? '✓ Di readlist' : '+ Readlist'}</button>
+          <button data-share="${slug}">Bagikan</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" id="dtabs">${tabs.map(([k,l]) =>
+      `<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}</button>`).join('')}</div>
+    ${body}`;
+}
+
+/* ---------- view: reader ---------- */
+function viewReader(slug, ch){
+  const x = bySlug(slug);
+  if (!x) return `<div class="empty">Komik tidak ditemukan.</div>`;
+  const n = Math.max(1, Number(ch) || 1);
+  const prev = n < x.ch ? n + 1 : null;
+  const next = n > 1 ? n - 1 : null;
+  const pages = Array.from({length: 4}, () => `<img src="${x.img}" alt="Halaman" loading="lazy">`).join('');
+  return `
+    <div class="reader">
+      <div class="rtool">
+        <a href="#/manga/${slug}" class="ghost" style="height:34px;display:grid;place-items:center;padding:0 12px;border-radius:8px;font-size:12.5px">← Detail</a>
+        <b>${esc(x.t)} · Ch. ${n}</b>
+        <select aria-label="Pilih chapter">
+          ${Array.from({length: Math.min(30, Math.max(1, x.ch))}, (_,i) => {
+            const c = x.ch - i; return `<option value="${c}"${c===n?' selected':''}>Chapter ${c}</option>`; }).join('')}
+        </select>
+      </div>
+      <div class="pages">${pages}</div>
+      <div class="rnav">
+        ${prev ? `<a href="#/read/${slug}/${prev}">‹ Chapter ${prev}</a>` : '<span></span>'}
+        ${next ? `<a href="#/read/${slug}/${next}">Chapter ${next} ›</a>` : '<span></span>'}
+      </div>
+    </div>`;
+}
+
+/* ---------- view: bookmarks & profile ---------- */
+function viewBookmarks(){
+  const list = bookmarks().map(bySlug).filter(Boolean);
+  const rl = readlist().map(bySlug).filter(Boolean);
+  return `
+    <div class="bhead"><h1>Bookmarks</h1><p>Komik yang kamu simpan di perangkat ini.</p></div>
+    ${list.length ? cards(list) : `<div class="empty">Belum ada bookmark. Buka halaman komik lalu tekan Bookmark.</div>`}
+    <div class="sechead" style="margin-top:34px"><h2>Readlist</h2></div>
+    ${rl.length ? cards(rl) : `<div class="empty">Readlist masih kosong.</div>`}`;
+}
+function viewProfile(){
+  const bm = bookmarks().length, rl = readlist().length;
+  return `
+    <div class="prof">
+      <div class="av">P</div>
+      <div><h2>Pembaca</h2><div style="color:var(--mut);font-size:12.5px">Belum masuk · data tersimpan di perangkat ini</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${bm}</div>Bookmark</div>
+      <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${rl}</div>Readlist</div>
+    </div>`;
+}
+
+/* ---------- router ---------- */
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const p = h.split('/').filter(Boolean);
+  let html = '', crumb = 'home';
+  if (p.length === 0) html = viewHome();
+  else if (p[0] === 'browse'){ html = viewBrowse(); crumb = 'browse'; }
+  else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
+  else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
+  else if (p[0] === 'manga' && p[1]){ state.tab = state.tab || 'chapter'; html = viewSeries(p[1]); crumb = 'browse'; }
+  else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
+  else html = viewHome();
+  app.innerHTML = html;
+  document.querySelectorAll('#topnav a,#botnav a').forEach(a => a.classList.toggle('on', a.dataset.r === crumb));
+  window.scrollTo(0, 0);
+  if (!p.length) wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
+  bindView(p[0]);
+}
+function bindView(page){
+  if (page === 'browse'){
+    const q = document.getElementById('bq'), sort = document.getElementById('bsort');
+    q.addEventListener('input', () => { state.q = q.value; repaintBrowse(); });
+    sort.addEventListener('change', () => { state.sort = sort.value; repaintBrowse(); });
+    document.querySelectorAll('#fstatus .chip').forEach(c => c.addEventListener('click', () => {
+      state.status = c.dataset.st; document.querySelectorAll('#fstatus .chip').forEach(x => x.classList.toggle('on', x === c)); repaintBrowse();
+    }));
+    document.querySelectorAll('#ftype .chip').forEach(c => c.addEventListener('click', () => {
+      state.type = c.dataset.ty; document.querySelectorAll('#ftype .chip').forEach(x => x.classList.toggle('on', x === c)); repaintBrowse();
+    }));
+  }
+  if (page === 'manga'){
+    document.querySelectorAll('#dtabs button').forEach(b => b.addEventListener('click', () => {
+      state.tab = b.dataset.tab; route();
+    }));
+  }
+}
+
+/* ---------- aksi global (delegasi) ---------- */
+document.addEventListener('click', e => {
+  const bm = e.target.closest('[data-bm]');
+  if (bm){ const on = toggleBookmark(bm.dataset.bm); bm.classList.toggle('on', on);
+    bm.textContent = on ? '★ Tersimpan' : '☆ Bookmark'; return; }
+  const rl = e.target.closest('[data-rl]');
+  if (rl){ const on = toggleReadlist(rl.dataset.rl); rl.classList.toggle('on', on);
+    rl.textContent = on ? '✓ Di readlist' : '+ Readlist'; return; }
+  const rd = e.target.closest('[data-read]');
+  if (rd){ const x = bySlug(rd.dataset.read); location.hash = `#/read/${rd.dataset.read}/${x.ch}`; return; }
+  const sh = e.target.closest('[data-share]');
+  if (sh){
+    const url = location.origin + location.pathname + '#/manga/' + sh.dataset.share;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link disalin'), () => toast(url));
+    else toast(url);
+    return;
+  }
+  if (e.target.closest('#btnMasuk')){ toast('Login belum aktif di prototipe'); return; }
+  if (e.target.closest('#btnPremium')){ openPremium(); return; }
+  if (e.target.id === 'veil'){ closeModal(); }
+  const per = e.target.closest('[data-periode]');
+  if (per){ toast('Belum aktif — preview'); return; }
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('.rtool select')){
+    const slug = location.hash.split('/')[2];
+    location.hash = `#/read/${slug}/${e.target.value}`;
+  }
+});
+
+/* ---------- modal ---------- */
+function openPremium(){
+  const m = document.getElementById('modal'), v = document.getElementById('veil');
+  m.innerHTML = `<div class="modal-box">
+    <h3>Vault Pass</h3>
+    <p>Bebas iklan, prioritas update, dan pengalaman baca lebih nyaman.</p>
+    <ul><li>Bebas iklan</li><li>Badge VIP</li><li>Priority komentar</li><li>Auto-scroll reader</li></ul>
+    <div class="row"><button data-periode="close">Nanti saja</button><button class="primary" data-periode="bulan">Lihat paket</button></div>
+  </div>`;
+  m.hidden = false; v.hidden = false;
+  m.querySelector('[data-periode="close"]').addEventListener('click', closeModal);
+}
+function closeModal(){
+  document.getElementById('modal').hidden = true;
+  document.getElementById('veil').hidden = true;
+}
+
+/* ---------- crtl+k ---------- */
+const cmdk = document.getElementById('cmdk'), cmdkQ = document.getElementById('cmdkQ'), cmdkList = document.getElementById('cmdkList');
+let cmdkSel = 0, cmdkHits = [];
+function openCmdk(){
+  cmdk.hidden = false; cmdkQ.value = ''; cmdkHits = DATA.slice(0, 8); renderCmdk(); cmdkQ.focus();
+}
+function closeCmdk(){ cmdk.hidden = true; }
+function renderCmdk(){
+  cmdkList.innerHTML = cmdkHits.length
+    ? cmdkHits.map((x, i) => `<a href="#/manga/${x.slug}" class="${i===cmdkSel?'sel':''}" data-cm="${i}">
+        <img src="${x.img}" alt=""><span><b>${esc(x.t)}</b><span>${x.ty} · Ch. ${x.ch}</span></span></a>`).join('')
+    : `<div class="cmdk-empty">Tidak ada judul yang cocok.</div>`;
+}
+cmdkQ.addEventListener('input', () => {
+  const q = cmdkQ.value.trim().toLowerCase();
+  cmdkHits = q ? DATA.filter(x => x.t.toLowerCase().includes(q)).slice(0, 10) : DATA.slice(0, 8);
+  cmdkSel = 0; renderCmdk();
+});
+cmdk.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown'){ e.preventDefault(); cmdkSel = Math.min(cmdkSel + 1, cmdkHits.length - 1); renderCmdk(); }
+  else if (e.key === 'ArrowUp'){ e.preventDefault(); cmdkSel = Math.max(cmdkSel - 1, 0); renderCmdk(); }
+  else if (e.key === 'Enter'){ const hit = cmdkHits[cmdkSel]; if (hit){ closeCmdk(); location.hash = `#/manga/${hit.slug}`; } }
+  else if (e.key === 'Escape'){ closeCmdk(); }
+});
+cmdk.addEventListener('click', e => {
+  if (e.target === cmdk) return closeCmdk();
+  const it = e.target.closest('[data-cm]');
+  if (it){ closeCmdk(); location.hash = `#/manga/${cmdkHits[Number(it.dataset.cm)].slug}`; }
+});
+document.getElementById('btnSearch').addEventListener('click', openCmdk);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); cmdk.hidden ? openCmdk() : closeCmdk(); }
+  if (e.key === 'Escape' && !cmdk.hidden) closeCmdk();
+});
+
+window.addEventListener('hashchange', route);
+route();
+
+
+/* ---------- hero: autoplay 1 kartu, seret aman ---------- */
+var heroTimer = null, heroRaf = 0;
+function wireHero(){
+  const el = document.getElementById('cf'), dots = document.getElementById('vdots');
+  if (!el || !el.querySelector('.cf-slide')) return;
+  if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
+  const slides = [...el.querySelectorAll('.cf-slide')], n = slides.length / 3;
+  const lebarSet = () => slides[0].getBoundingClientRect().width * n;
+  let turun = false, jalan = false, batal = null, x0 = 0, sl0 = 0, tunda = 0, geser = false;
+
+  const tandai = () => {
+    const kotak = el.getBoundingClientRect(), tengah = kotak.x + el.clientWidth / 2;
+    let pilih = 0, jarak = Infinity;
+    slides.forEach((s,i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.x + r.width/2 - tengah);
+      if (d < jarak){ jarak = d; pilih = i; } });
+    slides.forEach((s,i) => s.classList.toggle('is-active', i === pilih));
+    const idx = ((pilih % n) + n) % n;
+    if (dots) [...dots.children].forEach((d,i) => d.classList.toggle('on', i === idx));
+  };
+  const jaga = () => { if (turun || jalan) return; const w = lebarSet();
+    if (el.scrollLeft < w * 0.5) el.scrollLeft += w; else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w; };
+
+  el.scrollLeft = lebarSet();
+  requestAnimationFrame(tandai);
+  el.addEventListener('scroll', () => {
+    cancelAnimationFrame(heroRaf); heroRaf = requestAnimationFrame(tandai);
+    if (!turun && !jalan){ clearTimeout(tunda); tunda = setTimeout(jaga, 170); }
+  }, {passive:true});
+  el.addEventListener('pointerdown', e => {
+    if (batal){ batal(); batal = null; }
+    turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
+    el.style.cursor = 'grabbing'; el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!turun) return; const d = e.clientX - x0;
+    if (Math.abs(d) > 6) geser = true;
+    if (geser) el.scrollLeft = sl0 - d;
+  });
+  const lepas = () => { if (!turun) return; turun = false; el.style.cursor = ''; clearTimeout(tunda); tunda = setTimeout(jaga, 170); };
+  el.addEventListener('pointerup', lepas);
+  el.addEventListener('pointercancel', lepas);
+  el.addEventListener('click', e => { if (geser){ e.preventDefault(); e.stopPropagation(); geser = false; } }, true);
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const kartu = () => slides[0].getBoundingClientRect().width;
+    const animasi = (target, dur = 520) => new Promise(res => {
+      const dari = el.scrollLeft, delta = target - dari, t0 = performance.now();
+      let raf = 0, mati = false; jalan = true;
+      batal = () => { mati = true; cancelAnimationFrame(raf); jalan = false; batal = null; res(); };
+      const frame = t => { if (mati) return;
+        const p = Math.min(1, (t - t0) / dur);
+        const e = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
+        el.scrollLeft = dari + delta * e;
+        if (p < 1) raf = requestAnimationFrame(frame); else { jalan = false; batal = null; res(); }
+      };
+      raf = requestAnimationFrame(frame);
+    });
+    heroTimer = setInterval(async () => {
+      if (document.hidden || turun || jalan) return;
+      await animasi(el.scrollLeft + kartu());
+      jaga();
+    }, 2800);
+  }
+}
