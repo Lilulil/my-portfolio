@@ -288,7 +288,7 @@ function viewSeries(slug){
       + (totalCh > maxList ? `<div class="chnote">Menampilkan ${maxList} chapter terbaru dari ${totalCh}.</div>` : '');
   } else if (state.tab === 'overview'){
     body = `<h2 class="dsec">Sinopsis</h2>
-      <p class="syn synopsis-text clamp" id="synText">${esc(x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
+      <p class="syn synopsis-text clamp" id="synText">${esc(x.desc_id || x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
       <button type="button" class="syn-more" id="synMore">View More ▾</button>
       ${genres.length ? `<h2 class="dsec">Genre</h2><div class="gchips">${genres.map(g => `<span class="gpill">${esc(g)}</span>`).join('')}</div>` : ''}
       <div class="dreport"><button type="button" class="report-btn" data-lapor="rusak">⚑ Report</button></div>`;
