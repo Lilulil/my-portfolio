@@ -48,6 +48,7 @@ function card(x, i = 0){
   return `<a class="card" href="#/manga/${x.slug}">
     <div class="cv">
       <img src="${x.img}" alt="${esc(x.t)}" loading="lazy">
+      ${badge(x)}
       ${baru ? '<span class="baru">BARU</span>' : ''}
       <span class="ch"><span>Ch. ${x.ch}</span><span>★ ${x.rating ? x.rating.toFixed(1) : '7.0'}</span></span>
     </div>
