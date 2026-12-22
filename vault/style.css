@@ -591,3 +591,6 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
   background:linear-gradient(180deg,#6aa7ff,#2f6fe0);color:#04101f;font-family:Rubik,Inter,sans-serif;
   font-size:13.5px;font-weight:800}
 .lapor-kirim:hover{filter:brightness(1.06)}
+
+/* tab Browse disembunyikan (draf 2026-12-22) — navigasi lewat tab tipe di Home */
+.botnav{grid-template-columns:repeat(3,1fr)}
