@@ -18,7 +18,7 @@ const bySlug = s => DATA.find(x => x.slug === s);
 
 /* ---------- state ---------- */
 const state = {
-  q: '', sort: 'popular', status: 'all', type: 'all',
+  q: '', sort: 'update', order: 'desc', status: 'all', type: 'all', author: 'all', minch: '', page: 1,
   tab: 'chapter'
 };
 
@@ -171,54 +171,87 @@ function viewHome(){
 }
 
 /* ---------- view: browse ---------- */
+const PER_BROWSE = 20;
 function filtered(){
   const q = state.q.trim().toLowerCase();
+  const min = Number(state.minch);
   let list = DATA.filter(x => {
     if (state.type === '21+' && !x.adult) return false;
     if (state.type !== 'all' && state.type !== '21+' && (x.ty.toLowerCase() !== state.type || x.adult)) return false;
-    if (state.status === 'ongoing' && x.ch <= 1) return false;
+    if (state.status !== 'all' && (x.status || '') !== state.status) return false;
+    if (state.author !== 'all' && (x.author || '') !== state.author) return false;
+    if (min && (x.ch || 0) < min) return false;
     if (q && !x.t.toLowerCase().includes(q)) return false;
     return true;
   });
+  const asc = state.order === 'asc' ? 1 : -1;
   const s = state.sort;
-  if (s === 'popular') list.sort((a,b) => b.follows - a.follows);
-  else if (s === 'rating') list.sort((a,b) => b.rating - a.rating);
-  else if (s === 'az') list.sort((a,b) => a.t.localeCompare(b.t));
-  else if (s === 'newest') list.sort((a,b) => b.ch - a.ch);
+  if (s === 'popular') list.sort((a,b) => (b.follows - a.follows) * asc);
+  else if (s === 'rating') list.sort((a,b) => (b.rating - a.rating) * asc);
+  else if (s === 'az') list.sort((a,b) => a.t.localeCompare(b.t) * asc);
+  else if (s === 'newest') list.sort((a,b) => ((b.year||0) - (a.year||0)) * asc);
+  else list.sort((a,b) => (b.ch - a.ch) * asc);
   return list;
 }
+function browsePager(tp){
+  if (tp <= 1) return '';
+  const cur = state.page, out = [];
+  out.push(`<button class="pg-arrow" data-bp="prev" aria-label="Halaman sebelumnya"${cur === 1 ? ' disabled' : ''}>‹</button>`);
+  const tambah = n => out.push(`<button class="pg-num${n === cur ? ' on' : ''}" data-bp="${n}"${n === cur ? ' aria-current="page"' : ''}>${n}</button>`);
+  if (tp <= 7){ for (let i = 1; i <= tp; i++) tambah(i); }
+  else if (cur <= 3){ tambah(1); tambah(2); tambah(3); out.push('<span class="pg-ell">…</span>'); tambah(tp); }
+  else if (cur >= tp - 2){ tambah(1); out.push('<span class="pg-ell">…</span>'); tambah(tp-2); tambah(tp-1); tambah(tp); }
+  else { tambah(1); out.push('<span class="pg-ell">…</span>'); tambah(cur-1); tambah(cur); tambah(cur+1); out.push('<span class="pg-ell">…</span>'); tambah(tp); }
+  out.push(`<button class="pg-arrow" data-bp="next" aria-label="Halaman berikutnya"${cur === tp ? ' disabled' : ''}>›</button>`);
+  return out.join('');
+}
 function viewBrowse(){
-  const list = filtered();
-  const statuses = [['all','Semua'],['ongoing','Ongoing'],['done','Completed']];
+  const semua = filtered();
+  const tp = Math.max(1, Math.ceil(semua.length / PER_BROWSE));
+  if (state.page > tp) state.page = tp;
+  const list = semua.slice((state.page - 1) * PER_BROWSE, state.page * PER_BROWSE);
+  const authors = [...new Set(DATA.map(x => x.author).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  const statuses = [['all','Semua'],['ongoing','Ongoing'],['completed','Completed'],['hiatus','Hiatus']];
   const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga'],['21+','21+']];
+  const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
   return `
     <div class="bhead">
       <h1>Daftar Komik</h1>
       <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga</p>
     </div>
-    <div class="filters">
-      <div class="f"><label>Cari series</label>
-        <input id="bq" placeholder="Ketik judul…" value="${esc(state.q)}"></div>
-      <div class="f"><label>Urutkan</label>
-        <select id="bsort">
-          <option value="popular"${state.sort==='popular'?' selected':''}>Popular</option>
-          <option value="rating"${state.sort==='rating'?' selected':''}>Rating</option>
-          <option value="az"${state.sort==='az'?' selected':''}>A–Z</option>
-          <option value="newest"${state.sort==='newest'?' selected':''}>Chapter Terbaru</option>
-        </select></div>
+    <div class="filter-panel">
+      <div class="filter-row">
+        <div class="ff grow"><label for="bq">Cari Series</label>
+          <div class="bsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="bq" placeholder="Ketik judul komik…" value="${esc(state.q)}"></div></div>
+        <div class="ff"><label for="bsort">Urutkan</label>
+          <div class="sort-group">
+            <select id="bsort">${sorts.map(([v,l]) => `<option value="${v}"${state.sort===v?' selected':''}>${l}</option>`).join('')}</select>
+            <button type="button" class="order-btn" id="border" aria-label="Urutan">${state.order === 'asc' ? '↑ Asc' : '↓ Desc'}</button>
+          </div></div>
+        <div class="ff"><label for="bstatus">Status</label>
+          <select id="bstatus">${statuses.map(([v,l]) => `<option value="${v}"${state.status===v?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="ff"><label for="btype">Type</label>
+          <select id="btype">${types.map(([v,l]) => `<option value="${v}"${state.type===v?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="ff"><label for="bauthor">Author</label>
+          <select id="bauthor"><option value="all">Semua</option>${authors.map(a => `<option value="${esc(a)}"${state.author===a?' selected':''}>${esc(a)}</option>`).join('')}</select></div>
+        <div class="ff ff-min"><label for="bmin">Min Chapter</label>
+          <input id="bmin" type="number" min="0" placeholder="0" value="${esc(state.minch)}"></div>
+      </div>
     </div>
-    <div class="chips" id="fstatus">${statuses.map(([k,l]) =>
-      `<button class="chip${state.status===k?' on':''}" data-st="${k}">${l}</button>`).join('')}</div>
-    <div class="chips" id="ftype">${types.map(([k,l]) =>
-      `<button class="chip${state.type===k?' on':''}" data-ty="${k}">${l}</button>`).join('')}</div>
-    <div class="bcount" id="bcount">${list.length} series ditemukan</div>
-    <div id="bgrid">${cards(list)}</div>`;
+    <div class="bcount" id="bcount">${semua.length} series ditemukan · halaman ${state.page} dari ${tp}</div>
+    <div id="bgrid">${cards(list)}</div>
+    <nav class="pager" id="bpager" aria-label="Halaman daftar komik">${browsePager(tp)}</nav>`;
 }
 function repaintBrowse(){
-  const list = filtered();
-  const g = document.getElementById('bgrid'), c = document.getElementById('bcount');
+  const semua = filtered();
+  const tp = Math.max(1, Math.ceil(semua.length / PER_BROWSE));
+  if (state.page > tp) state.page = tp;
+  const list = semua.slice((state.page - 1) * PER_BROWSE, state.page * PER_BROWSE);
+  const g = document.getElementById('bgrid'), c = document.getElementById('bcount'), pg = document.getElementById('bpager');
   if (g) g.innerHTML = cards(list);
-  if (c) c.textContent = list.length + ' series ditemukan';
+  if (c) c.textContent = `${semua.length} series ditemukan · halaman ${state.page} dari ${tp}`;
+  if (pg) pg.innerHTML = browsePager(tp);
 }
 
 /* ---------- view: detail ---------- */
@@ -328,7 +361,7 @@ function route(){
   if (p.length === 0) html = viewHome();
   else if (p[0] === 'browse'){
     if (p[1]){ const t = decodeURIComponent(p[1]).toLowerCase();
-      state.type = (t === '21+' || ['manhwa','manhua','manga'].includes(t)) ? t : 'all'; }
+      state.type = (t === '21+' || ['manhwa','manhua','manga'].includes(t)) ? t : 'all'; state.page = 1; }
     html = viewBrowse(); crumb = 'browse'; }
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
@@ -344,14 +377,33 @@ function route(){
 function bindView(page){
   if (page === 'browse'){
     const q = document.getElementById('bq'), sort = document.getElementById('bsort');
-    q.addEventListener('input', () => { state.q = q.value; repaintBrowse(); });
-    sort.addEventListener('change', () => { state.sort = sort.value; repaintBrowse(); });
-    document.querySelectorAll('#fstatus .chip').forEach(c => c.addEventListener('click', () => {
-      state.status = c.dataset.st; document.querySelectorAll('#fstatus .chip').forEach(x => x.classList.toggle('on', x === c)); repaintBrowse();
+    const st = document.getElementById('bstatus'), ty = document.getElementById('btype');
+    const au = document.getElementById('bauthor'), mn = document.getElementById('bmin'), od = document.getElementById('border');
+    const ubah = () => { state.page = 1; repaintBrowse(); };
+    q.addEventListener('input', () => { state.q = q.value; ubah(); });
+    [sort, st, ty, au].forEach(el => el.addEventListener('change', () => {
+      if (el === sort) state.sort = sort.value;
+      if (el === st) state.status = st.value;
+      if (el === ty) state.type = ty.value;
+      if (el === au) state.author = au.value;
+      ubah();
     }));
-    document.querySelectorAll('#ftype .chip').forEach(c => c.addEventListener('click', () => {
-      state.type = c.dataset.ty; document.querySelectorAll('#ftype .chip').forEach(x => x.classList.toggle('on', x === c)); repaintBrowse();
-    }));
+    mn.addEventListener('input', () => { state.minch = mn.value; ubah(); });
+    od.addEventListener('click', () => { state.order = state.order === 'asc' ? 'desc' : 'asc';
+      od.textContent = state.order === 'asc' ? '↑ Asc' : '↓ Desc'; ubah(); });
+    document.getElementById('bpager').addEventListener('click', e => {
+      const b = e.target.closest('[data-bp]');
+      if (!b || b.disabled) return;
+      const tp = Math.max(1, Math.ceil(filtered().length / PER_BROWSE));
+      const v = b.dataset.bp;
+      const tujuan = v === 'prev' ? state.page - 1 : v === 'next' ? state.page + 1 : Number(v);
+      if (tujuan >= 1 && tujuan <= tp && tujuan !== state.page){
+        state.page = tujuan;
+        repaintBrowse();
+        const y = document.querySelector('.bhead').getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({top: y, behavior: 'smooth'});
+      }
+    });
   }
   if (page === 'manga'){
     document.querySelectorAll('#dtabs button').forEach(b => b.addEventListener('click', () => {

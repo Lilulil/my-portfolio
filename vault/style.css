@@ -594,3 +594,31 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
 
 /* tab Browse disembunyikan (draf 2026-12-22) — navigasi lewat tab tipe di Home */
 .botnav{grid-template-columns:repeat(3,1fr)}
+
+/* browse: panel filter gaya komiku.asia */
+.bhead h1{font-size:34px;line-height:1.05}
+.bhead p{color:var(--mut);font-size:13px;margin:6px 0 18px}
+.filter-panel{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.filter-row{display:grid;grid-template-columns:1.6fr 1.3fr 1fr 1fr 1.2fr 110px;gap:14px 12px;align-items:end}
+.ff{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ff.grow{min-width:0}
+.ff label{font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6f7891}
+.ff select,.ff input{height:40px;width:100%;border-radius:9px;border:1px solid var(--line);background:#0f1727;color:#dfe5f1;
+  font:inherit;font-size:13px;padding:0 11px;outline:none}
+.ff select:focus,.ff input:focus{border-color:rgba(79,140,255,.6)}
+.bsearch{display:flex;align-items:center;gap:8px;height:40px;border-radius:9px;border:1px solid var(--line);background:#0f1727;padding:0 11px}
+.bsearch:focus-within{border-color:rgba(79,140,255,.6)}
+.bsearch svg{width:15px;height:15px;fill:none;stroke:#7d879c;stroke-width:1.9;flex:0 0 auto}
+.bsearch input{border:0;background:transparent;height:38px;padding:0;font-size:13px;color:#dfe5f1;outline:none;width:100%}
+.sort-group{display:flex;gap:6px}
+.sort-group select{flex:1;min-width:0}
+.order-btn{flex:0 0 auto;height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#0f1727;
+  color:#b7c1d6;font-family:Rubik,Inter,sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.order-btn:hover{border-color:rgba(79,140,255,.5);color:#fff}
+.bcount{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+.pg-ell{display:inline-flex;align-items:center;justify-content:center;min-width:22px;color:#7d879c;font-size:14px}
+@media (max-width:1080px){ .filter-row{grid-template-columns:repeat(3,minmax(0,1fr))} .ff.grow{grid-column:1/-1} }
+@media (max-width:640px){ .filter-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px} .ff-min{grid-column:auto} .bhead h1{font-size:26px} }
+
+/* tab Browse kembali tampil; bottom nav 4 kolom */
+.botnav{grid-template-columns:repeat(4,1fr)}
