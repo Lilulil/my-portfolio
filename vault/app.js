@@ -108,10 +108,10 @@ function heroSlide(x){
 const fmtNum = n => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace('.0','')+'k' : String(n);
 const RANK_TABS = ['Rekomendasi','Rank Harian','Rank Mingguan','Rank All Time'];
 function rankList(tab){
-  if (tab === 'Rekomendasi') return kocok(DATA.filter(x=>!x.adult)).slice(0,7);
-  if (tab === 'Rank Harian') return [...DATA].sort((a,b)=>b.follows-a.follows).slice(0,7);
-  if (tab === 'Rank Mingguan') return [...DATA].filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating).slice(0,7);
-  return [...DATA].sort((a,b)=>b.ch-a.ch).slice(0,7);
+  if (tab === 'Rekomendasi') return kocok(DATA.filter(x=>!x.adult)).slice(0,10);
+  if (tab === 'Rank Harian') return [...DATA].sort((a,b)=>b.follows-a.follows).slice(0,10);
+  if (tab === 'Rank Mingguan') return [...DATA].filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating).slice(0,10);
+  return [...DATA].sort((a,b)=>b.ch-a.ch).slice(0,10);
 }
 const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
   : tab==='Rank All Time' ? 'Ch. '+b.ch
@@ -356,8 +356,58 @@ function bindView(page){
   }
 }
 
+
+/* ---------- modal lapor ---------- */
+const laporEl = document.createElement("div");
+laporEl.className = "lapor";
+laporEl.innerHTML = `
+  <div class="lapor-card" role="dialog" aria-modal="true" aria-label="Lapor masalah">
+    <div class="lapor-head"><b id="laporJudul">Lapor masalah</b>
+      <button class="lapor-x" id="laporTutup" aria-label="Tutup">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lapor-jenis" id="laporJenis">
+      <button class="is-on" data-j="rusak">Chapter rusak</button>
+      <button data-j="request">Request komik</button>
+      <button data-j="lain">Lainnya</button>
+    </div>
+    <input id="laporSasaran" placeholder="Judul komik atau link chapter">
+    <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — misal gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
+    <button class="lapor-kirim" id="laporKirim">Kirim laporan</button>
+  </div>`;
+document.body.appendChild(laporEl);
+let jenisLapor = "rusak";
+laporEl.addEventListener("click", e => {
+  if (e.target === laporEl || e.target.closest("#laporTutup")) { laporEl.classList.remove("open"); return; }
+  const j = e.target.closest("[data-j]");
+  if (j){ jenisLapor = j.dataset.j;
+    [...document.querySelectorAll("#laporJenis button")].forEach(b => b.classList.toggle("is-on", b === j));
+    document.getElementById("laporJudul").textContent = jenisLapor === "request" ? "Request komik" : "Lapor masalah"; return; }
+  if (e.target.closest("#laporKirim")){
+    const sasaran = document.getElementById("laporSasaran").value.trim();
+    const pesan = document.getElementById("laporPesan").value.trim();
+    if (!sasaran){ toast("Isi judul komik atau link chapter dulu"); return; }
+    const daftar = LS.get("kvlt:lapor", []);
+    daftar.push({jenis: jenisLapor, sasaran, pesan, waktu: Date.now()});
+    LS.set("kvlt:lapor", daftar);
+    laporEl.classList.remove("open");
+    document.getElementById("laporSasaran").value = ""; document.getElementById("laporPesan").value = "";
+    toast("Laporan terkirim — makasih, segera dicek");
+    return;
+  }
+});
+function bukaLapor(j = "rusak", judul = ""){
+  jenisLapor = j;
+  if (judul) document.getElementById("laporSasaran").value = judul;
+  [...document.querySelectorAll("#laporJenis button")].forEach(b => b.classList.toggle("is-on", b.dataset.j === j));
+  document.getElementById("laporJudul").textContent = j === "request" ? "Request komik" : "Lapor masalah";
+  laporEl.classList.add("open");
+  setTimeout(() => document.getElementById("laporSasaran").focus(), 60);
+}
+
 /* ---------- aksi global (delegasi) ---------- */
 document.addEventListener('click', e => {
+  const lp = e.target.closest('[data-lapor]');
+  if (lp){ e.preventDefault(); bukaLapor(lp.dataset.lapor); return; }
   const bm = e.target.closest('[data-bm]');
   if (bm){ const on = toggleBookmark(bm.dataset.bm); bm.classList.toggle('on', on);
     bm.textContent = on ? '★ Tersimpan' : '☆ Bookmark'; return; }

@@ -566,3 +566,28 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
   .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fbrandcol{grid-column:1/-1}
 }
+
+/* modal lapor (tema Vault) */
+.lapor{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;
+  background:rgba(3,6,12,.66);backdrop-filter:blur(3px)}
+.lapor.open{display:grid}
+.lapor-card{width:min(440px,100%);background:var(--bg2);border:1px solid var(--line2);border-radius:16px;
+  padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.lapor-head{display:flex;align-items:center;justify-content:space-between}
+.lapor-head b{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--head)}
+.lapor-x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);
+  display:grid;place-items:center;cursor:pointer}
+.lapor-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lapor-x:hover{border-color:var(--line2);color:#fff}
+.lapor-jenis{display:flex;gap:6px;flex-wrap:wrap}
+.lapor-jenis button{height:32px;padding:0 12px;border-radius:8px;border:0;background:rgba(255,255,255,.06);
+  color:var(--text);font-family:Rubik,Inter,sans-serif;font-size:12.5px;font-weight:500;cursor:pointer}
+.lapor-jenis button.is-on{background:var(--gold);color:#04101f;font-weight:700}
+.lapor input,.lapor textarea{width:100%;background:#101829;border:1px solid var(--line);border-radius:10px;
+  color:#e6eaf3;font:inherit;font-size:13px;padding:10px 12px;outline:none;resize:vertical}
+.lapor input:focus,.lapor textarea:focus{border-color:rgba(79,140,255,.65)}
+.lapor input::placeholder,.lapor textarea::placeholder{color:#6f7891}
+.lapor-kirim{align-self:flex-end;height:38px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#6aa7ff,#2f6fe0);color:#04101f;font-family:Rubik,Inter,sans-serif;
+  font-size:13.5px;font-weight:800}
+.lapor-kirim:hover{filter:brightness(1.06)}
