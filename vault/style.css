@@ -436,3 +436,9 @@ main{max-width:var(--max);margin:0 auto;padding:18px 22px 90px;min-height:70vh}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
 @media (min-width:600px) and (max-width:899px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px} }
 @media (min-width:900px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 14px} }
+
+/* coverflow: efek timbul (bayangan jatuh + tepi atas terang) */
+.cf-media{box-shadow:0 14px 28px rgba(0,0,0,.62),0 3px 7px rgba(0,0,0,.5)}
+.cf-media::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:2;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -3px 8px rgba(0,0,0,.45)}
+.cf-slide.is-active .cf-media{box-shadow:0 24px 48px rgba(0,0,0,.72),0 6px 14px rgba(0,0,0,.6)}
