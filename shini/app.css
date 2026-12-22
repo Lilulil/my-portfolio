@@ -432,3 +432,11 @@ img{display:block;max-width:100%}
 .card .chrow .t{flex:0 0 auto;color:#9a9a9a;font-variant-numeric:tabular-nums;text-align:right}
 .cover .chrow{background:transparent;border:0}
 @media (min-width:900px){ .card h4{font-size:13px} }
+
+/* tab filter di tengah (desktop & tablet) */
+@media (min-width:600px){
+  .chips{justify-content:center;padding-left:0;padding-right:0}
+  .chips.tipo{justify-content:center}
+  .chips.rank-tabs{justify-content:center;padding:0 0 14px}
+  .sec-head{justify-content:center;text-align:center}
+}
