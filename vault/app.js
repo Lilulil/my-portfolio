@@ -364,10 +364,6 @@ rsetEl.innerHTML = `
       <div class="rset-row" data-grup="theme">
         <button type="button" data-v="black">Black</button><button type="button" data-v="dark">Dark</button>
         <button type="button" data-v="paper">Paper</button><button type="button" data-v="light">Light</button></div></div>
-    <div class="rset-sec"><span class="rset-lab">Image Fit</span>
-      <div class="rset-row" data-grup="fit">
-        <button type="button" data-v="width">Fit Width</button><button type="button" data-v="height">Fit Height</button>
-        <button type="button" data-v="original">Original</button></div></div>
     <div class="rset-sec"><span class="rset-lab">Reading Mode</span>
       <div class="rset-row" data-grup="mode">
         <button type="button" data-v="strip">Long Strip</button><button type="button" data-v="single">Single Page</button>
@@ -389,7 +385,7 @@ function terapkanRset(){
   if (el){
     ['rt-black','rt-dark','rt-paper','rt-light','fit-width','fit-height','fit-original','mode-strip','mode-single','mode-double']
       .forEach(k => el.classList.remove(k));
-    el.classList.add('rt-' + RSET.theme, 'fit-' + RSET.fit, 'mode-' + RSET.mode);
+    el.classList.add('rt-' + RSET.theme, 'fit-width', 'mode-' + RSET.mode);
   }
   document.querySelectorAll('.rset-row').forEach(g => {
     const k = g.dataset.grup;
