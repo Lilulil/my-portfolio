@@ -18,7 +18,7 @@ const bySlug = s => DATA.find(x => x.slug === s);
 
 /* ---------- state ---------- */
 const state = {
-  q: '', sort: 'update', order: 'desc', status: 'all', type: 'all', minch: '', page: 1,
+  q: '', sort: 'update', order: 'desc', status: 'all', type: 'all', minch: '', genres: [], page: 1,
   tab: 'chapter'
 };
 
@@ -172,6 +172,12 @@ function viewHome(){
 
 /* ---------- view: browse ---------- */
 const PER_BROWSE = 20;
+const ABAIKAN_TAG = ['Long Strip','Web Comic','Full Color','Adaptation'];
+const GENRE_LIST = (() => {
+  const c = {};
+  DATA.forEach(x => (x.tags || []).forEach(t => { if (!ABAIKAN_TAG.includes(t)) c[t] = (c[t] || 0) + 1; }));
+  return Object.keys(c).sort((a,b) => c[b] - c[a] || a.localeCompare(b));
+})();
 function filtered(){
   const q = state.q.trim().toLowerCase();
   const min = Number(state.minch);
@@ -180,6 +186,7 @@ function filtered(){
     if (state.type !== 'all' && state.type !== '21+' && (x.ty.toLowerCase() !== state.type || x.adult)) return false;
     if (state.status !== 'all' && (x.status || '') !== state.status) return false;
     if (min && (x.ch || 0) < min) return false;
+    if (state.genres.length && !state.genres.every(g => (x.tags || []).includes(g))) return false;
     if (q && !x.t.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -231,6 +238,17 @@ function viewBrowse(){
           <select id="bstatus">${statuses.map(([v,l]) => `<option value="${v}"${state.status===v?' selected':''}>${l}</option>`).join('')}</select></div>
         <div class="ff"><label for="btype">Type</label>
           <select id="btype">${types.map(([v,l]) => `<option value="${v}"${state.type===v?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="ff ff-genre"><label>Genre</label>
+          <div class="gwrap">
+            <button type="button" class="gbtn" id="bgenre" aria-haspopup="true" aria-expanded="false">
+              <span id="bgenreTxt">Semua</span>
+              <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="gpop" id="gpop" role="group" aria-label="Pilih genre">
+              <div class="gpop-head"><span>Pilih genre</span><button type="button" id="greset">Reset</button></div>
+              <div class="gpop-list" id="gpopList">${GENRE_LIST.map(g => `
+                <button type="button" class="gitem${state.genres.includes(g) ? ' on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+            </div>
+          </div></div>
         <div class="ff ff-min"><label for="bmin">Min Chapter</label>
           <input id="bmin" type="number" min="0" placeholder="0" value="${esc(state.minch)}"></div>
       </div>
@@ -384,6 +402,30 @@ function bindView(page){
       ubah();
     }));
     mn.addEventListener('input', () => { state.minch = mn.value; ubah(); });
+    const gb = document.getElementById('bgenre'), gp = document.getElementById('gpop');
+    const gTxt = document.getElementById('bgenreTxt');
+    const tutupGenre = () => { gp.classList.remove('open'); gb.setAttribute('aria-expanded', 'false'); };
+    gb.addEventListener('click', e => {
+      e.stopPropagation();
+      const buka = !gp.classList.contains('open');
+      gp.classList.toggle('open', buka); gb.setAttribute('aria-expanded', String(buka));
+    });
+    gp.addEventListener('click', e => {
+      const it = e.target.closest('.gitem');
+      if (it){
+        const g = it.dataset.g;
+        state.genres = state.genres.includes(g) ? state.genres.filter(v => v !== g) : [...state.genres, g];
+        it.classList.toggle('on', state.genres.includes(g));
+        gTxt.textContent = state.genres.length ? `${state.genres.length} dipilih` : 'Semua';
+        state.page = 1; repaintBrowse(); return;
+      }
+      if (e.target.closest('#greset')){
+        state.genres = []; [...gp.querySelectorAll('.gitem')].forEach(b => b.classList.remove('on'));
+        gTxt.textContent = 'Semua'; state.page = 1; repaintBrowse();
+      }
+      e.stopPropagation();
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('.gwrap')) tutupGenre(); });
     od.addEventListener('click', () => { state.order = state.order === 'asc' ? 'desc' : 'asc';
       od.textContent = state.order === 'asc' ? '↑ Asc' : '↓ Desc'; ubah(); });
     document.getElementById('bpager').addEventListener('click', e => {
