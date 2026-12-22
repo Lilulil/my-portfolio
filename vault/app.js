@@ -758,6 +758,10 @@ function bindView(page){
       if (bbCh) bbCh.addEventListener('click', toggleChm);
       const comBtn = document.getElementById('rComment');
       if (comBtn) comBtn.addEventListener('click', bukaKomentar);
+      const rendEl = document.querySelector('.rend');
+      if (rendEl && 'IntersectionObserver' in window){
+        new IntersectionObserver(es => el.classList.toggle('rend-kelihatan', es[0].isIntersecting), {threshold: 0.05}).observe(rendEl);
+      }
       const autoBtn0 = document.getElementById('rAuto');
       const autoBtn = document.getElementById('rAuto');
       if (autoBtn) autoBtn.addEventListener('click', () => {

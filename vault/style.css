@@ -1446,3 +1446,7 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
   .rrail .rround svg{width:clamp(24px,3.2vh,28px);height:clamp(24px,3.2vh,28px)}
   body:has(.reader) .reader{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 }
+
+/* FAB balik ke kanan-bawah; sembunyi kalau endnav lagi kelihatan (biar nggak numpuk) */
+@media (min-width:901px){ .rfab{top:auto;bottom:34px;right:30px;transform:none} }
+.reader.rend-kelihatan .rfab{display:none}
