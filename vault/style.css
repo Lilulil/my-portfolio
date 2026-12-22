@@ -824,3 +824,15 @@ body:has(.reader) main{max-width:none;padding-left:0;padding-right:0}
   .reader .rbar{margin-left:14px;margin-right:14px}
   .reader .rend{padding:0 14px}
 }
+
+/* reader imersif: tanpa header/bottom nav/footer situs, toolbar tidak sticky */
+body:has(.reader) .hdr,
+body:has(.reader) .botnav,
+body:has(.reader) .foot{display:none!important}
+body:has(.reader) main{padding-bottom:0}
+body:has(.reader) .rtool{position:static;top:auto}
+body:has(.reader) .rbar{position:static}
+@media (max-width:700px){
+  body:has(.reader) main{padding-bottom:0}
+  body:has(.reader) .rtool{top:auto}
+}
