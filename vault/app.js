@@ -521,20 +521,87 @@ shEl.querySelector('#shSalin').addEventListener('click', async () => {
   catch(e){ inp.select(); document.execCommand && document.execCommand('copy'); toast('Tautan disalin'); }
 });
 
-/* modal komentar reader */
+/* modal komentar reader — per chapter, wajib login untuk ikut komentar */
 const komEl = document.createElement('div');
 komEl.className = 'rset';
-komEl.innerHTML = `<div class="rset-card" role="dialog" aria-modal="true" aria-label="Komentar">
-  <div class="rset-head"><b>Komentar</b>
-    <button type="button" class="rround" id="komTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="rchlist" id="komlist">
-    <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca1</b>Chapter barunya mantap, ditunggu lanjutannya.</div></div>
-    <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca2</b>Gambarnya jernih, enak dibaca di HP.</div></div>
-    <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca3</b>Kalau ada halaman rusak langsung dilaporin ya.</div></div>
-  </div></div>`;
 document.body.appendChild(komEl);
+let komAktif = { slug: '', ch: 0 };
+function komentarCh(slug, n){
+  const semua = LS.get('kvlt:komentar', {});
+  const arr = semua[`${slug}:${n}`];
+  return Array.isArray(arr) ? arr : [];
+}
+function simpanKomentarCh(slug, n, arr){
+  const semua = LS.get('kvlt:komentar', {});
+  semua[`${slug}:${n}`] = arr;
+  LS.set('kvlt:komentar', semua);
+}
+function waktuLalu(ts){
+  const d = Math.max(0, Date.now() - Number(ts || 0)), m = Math.round(d / 60000);
+  if (m < 1) return 'baru saja';
+  if (m < 60) return `${m} mnt lalu`;
+  const j = Math.round(m / 60);
+  if (j < 24) return `${j} jam lalu`;
+  const h = Math.round(j / 24);
+  return h < 30 ? `${h} hari lalu` : new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function htmlKomentar(slug, n){
+  const u = AUTH.user();
+  const arr = komentarCh(slug, n).slice().sort((x, y) => (y.waktu || 0) - (x.waktu || 0));
+  const isi = arr.length
+    ? arr.map(k => `<div class="comment"><div class="av">${esc(String(k.nama || 'P').trim().slice(0, 1).toUpperCase())}</div>
+        <div class="cb"><b>${esc(k.nama || 'Pembaca')} <i class="kom-waktu">${waktuLalu(k.waktu)}</i></b>${esc(k.teks || '')}</div></div>`).join('')
+    : `<div class="kom-kosong"><span>Belum ada komentar di chapter ini.</span><b>Jadi yang pertama!</b></div>`;
+  const form = u
+    ? `<form class="kom-form" id="komForm" autocomplete="off">
+        <span class="av-mini" title="${esc(u.nama || '')}">${esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase())}</span>
+        <input id="komInput" maxlength="400" placeholder="Tulis komentar di chapter ${n}…" aria-label="Tulis komentar">
+        <button type="submit" class="kom-kirim" aria-label="Kirim komentar" title="Kirim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button>
+      </form><span class="lapor-err" id="komErr" role="alert"></span>`
+    : `<div class="kom-masuk"><span>Masuk dulu buat ikut komentar</span>
+        <a class="kom-masuk-btn solid" href="#/masuk">Masuk</a>
+        <a class="kom-masuk-btn" href="#/masuk/daftar">Daftar</a></div>`;
+  return `<div class="rset-card kom-card" role="dialog" aria-modal="true" aria-label="Komentar chapter">
+    <div class="rset-head"><b>Komentar <i class="kom-sub">Chapter ${n}</i></b>
+      <button type="button" class="rround" id="komTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rchlist kom-list" id="komlist">${isi}</div>
+    ${form}
+  </div>`;
+}
+function segarkanBadgeKomentar(){
+  const btn = document.getElementById('rComment');
+  if (!btn || !komAktif.slug) return;
+  const n = komentarCh(komAktif.slug, komAktif.ch).length;
+  const bd = btn.querySelector('.rbadge');
+  if (bd){ bd.textContent = n; bd.style.display = n ? '' : 'none'; }
+}
+function bukaKomentar(slug, n){
+  komAktif = { slug, ch: n };
+  komEl.innerHTML = htmlKomentar(slug, n);
+  komEl.classList.add('open');
+  const f = document.getElementById('komForm');
+  if (f){
+    const inp = document.getElementById('komInput');
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const teks = inp.value.trim(), err = document.getElementById('komErr');
+      if (!teks){ err.textContent = 'Tulis komentarnya dulu.'; inp.classList.add('galat'); inp.focus(); return; }
+      const u = AUTH.user();
+      if (!u){ err.textContent = 'Masuk dulu buat ikut komentar.'; return; }
+      const arr = komentarCh(slug, n);
+      arr.push({ nama: u.nama || 'Pembaca', teks: teks.slice(0, 400), waktu: Date.now() });
+      simpanKomentarCh(slug, n, arr);
+      komEl.innerHTML = htmlKomentar(slug, n);
+      segarkanBadgeKomentar();
+      toast('Komentar terkirim');
+      const li = document.getElementById('komlist'); if (li) li.scrollTop = 0;
+      const ni = document.getElementById('komInput'); if (ni) ni.focus();
+    });
+    inp.addEventListener('input', () => { inp.classList.remove('galat'); const er = document.getElementById('komErr'); if (er) er.textContent = ''; });
+  }
+  segarkanBadgeKomentar();
+}
 komEl.addEventListener('click', e => { if (e.target === komEl || e.target.closest('#komTutup')) komEl.classList.remove('open'); });
-function bukaKomentar(){ komEl.classList.add('open'); }
 
 /* modal daftar chapter */
 const clEl = document.createElement('div');
@@ -593,7 +660,7 @@ function viewReader(slug, ch){
         <button class="rround" id="rTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button>
         <button class="rround" id="rDown" type="button" aria-label="Scroll ke bawah" title="Scroll ke bawah"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
         <button class="rround" id="rChList" type="button" aria-label="Daftar chapter" title="Daftar chapter"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
-        <button class="rround" id="rComment" type="button" aria-label="Komentar" title="Komentar"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span class="rbadge">3</span></button>
+        <button class="rround" id="rComment" type="button" aria-label="Komentar chapter" title="Komentar chapter"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span class="rbadge" style="display:none"></span></button>
         <button class="rround" id="rFull" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
         <button class="rround" id="rSet" type="button" aria-label="Pengaturan reader" title="Pengaturan reader"><svg viewBox="0 0 24 24"><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h.1A1.7 1.7 0 0010 3.1V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button class="rround" id="rAuto" type="button" aria-label="Auto scroll (Ctrl+Space)" title="Auto scroll (Ctrl+Space)"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span class="rcrown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.4-11-5.1 4L12 4 9.5 11 4.4 7z"/></svg></span></button>
@@ -875,7 +942,7 @@ function bindView(page){
       const bbCh = document.getElementById('rBbCh');
       if (bbCh) bbCh.addEventListener('click', toggleChm);
       const comBtn = document.getElementById('rComment');
-      if (comBtn) comBtn.addEventListener('click', bukaKomentar);
+      if (comBtn){ komAktif = { slug, ch: n }; segarkanBadgeKomentar(); comBtn.addEventListener('click', () => bukaKomentar(slug, n)); }
       const rendEl = document.querySelector('.rend');
       if (rendEl && 'IntersectionObserver' in window){
         new IntersectionObserver(es => el.classList.toggle('rend-kelihatan', es[0].isIntersecting), {threshold: 0.05}).observe(rendEl);
