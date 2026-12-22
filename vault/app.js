@@ -15,6 +15,7 @@ const badge = x => x.adult ? `<span class="srcbadge adult">21+</span>`
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n >= 1000 ? (n/1000).toFixed(n >= 10000 ? 0 : 1).replace('.0','') + 'k' : String(n);
 const bySlug = s => DATA.find(x => x.slug === s);
+const cocokCari = (x, q) => (x.t + ' ' + (x.alts || []).map(a => a.t).join(' ')).toLowerCase().includes(q);
 
 /* ---------- state ---------- */
 const state = {
@@ -187,7 +188,7 @@ function filtered(){
     if (state.status !== 'all' && (x.status || '') !== state.status) return false;
     if (min && (x.ch || 0) < min) return false;
     if (state.genres.length && !state.genres.every(g => (x.tags || []).includes(g))) return false;
-    if (q && !x.t.toLowerCase().includes(q)) return false;
+    if (q && !cocokCari(x, q)) return false;
     return true;
   });
   const asc = state.order === 'asc' ? 1 : -1;
@@ -335,6 +336,10 @@ function viewSeries(slug){
             <span class="tag">${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}</span>
             ${x.year ? `<span class="tag">${x.year}</span>` : ''}
           </div>
+          ${(x.alts && x.alts.length) ? `<div class="dalt">
+            <span class="dalt-lab">Judul Alternatif</span>
+            <ul class="dalt-list">${x.alts.map(a => `<li><span class="dalt-lang">${esc(a.l)}</span><span class="dalt-txt">${esc(a.t)}</span></li>`).join('')}</ul>
+          </div>` : ''}
           <div class="tabs" id="dtabs">${tabs.map(([k, l]) =>
             `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
           <div class="dbody">${body}</div>
@@ -607,7 +612,7 @@ function renderCmdk(){
 }
 cmdkQ.addEventListener('input', () => {
   const q = cmdkQ.value.trim().toLowerCase();
-  cmdkHits = q ? DATA.filter(x => x.t.toLowerCase().includes(q)).slice(0, 10) : DATA.slice(0, 8);
+  cmdkHits = q ? DATA.filter(x => cocokCari(x, q)).slice(0, 10) : DATA.slice(0, 8);
   cmdkSel = 0; renderCmdk();
 });
 cmdk.addEventListener('keydown', e => {
