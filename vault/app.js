@@ -909,7 +909,7 @@ function isiLapor(j){
 }
 laporEl.addEventListener("click", e => {
   if (e.target === laporEl || e.target.closest("#laporTutup") || e.target.closest("#laporSelesai")){ laporEl.classList.remove("open"); return; }
-  if (e.target.closest("#laporLagi")){ laporCard.classList.remove("sukses"); document.getElementById("laporSasaran").focus(); return; }
+  if (e.target.closest("#laporLagi")){ laporCard.classList.remove("sukses"); return; }
   const j = e.target.closest("[data-j]");
   if (j){ isiLapor(j.dataset.j); return; }
   if (e.target.closest("#laporKirim")){
@@ -937,9 +937,10 @@ function bukaLapor(j = "rusak", judul = ""){
   document.getElementById("laporErr").textContent = "";
   document.getElementById("laporSasaran").classList.remove("galat");
   isiLapor(j);
-  document.getElementById("laporSasaran").value = judul || "";
+  const inp = document.getElementById("laporSasaran");
+  inp.value = j === "rusak" ? (judul || "") : "";
+  if (j !== "rusak") document.getElementById("laporPesan").value = "";
   laporEl.classList.add("open");
-  setTimeout(() => { const f = document.getElementById("laporSasaran"); (judul ? document.getElementById("laporPesan") : f).focus(); }, 80);
 }
 
 /* ---------- aksi global (delegasi) ---------- */
