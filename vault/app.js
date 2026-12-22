@@ -316,8 +316,8 @@ function viewSeries(slug){
           <div class="dcover"><img src="${x.img}" alt="${esc(x.t)}">${badge(x)}</div>
           <button class="dbtn solid${marked ? ' on' : ''}" data-bm="${slug}">${marked ? '★ Tersimpan' : 'Bookmark'}</button>
           <button class="dbtn light" data-read="${slug}">Baca Chapter ${totalCh}</button>
-          <button class="dbtn ghost${inList ? ' on' : ''}" data-rl="${slug}">${inList ? '✓ Di readlist' : '+ Tambah ke Readlist'}</button>
-          <button class="dbtn ghost" data-share="${slug}">Bagikan</button>
+          <button class="dbtn${inList ? ' on' : ''}" data-rl="${slug}">${inList ? '✓ Di readlist' : '+ Tambah ke Readlist'}</button>
+          <button class="dbtn" data-share="${slug}">Bagikan</button>
           <dl class="dmeta">
             <div><dt>Type</dt><dd>${x.ty}</dd></div>
             <div><dt>Chapter Terbaru</dt><dd>${totalCh}</dd></div>
@@ -709,14 +709,17 @@ function wireHero(){
   el.addEventListener("pointerdown", e => {
     if (batal) { batal(); batal = null; }
     turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
+    if (e.pointerType === "touch") return; // sentuhan: biarkan scroll native, jangan rebut
     el.classList.add("menyeret"); });
-  el.addEventListener("pointermove", e => { if (!turun) return; const d = e.clientX - x0;
+  el.addEventListener("pointermove", e => { if (!turun || e.pointerType === "touch") return; const d = e.clientX - x0;
     if (Math.abs(d) > 6 && !geser) { geser = true; el.setPointerCapture?.(e.pointerId); }
     if (geser) el.scrollLeft = sl0 - d; });
   const lepas = () => { if (!turun) return; turun = false; el.classList.remove("menyeret");
     clearTimeout(tunda); tunda = setTimeout(jaga, 170); };
   el.addEventListener("pointerup", lepas);
-  el.addEventListener("pointercancel", lepas);
+  el.addEventListener("pointercancel", e => { if (e.pointerType === "touch") return; lepas(); });
+  el.addEventListener("touchend", lepas, {passive: true});
+  el.addEventListener("touchcancel", lepas, {passive: true});
   el.addEventListener("click", e => { if (geser) { e.preventDefault(); e.stopPropagation(); geser = false; } }, true);
 
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
