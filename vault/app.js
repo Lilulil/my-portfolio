@@ -404,25 +404,36 @@ rsetEl.querySelector('#rsetSpeed').addEventListener('input', e => {
   RSET.speed = Number(e.target.value); simpanRset(); terapkanRset();
 });
 
-/* auto-scroll */
+/* auto-scroll — kecepatan px/detik, halus, berhenti di akhir & saat disentuh */
 let autoTimer = null, autoRaf = 0;
+const KEC_AUTO = [30, 50, 80, 110, 150, 190, 240, 300, 360, 430];
 function autoScroll(nyala){
   cancelAnimationFrame(autoRaf); autoRaf = 0; autoTimer = nyala ? 1 : null;
+  const tombol = document.getElementById('rAuto');
+  if (tombol) tombol.classList.toggle('on', !!nyala);
   if (!nyala) return;
-  let terakhir = performance.now();
+  const grund = document.scrollingElement || document.documentElement;
+  let pos = window.scrollY, terakhir = performance.now();
   const langkah = t => {
     if (!autoTimer) return;
-    const dt = Math.min(60, t - terakhir); terakhir = t;
-    const px = RSET.speed * 0.06 * dt;
-    if (document.querySelector('.reader.mode-strip')) window.scrollBy(0, px);
-    else { const pg = document.getElementById('rpages'); if (pg) pg.scrollLeft += px * 3; }
+    const dt = Math.min(100, t - terakhir); terakhir = t;
+    const px = (KEC_AUTO[Math.min(9, Math.max(0, (RSET.speed || 3) - 1))] * dt) / 1000;
+    pos = Math.min(grund.scrollHeight - innerHeight, pos + px);
+    window.scrollTo({top: pos, behavior: 'instant'});
+    if (pos >= grund.scrollHeight - innerHeight - 1){
+      const x = (bySlug((document.querySelector('.reader') || {}).dataset?.slug) || {});
+      const n = Number((document.querySelector('.reader') || {}).dataset?.ch) || 0;
+      autoScroll(false);
+      if (RSET.autonext && x.ch && n < x.ch) location.hash = `#/read/${x.slug}/${n + 1}`;
+      else toast('Auto scroll selesai');
+      return;
+    }
     autoRaf = requestAnimationFrame(langkah);
   };
   autoRaf = requestAnimationFrame(langkah);
 }
-
-
-
+/* berhenti sendiri kalau pembaca menyentuh layar / scroll manual */
+['wheel','touchstart'].forEach(ev => window.addEventListener(ev, () => { if (autoTimer) autoScroll(false); }, {passive: true}));
 
 /* modal bagikan ala komiku */
 const shEl = document.createElement('div');
@@ -704,8 +715,7 @@ function bindView(page){
       const autoBtn = document.getElementById('rAuto');
       if (autoBtn) autoBtn.addEventListener('click', () => {
         autoScroll(!autoTimer);
-        autoBtn.classList.toggle('on', !!autoTimer);
-        toast(autoTimer ? 'Auto scroll aktif' : 'Auto scroll berhenti');
+        if (autoTimer) toast('Auto scroll aktif');
       });
       terapkanRset();
       const pgEl = document.getElementById('rpages');
