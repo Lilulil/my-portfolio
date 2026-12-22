@@ -43,6 +43,11 @@ function toggleReadlist(slug){
 }
 
 /* ---------- komponen ---------- */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+const pillRow = x => `<div class="crow">
+      <span class="cpill ch-pill">Chapter ${x.ch || '—'}</span>
+      <span class="cpill rate-pill">${STAR}${x.rating ? x.rating.toFixed(1) : '—'}</span>
+    </div>`;
 function card(x, i = 0){
   const baru = i < 8;
   const rating = x.rating ? x.rating.toFixed(1) : '—';
@@ -53,10 +58,7 @@ function card(x, i = 0){
       ${baru ? '<span class="baru">BARU</span>' : ''}
     </div>
     <h3 title="${esc(x.t)}">${esc(x.t)}</h3>
-    <div class="crow">
-      <span class="cpill ch-pill">Chapter ${x.ch || '—'}</span>
-      <span class="cpill rate-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>${rating}</span>
-    </div>
+    ${pillRow(x)}
   </a>`;
 }
 function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).join('')}</div>`; }
@@ -74,7 +76,7 @@ function heroSlide(x){
       <img src="${x.img}" alt="${esc(x.t)}" loading="lazy" decoding="async">
       ${badge(x)}
     </div>
-    <div class="cf-caption"><b>${esc(x.t)}</b><div class="tiny">${x.ty} · Ch. ${x.ch}</div></div>
+    <div class="cf-caption"><b>${esc(x.t)}</b>${pillRow(x)}</div>
   </a></div>`;
 }
 
@@ -94,7 +96,7 @@ function rankRow(tab){
   return rankList(tab).map((b,i)=>`<a class="rcard" href="#/manga/${b.slug}">
     <div class="rcover" style="--g:${grad(b.t)}"><img src="${b.img}" alt="" loading="lazy">${badge(b)}</div>
     <div class="rmeta"><span class="rnum">${i+1}</span>
-    <div class="rtext"><b>${esc(b.t)}</b><div class="tiny">${rankInfo(b,tab)}</div></div></div></a>`).join('');
+    <div class="rtext"><b>${esc(b.t)}</b>${pillRow(b)}</div></div></a>`).join('');
 }
 
 /* ---------- view: home ---------- */
