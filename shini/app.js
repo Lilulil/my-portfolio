@@ -145,7 +145,7 @@ function wireHero(){
   if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
   const slides = [...el.querySelectorAll(".cf-slide")], setengah = slides.length / 3;
   const lebarSet = () => slides[0].getBoundingClientRect().width * setengah;
-  let turun = false, geser = false, jalan = false, x0 = 0, sl0 = 0, tunda = 0;
+  let turun = false, geser = false, jalan = false, x0 = 0, sl0 = 0, tunda = 0, batal = null;
 
   const tandai = () => {
     const kotak = el.getBoundingClientRect(), tengah = kotak.x + el.clientWidth / 2;
@@ -172,7 +172,9 @@ function wireHero(){
     if (!turun && !jalan) { clearTimeout(tunda); tunda = setTimeout(jaga, 170); }
   }, {passive:true});
 
-  el.addEventListener("pointerdown", e => { turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
+  el.addEventListener("pointerdown", e => {
+    if (batal) { batal(); batal = null; }   // hentikan animasi autoplay yang sedang jalan biar tidak tabrakan dengan seretan
+    turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
     el.classList.add("menyeret"); el.setPointerCapture?.(e.pointerId); });
   el.addEventListener("pointermove", e => { if (!turun) return; const d = e.clientX - x0;
     if (Math.abs(d) > 6) geser = true; if (geser) el.scrollLeft = sl0 - d; });
@@ -186,14 +188,17 @@ function wireHero(){
     const kartu = () => slides[0].getBoundingClientRect().width;
     const animasi = (target, dur = 420) => new Promise(res => {
       const dari = el.scrollLeft, delta = target - dari, t0 = performance.now();
+      let raf = 0, mati = false;
       jalan = true;
+      batal = () => { mati = true; cancelAnimationFrame(raf); jalan = false; batal = null; res(); };
       const frame = t => {
+        if (mati) return;
         const p = Math.min(1, (t - t0) / dur);
         const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         el.scrollLeft = dari + delta * e;
-        if (p < 1) requestAnimationFrame(frame); else { jalan = false; res(); }
+        if (p < 1) raf = requestAnimationFrame(frame); else { jalan = false; batal = null; res(); }
       };
-      requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     });
     heroTimer = setInterval(async () => {
       if (document.hidden || turun || jalan) return;
