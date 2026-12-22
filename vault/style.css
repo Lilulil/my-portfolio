@@ -1450,3 +1450,15 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
 /* FAB balik ke kanan-bawah; sembunyi kalau endnav lagi kelihatan (biar nggak numpuk) */
 @media (min-width:901px){ .rfab{top:auto;bottom:34px;right:30px;transform:none} }
 .reader.rend-kelihatan .rfab{display:none}
+
+/* PC: bottom bar fixed jangan segede endnav — balik ukuran sedang */
+@media (min-width:901px){
+  .rbotbar{padding:15px 26px}
+  .rbotbar .rbar{left:26px;right:26px;top:5px;height:5px}
+  .rbb-btn{width:64px;min-width:64px;height:64px}
+  .rbb-btn svg{width:26px;height:26px}
+  .rbb-kosong{width:64px;height:64px;flex:0 0 64px}
+  .rbb-ch{height:64px;max-width:340px;font-size:18px;gap:10px;padding:0 22px}
+  .rbb-ch svg{width:20px;height:20px}
+  body:has(.reader) .reader{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+}
