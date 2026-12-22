@@ -1231,3 +1231,16 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
 .chmenu a svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:700px){ .chmenu{width:min(222px,66vw);max-height:300px} }
 .chm-head{background:#101a2c;box-shadow:0 8px 12px -8px rgba(0,0,0,.75)}
+
+/* botbar: tombol chapter custom (ganti select native) + penanda di menu */
+.rbb-ch{flex:1;max-width:190px;min-width:0;height:44px;border-radius:99px;border:1px solid rgba(255,255,255,.1);background:#111a2b;
+  color:#eef2fa;font:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 14px;cursor:pointer;transition:border-color .15s}
+.rbb-ch svg{width:15px;height:15px;fill:none;stroke:#8fa6cc;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rbb-ch:hover{border-color:rgba(79,140,255,.55)}
+.chm-tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px}
+.chm-tag{color:#8792a8;background:rgba(255,255,255,.07)}
+.chm-tag.baru{color:#d5e3ff;background:rgba(79,140,255,.22)}
+.chmenu a.dibaca{color:#8b96ad}
+@media (max-width:700px){ .rbb-ch{height:42px;max-width:140px;font-size:13px} }
+.chmenu a.on,.chmenu a.on.dibaca{color:#fff}

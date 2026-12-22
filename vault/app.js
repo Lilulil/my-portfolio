@@ -451,22 +451,33 @@ chmEl.setAttribute('role', 'listbox');
 chmEl.setAttribute('aria-label', 'Daftar chapter');
 document.body.appendChild(chmEl);
 function tutupChm(){ chmEl.classList.remove('open'); const b = document.getElementById('rChBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
-function bukaChm(slug, n, total){
+function bukaChm(slug, n, total, anchor){
+  const baca = LS.get(`kvlt:baca:${slug}`, []);
+  const sudah = new Set(Array.isArray(baca) ? baca : []);
+  const pakaiBaca = sudah.size > 0;
   chmEl.innerHTML = `<div class="chm-head"><span>Daftar Chapter</span><i>${total} chapter</i></div>` +
     Array.from({length: total}, (_, i) => total - i)
-      .map(c => `<a role="option" href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-selected="true"' : ''}>
-        <span>Chapter ${c}</span>${c === n ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a>`).join('');
+      .map(c => {
+        const aktif = c === n, dibaca = sudah.has(c), baru = c > total - 3;
+        const kelas = [aktif ? 'on' : '', dibaca ? 'dibaca' : ''].filter(Boolean).join(' ');
+        const kanan = aktif
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+          : (!pakaiBaca && baru ? '<i class="chm-tag baru">Baru</i>'
+            : (pakaiBaca && dibaca ? '<i class="chm-tag">Dibaca</i>'
+              : (pakaiBaca && baru ? '<i class="chm-tag baru">Baru</i>' : '')));
+        return `<a role="option" href="#/read/${slug}/${c}" class="${kelas}"${aktif ? ' aria-selected="true"' : ''}><span>Chapter ${c}</span>${kanan}</a>`;
+      }).join('');
   chmEl.classList.add('open');
-  const btn = document.getElementById('rChBtn'); if (btn){
-    btn.setAttribute('aria-expanded', 'true');
-    const bar = btn.closest('.rend') || btn;
-    chmEl.style.bottom = Math.max(12, Math.round(innerHeight - bar.getBoundingClientRect().top + 10)) + 'px';
+  const btn = anchor || document.getElementById('rChBtn');
+  [document.getElementById('rChBtn'), document.getElementById('rBbCh')].forEach(x => x && x.setAttribute('aria-expanded', x === btn ? 'true' : 'false'));
+  if (btn){
+    chmEl.style.bottom = Math.max(12, Math.round(innerHeight - btn.getBoundingClientRect().top + 10)) + 'px';
   }
-  const aktif = chmEl.querySelector('.on'); if (aktif) aktif.scrollIntoView({block: 'center'});
+  const aktifEl = chmEl.querySelector('.on'); if (aktifEl) aktifEl.scrollIntoView({block: 'center'});
 }
 document.addEventListener('click', e => {
   if (!chmEl.classList.contains('open')) return;
-  if (e.target.closest('#chmenu') || e.target.closest('#rChBtn')) return;
+  if (e.target.closest('#chmenu') || e.target.closest('#rChBtn') || e.target.closest('#rBbCh')) return;
   tutupChm();
 });
 
@@ -592,7 +603,7 @@ function viewReader(slug, ch){
       <div class="rbotbar">
         <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
         ${dalam ? `<a class="rbb-btn" href="#/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
-        <select class="rsel" aria-label="Pilih chapter (bawah)">${opsiHTML}</select>
+        <button type="button" class="rbb-ch" id="rBbCh" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         ${seterus ? `<a class="rbb-btn next" href="#/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
       </div>
       <button class="rfab" id="rfab" type="button" aria-label="Tampilkan menu reader" title="Tampilkan menu">
@@ -747,13 +758,20 @@ function bindView(page){
       if (clBtn) clBtn.addEventListener('click', () => bukaChList(slug, n));
       const downBtn = document.getElementById('rDown');
       if (downBtn) downBtn.addEventListener('click', () => window.scrollBy({top: Math.round(innerHeight * .9), behavior: 'smooth'}));
-      const chBtn = document.getElementById('rChBtn');
-      if (chBtn) chBtn.addEventListener('click', e => {
+      const totalCh = x ? Math.max(1, x.ch || 1) : 1;
+      const toggleChm = (e) => {
         e.stopPropagation();
-        if (chmEl.classList.contains('open')) tutupChm(); else bukaChm(slug, n, x ? Math.max(1, x.ch || 1) : 1);
-      });
+        chmEl.classList.contains('open') ? tutupChm() : bukaChm(slug, n, totalCh, e.currentTarget);
+      };
+      const chBtn = document.getElementById('rChBtn');
+      if (chBtn) chBtn.addEventListener('click', toggleChm);
+      const bbCh = document.getElementById('rBbCh');
+      if (bbCh) bbCh.addEventListener('click', toggleChm);
       const comBtn = document.getElementById('rComment');
       if (comBtn) comBtn.addEventListener('click', bukaKomentar);
+      const kunciBaca = `kvlt:baca:${slug}`;
+      const daftarBaca = new Set(LS.get(kunciBaca, []));
+      daftarBaca.add(n); LS.set(kunciBaca, [...daftarBaca]);
       const autoBtn0 = document.getElementById('rAuto');
       const autoBtn = document.getElementById('rAuto');
       if (autoBtn) autoBtn.addEventListener('click', () => {
