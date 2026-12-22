@@ -45,15 +45,18 @@ function toggleReadlist(slug){
 /* ---------- komponen ---------- */
 function card(x, i = 0){
   const baru = i < 8;
+  const rating = x.rating ? x.rating.toFixed(1) : '—';
   return `<a class="card" href="#/manga/${x.slug}">
     <div class="cv">
       <img src="${x.img}" alt="${esc(x.t)}" loading="lazy">
       ${badge(x)}
       ${baru ? '<span class="baru">BARU</span>' : ''}
-      <span class="ch"><span>Ch. ${x.ch}</span><span>★ ${x.rating ? x.rating.toFixed(1) : '7.0'}</span></span>
     </div>
-    <h3>${esc(x.t)}</h3>
-    <div class="meta"><b>${x.ty}</b><span>·</span><span>${x.follows ? fmt(x.follows) : 'baru'}</span></div>
+    <h3 title="${esc(x.t)}">${esc(x.t)}</h3>
+    <div class="crow">
+      <span class="cpill ch-pill">Chapter ${x.ch || '—'}</span>
+      <span class="cpill rate-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>${rating}</span>
+    </div>
   </a>`;
 }
 function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).join('')}</div>`; }
