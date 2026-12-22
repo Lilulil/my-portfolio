@@ -49,17 +49,38 @@ function card(x, i = 0){
 }
 function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).join('')}</div>`; }
 
-/* ---------- hero coverflow ---------- */
+/* ---------- hero coverflow (gaya shini) ---------- */
 const kocok = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-const heroList = () => kocok(DATA).slice(0,14);
+const heroList = () => kocok(DATA).slice(0,16);
 const hue = str => { let h=0; for (const c of str) h=(h*31+c.charCodeAt(0))%360; return h; };
 function heroSlide(x){
-  const glow = `hsl(${hue(x.t)} 62% 52%)`;
+  const glow = `hsl(${hue(x.t)} 76% 56%)`;
   return `<div class="cf-slide"><a class="cf-inner" href="#/manga/${x.slug}">
     <span class="cf-glow" style="--glow:${glow}"></span>
-    <div class="cf-media"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></div>
-    <div class="cf-cap"><b>${esc(x.t)}</b><small>${x.ty} · Ch. ${x.ch}${x.rating ? ' · ★ ' + x.rating.toFixed(1) : ''}</small></div>
+    <div class="cf-media">
+      <img src="${x.img}" alt="${esc(x.t)}" loading="lazy">
+    </div>
+    <div class="cf-caption"><b>${esc(x.t)}</b><div class="tiny">${x.ty} · Ch. ${x.ch}</div></div>
   </a></div>`;
+}
+
+/* ---------- ranking 4 tab (dari shini) ---------- */
+const fmtNum = n => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace('.0','')+'k' : String(n);
+const RANK_TABS = ['Rekomendasi','Rank Harian','Rank Mingguan','Rank All Time'];
+function rankList(tab){
+  if (tab === 'Rekomendasi') return kocok(DATA.filter(x=>!x.adult)).slice(0,7);
+  if (tab === 'Rank Harian') return [...DATA].sort((a,b)=>b.follows-a.follows).slice(0,7);
+  if (tab === 'Rank Mingguan') return [...DATA].filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating).slice(0,7);
+  return [...DATA].sort((a,b)=>b.ch-a.ch).slice(0,7);
+}
+const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
+  : tab==='Rank All Time' ? 'Ch. '+b.ch
+  : 'Ch. '+b.ch+' · '+fmtNum(b.follows)+' follower';
+function rankRow(tab){
+  return rankList(tab).map((b,i)=>`<a class="rcard" href="#/manga/${b.slug}">
+    <div class="rcover"><img src="${b.img}" alt="" loading="lazy"></div>
+    <div class="rmeta"><span class="rnum">${i+1}</span>
+    <div class="rtext"><b>${esc(b.t)}</b><div class="tiny">${rankInfo(b,tab)}</div></div></div></a>`).join('');
 }
 
 /* ---------- view: home ---------- */
@@ -71,8 +92,17 @@ function viewHome(){
   const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
   return `
     <section class="vhero">
-      <div class="cf" id="cf">${heroHTML}</div>
-      <div class="dots" id="vdots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      <div class="cf" id="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
+      <div class="hero-dots" id="vdots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    </section>
+    <section class="sec ranksec">
+      <div class="rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
+        `<button class="chip${i ? '' : ' on'}" data-rank="${c}">${c}</button>`).join('')}</div>
+      <div class="rank-row" id="rankRow">${rankRow('Rekomendasi')}</div>
+      <div class="rank-nav">
+        <button class="rnav" data-r="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="rnav" data-r="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
     </section>
     <section class="sec">
       <div class="sechead"><h2>Rilisan <em>Terbaru</em></h2><a class="more" href="#/browse">Semua update →</a></div>
@@ -361,6 +391,30 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !cmdk.hidden) closeCmdk();
 });
 
+document.addEventListener('click', e => {
+  const rt = e.target.closest('#rankTabs .chip');
+  if (rt){
+    document.querySelectorAll('#rankTabs .chip').forEach(c => c.classList.toggle('on', c === rt));
+    const row = document.getElementById('rankRow');
+    if (row){ row.innerHTML = rankRow(rt.dataset.rank); row.scrollLeft = 0; }
+    const kiri = document.querySelector('.rnav[data-r="-1"]'), kanan = document.querySelector('.rnav[data-r="1"]');
+    if (kiri) kiri.disabled = true; if (kanan) kanan.disabled = false;
+    return;
+  }
+  const rn = e.target.closest('.rnav');
+  if (rn){
+    const row = document.getElementById('rankRow');
+    if (!row) return;
+    const card = row.querySelector('.rcard');
+    const lebar = (card ? card.getBoundingClientRect().width : 176) + 10;
+    row.scrollBy({left: Number(rn.dataset.r) * lebar * 3, behavior: 'smooth'});
+    setTimeout(() => {
+      const kiri = document.querySelector('.rnav[data-r="-1"]'), kanan = document.querySelector('.rnav[data-r="1"]');
+      if (kiri) kiri.disabled = row.scrollLeft < 8;
+      if (kanan) kanan.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 8;
+    }, 480);
+  }
+});
 window.addEventListener('hashchange', route);
 route();
 
