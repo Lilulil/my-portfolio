@@ -452,8 +452,10 @@ chmEl.setAttribute('aria-label', 'Daftar chapter');
 document.body.appendChild(chmEl);
 function tutupChm(){ chmEl.classList.remove('open'); const b = document.getElementById('rChBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function bukaChm(slug, n, total){
-  chmEl.innerHTML = Array.from({length: total}, (_, i) => total - i)
-    .map(c => `<a role="option" href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-selected="true"' : ''}>Chapter ${c}</a>`).join('');
+  chmEl.innerHTML = `<div class="chm-head"><span>Daftar Chapter</span><i>${total} chapter</i></div>` +
+    Array.from({length: total}, (_, i) => total - i)
+      .map(c => `<a role="option" href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-selected="true"' : ''}>
+        <span>Chapter ${c}</span>${c === n ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a>`).join('');
   chmEl.classList.add('open');
   const btn = document.getElementById('rChBtn'); if (btn){
     btn.setAttribute('aria-expanded', 'true');
