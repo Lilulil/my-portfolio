@@ -501,7 +501,7 @@ function viewReader(slug, ch){
         <button class="rround" id="rChList" type="button" aria-label="Daftar chapter" title="Daftar chapter"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
         <button class="rround" id="rComment" type="button" aria-label="Komentar" title="Komentar"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span class="rbadge">3</span></button>
         <button class="rround" id="rFull" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
-        <button class="rround" id="rSet" type="button" aria-label="Pengaturan reader" title="Pengaturan reader"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg></button>
+        <button class="rround" id="rSet" type="button" aria-label="Pengaturan reader" title="Pengaturan reader"><svg viewBox="0 0 24 24"><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h.1A1.7 1.7 0 0010 3.1V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button class="rround" id="rAuto" type="button" aria-label="Auto scroll (Ctrl+Space)" title="Auto scroll (Ctrl+Space)"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span class="rcrown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.4-11-5.1 4L12 4 9.5 11 4.4 7z"/></svg></span></button>
         <button class="rround" id="rShare" type="button" aria-label="Bagikan chapter" title="Bagikan chapter"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/></svg></button>
         <button class="rround" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.4v.1"/></svg></button>
@@ -640,7 +640,7 @@ function bindView(page){
       const prog = document.getElementById('rprog'), halaman = document.getElementById('rpages');
       const penanda = document.getElementById('rpage');
       const gambar = () => [...document.querySelectorAll('#rpages img')];
-      let yLama = window.scrollY, tundaY = 0;
+      let yLama = window.scrollY, tundaY = 0, naik = 0;
       const ukur = () => {
         const y = window.scrollY;
         if (halaman && prog){
@@ -660,8 +660,13 @@ function bindView(page){
         if (RSET.autonext && x && n < (x.ch || 1) && (window.innerHeight + y) >= document.documentElement.scrollHeight - 6){
           if (!document.__rnextShown){ document.__rnextShown = true; setTimeout(() => { location.hash = `#/read/${slug}/${n + 1}`; }, 700); }
         }
-        if (y > yLama + 4 && y > 140) el.classList.add('chrome-sembunyi');
-        else if (y < yLama - 4 || y < 40) el.classList.remove('chrome-sembunyi');
+        if (y > yLama + 4 && y > 140){
+          el.classList.add('chrome-sembunyi'); naik = 0;
+        } else if (y < yLama - 4 && el.classList.contains('chrome-sembunyi')){
+          naik += (yLama - y);
+          if (naik > 240){ el.classList.remove('chrome-sembunyi'); naik = 0; }
+        }
+        if (y < 40){ el.classList.remove('chrome-sembunyi'); naik = 0; }
         yLama = y;
       };
       const setBtn = document.getElementById('rSet');
@@ -690,7 +695,7 @@ function bindView(page){
       gambar().forEach(im => { if (!im.complete) im.addEventListener('load', ukur, {once: true}); });
       ukur();
       const fab = document.getElementById('rfab');
-      if (fab) fab.addEventListener('click', () => el.classList.remove('chrome-sembunyi'));
+      if (fab) fab.addEventListener('click', () => { naik = 0; el.classList.remove('chrome-sembunyi'); });
       const keAtas = document.getElementById('rTop');
       if (keAtas) keAtas.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
       const layar = document.getElementById('rFull');
