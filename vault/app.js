@@ -580,18 +580,18 @@ function viewReader(slug, ch){
       </div>
       <div class="pages" id="rpages">${pages}</div>
       <div class="rend">
-        ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</a>` : `<button class="rend-btn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</button>`}
+        ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
         <div class="rend-tengah">
           <button type="button" class="rend-sel" id="rChBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
         </div>
-        ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="rend-btn next" type="button" disabled>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}
+        ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
       </div>
       <div class="rbotbar">
         <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
-        ${dalam ? `<a class="rbb-btn" href="#/read/${slug}/${dalam}">← Prev</a>` : `<button class="rbb-btn" type="button" disabled>← Prev</button>`}
+        ${dalam ? `<a class="rbb-btn" href="#/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
         <select class="rsel" aria-label="Pilih chapter (bawah)">${opsiHTML}</select>
-        ${seterus ? `<a class="rbb-btn next" href="#/read/${slug}/${seterus}">Next →</a>` : `<button class="rbb-btn next" type="button" disabled>Next →</button>`}
+        ${seterus ? `<a class="rbb-btn next" href="#/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
       </div>
       <button class="rfab" id="rfab" type="button" aria-label="Tampilkan menu reader" title="Tampilkan menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
@@ -831,46 +831,82 @@ const laporEl = document.createElement("div");
 laporEl.className = "lapor";
 laporEl.innerHTML = `
   <div class="lapor-card" role="dialog" aria-modal="true" aria-label="Lapor masalah">
-    <div class="lapor-head"><b id="laporJudul">Lapor masalah</b>
-      <button class="lapor-x" id="laporTutup" aria-label="Tutup">
-        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="lapor-jenis" id="laporJenis">
-      <button class="is-on" data-j="rusak">Chapter rusak</button>
-      <button data-j="request">Request komik</button>
-      <button data-j="lain">Lainnya</button>
+    <div class="lapor-top">
+      <span class="lapor-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></span>
+      <div class="lapor-ttl"><b id="laporJudul">Lapor masalah</b><p id="laporSub">Bantu kami perbaiki — laporanmu kami cek.</p></div>
+      <button class="lapor-x" id="laporTutup" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <input id="laporSasaran" placeholder="Judul komik atau link chapter">
-    <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — misal gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
-    <button class="lapor-kirim" id="laporKirim">Kirim laporan</button>
+    <div class="lapor-isi">
+      <div class="lapor-jenis" id="laporJenis" role="group" aria-label="Jenis laporan">
+        <button type="button" class="is-on" data-j="rusak"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 15l4-3 4 3 3-2 5 4"/><circle cx="9" cy="9.5" r="1.4"/></svg><span>Chapter rusak</span></button>
+        <button type="button" data-j="request"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Request komik</span></button>
+        <button type="button" data-j="lain"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg><span>Lainnya</span></button>
+      </div>
+      <div class="lapor-f">
+        <label for="laporSasaran" id="laporLab">Judul komik atau link chapter</label>
+        <input id="laporSasaran" placeholder="mis. Chainsaw Man · Chapter 10" autocomplete="off">
+        <span class="lapor-err" id="laporErr" role="alert"></span>
+      </div>
+      <div class="lapor-f">
+        <label for="laporPesan">Detail <em>opsional</em></label>
+        <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
+      </div>
+      <button class="lapor-kirim" id="laporKirim" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span>Kirim laporan</span></button>
+      <p class="lapor-note">Prototipe: laporan disimpan lokal di perangkat ini.</p>
+    </div>
+    <div class="lapor-sukses" aria-live="polite">
+      <span class="lapor-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <b>Laporan terkirim</b>
+      <p>Makasih — laporanmu segera kami cek.</p>
+      <div class="lapor-sukses-aksi">
+        <button type="button" id="laporLagi">Kirim lagi</button>
+        <button type="button" id="laporSelesai">Tutup</button>
+      </div>
+    </div>
   </div>`;
 document.body.appendChild(laporEl);
 let jenisLapor = "rusak";
+const laporCard = laporEl.querySelector(".lapor-card");
+function isiLapor(j){
+  jenisLapor = j;
+  laporEl.querySelectorAll("#laporJenis button").forEach(b => b.classList.toggle("is-on", b.dataset.j === j));
+  document.getElementById("laporJudul").textContent = j === "request" ? "Request komik" : j === "lain" ? "Lainnya" : "Lapor masalah";
+  document.getElementById("laporSub").textContent = j === "request" ? "Judul yang belum ada di Vault? Kasih tahu kami." : j === "lain" ? "Saran, masukan, atau hal lain — tulis di sini." : "Bantu kami perbaiki — laporanmu kami cek.";
+  document.getElementById("laporLab").textContent = j === "request" ? "Judul komik yang diminta" : j === "lain" ? "Judul komik / topik (opsional)" : "Judul komik atau link chapter";
+}
 laporEl.addEventListener("click", e => {
-  if (e.target === laporEl || e.target.closest("#laporTutup")) { laporEl.classList.remove("open"); return; }
+  if (e.target === laporEl || e.target.closest("#laporTutup") || e.target.closest("#laporSelesai")){ laporEl.classList.remove("open"); return; }
+  if (e.target.closest("#laporLagi")){ laporCard.classList.remove("sukses"); document.getElementById("laporSasaran").focus(); return; }
   const j = e.target.closest("[data-j]");
-  if (j){ jenisLapor = j.dataset.j;
-    [...document.querySelectorAll("#laporJenis button")].forEach(b => b.classList.toggle("is-on", b === j));
-    document.getElementById("laporJudul").textContent = jenisLapor === "request" ? "Request komik" : "Lapor masalah"; return; }
+  if (j){ isiLapor(j.dataset.j); return; }
   if (e.target.closest("#laporKirim")){
-    const sasaran = document.getElementById("laporSasaran").value.trim();
-    const pesan = document.getElementById("laporPesan").value.trim();
-    if (!sasaran){ toast("Isi judul komik atau link chapter dulu"); return; }
+    const inp = document.getElementById("laporSasaran"), err = document.getElementById("laporErr");
+    const sasaran = inp.value.trim(), pesan = document.getElementById("laporPesan").value.trim();
+    if (!sasaran && jenisLapor !== "lain"){
+      err.textContent = jenisLapor === "request" ? "Tulis judul komik yang mau diminta dulu." : "Isi judul komik atau link chapter dulu.";
+      inp.classList.add("galat"); inp.focus(); return;
+    }
+    if (!sasaran && !pesan){ err.textContent = "Tulis dulu saran atau masukannya."; inp.classList.add("galat"); return; }
     const daftar = LS.get("kvlt:lapor", []);
     daftar.push({jenis: jenisLapor, sasaran, pesan, waktu: Date.now()});
     LS.set("kvlt:lapor", daftar);
-    laporEl.classList.remove("open");
-    document.getElementById("laporSasaran").value = ""; document.getElementById("laporPesan").value = "";
-    toast("Laporan terkirim — makasih, segera dicek");
+    inp.value = ""; document.getElementById("laporPesan").value = "";
+    err.textContent = ""; inp.classList.remove("galat");
+    laporCard.classList.add("sukses");
     return;
   }
 });
+document.getElementById("laporSasaran").addEventListener("input", e => {
+  e.target.classList.remove("galat"); document.getElementById("laporErr").textContent = "";
+});
 function bukaLapor(j = "rusak", judul = ""){
-  jenisLapor = j;
-  if (judul) document.getElementById("laporSasaran").value = judul;
-  [...document.querySelectorAll("#laporJenis button")].forEach(b => b.classList.toggle("is-on", b.dataset.j === j));
-  document.getElementById("laporJudul").textContent = j === "request" ? "Request komik" : "Lapor masalah";
+  laporCard.classList.remove("sukses");
+  document.getElementById("laporErr").textContent = "";
+  document.getElementById("laporSasaran").classList.remove("galat");
+  isiLapor(j);
+  document.getElementById("laporSasaran").value = judul || "";
   laporEl.classList.add("open");
-  setTimeout(() => document.getElementById("laporSasaran").focus(), 60);
+  setTimeout(() => { const f = document.getElementById("laporSasaran"); (judul ? document.getElementById("laporPesan") : f).focus(); }, 80);
 }
 
 /* ---------- aksi global (delegasi) ---------- */
