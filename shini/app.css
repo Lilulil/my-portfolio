@@ -448,3 +448,6 @@ img{display:block;max-width:100%}
   .brand{justify-self:start}
   .topbar-actions{justify-self:end}
 }
+
+/* tombol kembali ke atas dimatikan (lihat AGENTS: sembunyikan, jangan hapus) */
+.fup{display:none}
