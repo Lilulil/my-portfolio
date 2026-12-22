@@ -414,7 +414,7 @@ function route(){
   else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
   else html = viewHome();
   app.innerHTML = html;
-  document.querySelectorAll('#topnav a,#botnav a').forEach(a => a.classList.toggle('on', a.dataset.r === crumb));
+  document.querySelectorAll('#topnav a,#botnav a').forEach(a => { const aktif = a.dataset.r === crumb; a.classList.toggle('on', aktif); if (aktif) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
   if (!p.length) wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
   bindView(p[0]);
