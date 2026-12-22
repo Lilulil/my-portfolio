@@ -374,7 +374,7 @@ function viewReader(slug, ch){
       <div class="rtool">
         <a class="rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-        <div class="rtitle"><b>${esc(x.t)}</b><span>Chapter ${n}${total > 1 ? ` / ${total}` : ''}</span></div>
+        <div class="rtitle"><h1>${esc(x.t)}</h1><span>Chapter ${n}${total > 1 ? ` / ${total}` : ''}</span></div>
         <div class="rctrls">
           ${dalam ? `<a class="ricon" href="#/read/${slug}/${dalam}" aria-label="Chapter ${dalam} (sebelumnya)" title="Chapter sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>` : `<button class="ricon" disabled aria-label="Chapter sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>`}
           <select id="rch" aria-label="Pilih chapter">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
@@ -390,8 +390,8 @@ function viewReader(slug, ch){
           ${seterus ? `<a class="rend-btn" href="#/read/${slug}/${seterus}"><span>Chapter berikutnya</span><b>Ch. ${seterus}</b></a>` : `<span class="rend-hab">Chapter terakhir</span>`}
         </div>
         <div class="rend-kanan">
-          ${dalam ? `<a class="rend-btn ghost" href="#/read/${slug}/${dalam}"><span>Sebelumnya</span><b>Ch. ${dalam}</b></a>` : ''}
-          <a class="rend-btn ghost" href="#/manga/${slug}"><span>Kembali</span><b>Detail seri</b></a>
+          ${dalam ? `<a class="rend-btn alt" href="#/read/${slug}/${dalam}"><span>Sebelumnya</span><b>Ch. ${dalam}</b></a>` : ''}
+          <a class="rend-btn alt" href="#/manga/${slug}"><span>Kembali</span><b>Detail seri</b></a>
         </div>
       </div>
     </div>`;
