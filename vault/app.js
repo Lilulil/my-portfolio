@@ -102,8 +102,10 @@ function viewHome(){
   const hero = heroList();
   const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
   return `
-    <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
-    <div class="hero-dots" id="dots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    <section class="hero-wrap">
+      <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
+      <div class="hero-dots" id="dots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    </section>
     <section class="sec ranksec">
       <div class="chips rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
         `<button class="chip${i ? '' : ' on'}" data-rank="${c}">${c}</button>`).join('')}</div>
