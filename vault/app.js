@@ -126,7 +126,7 @@ function viewHome(){
       <div class="sechead"><h2>Populer</h2><span class="more">Berdasarkan follower</span></div>
       ${cards(popular)}
     </section>
-    <section class="sec">
+    <section class="sec is-off">
       <div class="sechead"><h2>Trending <em>Hari Ini</em></h2><span class="more">Rating × chapter</span></div>
       <div class="trows">${trending.map((x,i)=>`
         <a class="trow" href="#/manga/${x.slug}">

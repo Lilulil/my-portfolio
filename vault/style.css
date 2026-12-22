@@ -467,3 +467,17 @@ main{max-width:var(--max);margin:0 auto;padding:18px 22px 90px;min-height:70vh}
 .card .cpill.rate-pill{flex:0 0 auto;color:#ffb84d}
 .card .cpill.rate-pill svg{width:11px;height:11px;fill:#ffb84d;flex:0 0 auto}
 html[data-theme="light"] .card h3{color:#333534}
+
+/* pill chapter/rating di layar sempit: rapatkan supaya tidak melebar keluar */
+.card .crow{min-width:0}
+.card .cpill{min-width:0}
+.card .cpill.ch-pill{flex:0 1 auto}
+@media (max-width:620px){
+  .card .crow{gap:6px}
+  .card .cpill{height:23px;padding:4px 8px;font-size:10.5px;gap:4px}
+  .card .cpill.rate-pill svg{width:10px;height:10px}
+  .card h3{font-size:13px}
+}
+
+/* 2026-12-22: seksi Trending Hari Ini dimatikan (tidak ditampilkan) */
+.is-off{display:none!important}
