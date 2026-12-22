@@ -414,3 +414,7 @@ img{display:block;max-width:100%}
   box-shadow:0 2px 5px rgba(0,0,0,.5)}
 .srcbadge.flag::after{z-index:2}
 .srcbadge.flag img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* bendera: bersih tanpa bevel */
+.srcbadge.flag{box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.srcbadge.flag::before{box-shadow:none;background:none}
