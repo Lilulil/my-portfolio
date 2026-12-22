@@ -430,6 +430,22 @@ function autoScroll(nyala){
 }
 
 
+
+/* modal komentar reader */
+const komEl = document.createElement('div');
+komEl.className = 'rset';
+komEl.innerHTML = `<div class="rset-card" role="dialog" aria-modal="true" aria-label="Komentar">
+  <div class="rset-head"><b>Komentar</b>
+    <button type="button" class="rround" id="komTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rchlist" id="komlist">
+    <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca1</b>Chapter barunya mantap, ditunggu lanjutannya.</div></div>
+    <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca2</b>Gambarnya jernih, enak dibaca di HP.</div></div>
+    <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca3</b>Kalau ada halaman rusak langsung dilaporin ya.</div></div>
+  </div></div>`;
+document.body.appendChild(komEl);
+komEl.addEventListener('click', e => { if (e.target === komEl || e.target.closest('#komTutup')) komEl.classList.remove('open'); });
+function bukaKomentar(){ komEl.classList.add('open'); }
+
 /* modal daftar chapter */
 const clEl = document.createElement('div');
 clEl.className = 'rset';
@@ -479,18 +495,20 @@ function viewReader(slug, ch){
         <a class="rround rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg></a>
         <div class="rtitle"><h1>${esc(x.t)}</h1><span><i id="rchap">Chapter ${n}</i> · <i id="rpage2">1 / ${jml}</i></span></div>
-        <button class="rround" id="rChList" type="button" aria-label="Daftar chapter" title="Daftar chapter"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
-        <button class="rround" id="rSet" type="button" aria-label="Pengaturan reader" title="Pengaturan reader"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg></button>
         <a class="rround rhome" href="#/manga/${slug}" aria-label="Halaman detail seri" title="Detail seri">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
       </div>
       <div class="rrail" aria-label="Alat reader">
         <span class="rpage" id="rpage">1 / ${jml}</span>
         <button class="rround" id="rTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button>
-        <button class="rround" id="rAuto" type="button" aria-label="Auto scroll (Ctrl+Space)" title="Auto scroll (Ctrl+Space)"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
+        <button class="rround" id="rDown" type="button" aria-label="Scroll ke bawah" title="Scroll ke bawah"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
+        <button class="rround" id="rChList" type="button" aria-label="Daftar chapter" title="Daftar chapter"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+        <button class="rround" id="rComment" type="button" aria-label="Komentar" title="Komentar"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span class="rbadge">3</span></button>
         <button class="rround" id="rFull" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
+        <button class="rround" id="rSet" type="button" aria-label="Pengaturan reader" title="Pengaturan reader"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg></button>
+        <button class="rround" id="rAuto" type="button" aria-label="Auto scroll (Ctrl+Space)" title="Auto scroll (Ctrl+Space)"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span class="rcrown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.4-11-5.1 4L12 4 9.5 11 4.4 7z"/></svg></span></button>
         <button class="rround" id="rShare" type="button" aria-label="Bagikan chapter" title="Bagikan chapter"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/></svg></button>
-        <button class="rround" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></button>
+        <button class="rround" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.4v.1"/></svg></button>
       </div>
       <div class="pages" id="rpages">${pages}</div>
       <div class="rend">
@@ -654,6 +672,11 @@ function bindView(page){
       if (setBtn) setBtn.addEventListener('click', bukaRset);
       const clBtn = document.getElementById('rChList');
       if (clBtn) clBtn.addEventListener('click', () => bukaChList(slug, n));
+      const downBtn = document.getElementById('rDown');
+      if (downBtn) downBtn.addEventListener('click', () => window.scrollBy({top: Math.round(innerHeight * .9), behavior: 'smooth'}));
+      const comBtn = document.getElementById('rComment');
+      if (comBtn) comBtn.addEventListener('click', bukaKomentar);
+      const autoBtn0 = document.getElementById('rAuto');
       const autoBtn = document.getElementById('rAuto');
       if (autoBtn) autoBtn.addEventListener('click', () => {
         autoScroll(!autoTimer);

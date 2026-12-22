@@ -897,12 +897,8 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
 .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;margin:0;height:4px;border-radius:99px;background:rgba(255,255,255,.16)}
 .rbotbar{padding-top:14px}
 .rrail{display:none}
-@media (min-width:1100px){
-  .rrail{display:grid;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:79;gap:8px;justify-items:center;
-    transition:opacity .2s ease,transform .2s ease}
-  .rrail .rpage{font-size:11px;font-weight:700;color:#cfd7e6;background:rgba(10,8,15,.6);padding:4px 7px;border-radius:99px}
-  .reader.chrome-sembunyi .rrail{opacity:0;pointer-events:none;transform:translateY(-50%) translateX(24px)}
-}
+/* rail: auto-hide mengikuti chrome (semua lebar) */
+.reader.chrome-sembunyi .rrail{opacity:0;pointer-events:none;transform:translateX(24px)}
 .rfab{display:none;position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:82;
   width:50px;height:50px;border-radius:50%;place-items:center;border:0;cursor:pointer;
   background:#4f8cff;color:#04101f;box-shadow:0 10px 26px rgba(0,0,0,.45)}
@@ -969,3 +965,23 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
 .rchlist a.on{background:rgba(79,140,255,.14);border-color:rgba(79,140,255,.45);color:var(--gold);font-weight:700}
 
 .rround.on{background:var(--gold);color:#04101f}
+
+/* rail kanan reader ala komiku — tampil di semua lebar */
+.rrail{display:grid;position:fixed;right:2px;top:68px;z-index:79;gap:6px;justify-items:center;transition:opacity .2s ease,transform .2s ease}
+.rrail .rpage{font-size:11px;font-weight:700;color:#cfd7e6;background:rgba(10,8,15,.62);padding:3px 7px;border-radius:99px}
+.rrail .rround{width:36px;height:36px;border-radius:99px;background:rgba(10,8,15,.72);color:#eaf0f8;position:relative;backdrop-filter:blur(6px)}
+.rrail .rround svg{width:16px;height:16px}
+.rrail .rround:hover{background:rgba(24,32,48,.92)}
+.rrail .rround.on{background:var(--gold);color:#04101f}
+.rbadge{position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;border-radius:99px;background:#4f8cff;color:#fff;
+  font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;line-height:1}
+.rcrown{position:absolute;bottom:-5px;right:-5px;width:15px;height:15px;border-radius:99px;background:#ffc83d;color:#3a2a00;display:grid;place-items:center}
+.rcrown svg{width:10px;height:10px;fill:currentColor;stroke:none}
+@media (min-width:700px){
+  .rrail{right:8px;gap:8px}
+  .rrail .rround{width:40px;height:40px}
+  .rrail .rround svg{width:18px;height:18px}
+}
+@media (max-width:700px){
+  .reader .pages{padding-right:0}
+}
