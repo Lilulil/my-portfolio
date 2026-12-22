@@ -318,3 +318,9 @@ main{max-width:var(--max);margin:0 auto;padding:18px 22px 90px;min-height:70vh}
   background:#141d31;border:1px solid var(--line2);color:#fff;font-size:13px;transition:opacity .18s,transform .18s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
+
+/* .cf-inner di vault adalah <a>: transform hanya berlaku untuk elemen block */
+.cf-slide .cf-inner{display:block}
+@media (min-width:900px){
+  .cf,.hero-dots{max-width:1120px;margin-inline:auto}
+}
