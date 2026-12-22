@@ -1250,3 +1250,6 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
 .chmenu a>span{display:block;width:100%;text-align:center}
 .chmenu a svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:15px;height:15px}
 .chmenu a.on{font-size:15px}
+
+/* progress bar tetap kelihatan saat chrome disembunyikan — bar cuma geser turun */
+.reader.chrome-sembunyi .rbotbar{transform:translateY(calc(100% - 8px));opacity:1;pointer-events:none}
