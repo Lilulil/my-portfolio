@@ -499,9 +499,10 @@ function wireHero(){
   el.addEventListener("pointerdown", e => {
     if (batal) { batal(); batal = null; }
     turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
-    el.classList.add("menyeret"); el.setPointerCapture?.(e.pointerId); });
+    el.classList.add("menyeret"); });
   el.addEventListener("pointermove", e => { if (!turun) return; const d = e.clientX - x0;
-    if (Math.abs(d) > 6) geser = true; if (geser) el.scrollLeft = sl0 - d; });
+    if (Math.abs(d) > 6 && !geser) { geser = true; el.setPointerCapture?.(e.pointerId); }
+    if (geser) el.scrollLeft = sl0 - d; });
   const lepas = () => { if (!turun) return; turun = false; el.classList.remove("menyeret");
     clearTimeout(tunda); tunda = setTimeout(jaga, 170); };
   el.addEventListener("pointerup", lepas);
