@@ -913,3 +913,59 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
   .reader .pages{padding-top:54px}
   .rbotbar{padding-top:14px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
+
+/* reader settings sheet */
+.rset{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:16px;background:rgba(3,6,12,.62);backdrop-filter:blur(3px)}
+.rset.open{display:grid}
+.rset-card{width:min(460px,100%);max-height:88vh;overflow:auto;background:#0c1220;border:1px solid var(--line2);
+  border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.rset-head{display:flex;align-items:center;justify-content:space-between}
+.rset-head b{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--head)}
+.rset-sec{display:flex;flex-direction:column;gap:8px}
+.rset-lab{font-family:Inter,sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8b93a6}
+.rset-lab b{color:var(--gold)}
+.rset-row{display:flex;flex-wrap:wrap;gap:6px}
+.rset-row button{height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:#101829;color:#c8d1e2;
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.rset-row button:hover{border-color:rgba(79,140,255,.5);color:#fff}
+.rset-row button.on{background:var(--gold);border-color:var(--gold);color:#04101f}
+.rset-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:44px;padding:0 2px;
+  border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}
+.rset-toggle i{width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.13);position:relative;flex:0 0 auto;transition:background .15s}
+.rset-toggle i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#9aa4b8;transition:transform .15s,background .15s}
+.rset-toggle.on i{background:rgba(79,140,255,.55)}
+.rset-toggle.on i::after{transform:translateX(16px);background:#fff}
+.rset-keys{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--mut)}
+.rset-keys kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#c6cfdf}
+.rset input[type=range]{width:100%;accent-color:var(--gold)}
+.rset-reset{height:42px;border-radius:10px;border:1px solid var(--line2);background:#101829;color:#c8d1e2;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rset-reset:hover{border-color:rgba(79,140,255,.5);color:#fff}
+
+/* tema latar reader */
+.reader.rt-black .pages{background:#05070c}
+.reader.rt-dark .pages{background:#12151c}
+.reader.rt-paper .pages{background:#e9e1cf}
+.reader.rt-light .pages{background:#f4f6f9}
+/* image fit */
+.reader.fit-width .pages img{width:100%;height:auto;max-width:none;margin:0 auto}
+.reader.fit-height .pages img{width:auto;height:calc(100vh - 61px);max-width:none;margin:0 auto;object-fit:contain}
+.reader.fit-original .pages img{width:auto;height:auto;max-width:100%;margin:0 auto}
+/* reading mode: single & double */
+.reader.mode-single .pages,.reader.mode-double .pages{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;
+  height:calc(100vh - 61px);align-items:center;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:61px}
+.reader.mode-single .pages::-webkit-scrollbar,.reader.mode-double .pages::-webkit-scrollbar{display:none}
+.reader.mode-single .pages img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;margin:0;border-radius:0}
+.reader.mode-double .pages img{flex:0 0 50%;width:50%;height:100%;object-fit:contain;scroll-snap-align:start;margin:0;border-radius:0}
+@media (max-width:700px){
+  .reader.fit-height .pages img{height:calc(100vh - 54px)}
+  .reader.mode-single .pages,.reader.mode-double .pages{height:calc(100vh - 54px);padding-top:54px}
+  .reader.mode-double .pages img{flex:0 0 100%;width:100%}
+}
+
+/* daftar chapter di reader */
+.rchlist{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+.rchlist a{padding:10px 12px;border-radius:9px;color:var(--text);text-decoration:none;font-size:13px;border:1px solid transparent}
+.rchlist a:hover{background:rgba(255,255,255,.05);border-color:var(--line)}
+.rchlist a.on{background:rgba(79,140,255,.14);border-color:rgba(79,140,255,.45);color:var(--gold);font-weight:700}
+
+.rround.on{background:var(--gold);color:#04101f}

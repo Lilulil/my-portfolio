@@ -349,6 +349,106 @@ function viewSeries(slug){
     </div>`;
 }
 
+/* ---------- pengaturan reader (ala komiku) ---------- */
+const RSET_DEF = {theme: 'black', fit: 'width', mode: 'strip', klik: true, autonext: false, speed: 3};
+let RSET = {...RSET_DEF};
+try { Object.assign(RSET, JSON.parse(localStorage.getItem('kvlt:reader') || '{}')); } catch(e){}
+const simpanRset = () => { try { localStorage.setItem('kvlt:reader', JSON.stringify(RSET)); } catch(e){} };
+const rsetEl = document.createElement('div');
+rsetEl.className = 'rset';
+rsetEl.innerHTML = `
+  <div class="rset-card" role="dialog" aria-modal="true" aria-label="Pengaturan reader">
+    <div class="rset-head"><b>Reader Settings</b>
+      <button type="button" class="rround" id="rsetTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rset-sec"><span class="rset-lab">Background Theme</span>
+      <div class="rset-row" data-grup="theme">
+        <button type="button" data-v="black">Black</button><button type="button" data-v="dark">Dark</button>
+        <button type="button" data-v="paper">Paper</button><button type="button" data-v="light">Light</button></div></div>
+    <div class="rset-sec"><span class="rset-lab">Image Fit</span>
+      <div class="rset-row" data-grup="fit">
+        <button type="button" data-v="width">Fit Width</button><button type="button" data-v="height">Fit Height</button>
+        <button type="button" data-v="original">Original</button></div></div>
+    <div class="rset-sec"><span class="rset-lab">Reading Mode</span>
+      <div class="rset-row" data-grup="mode">
+        <button type="button" data-v="strip">Long Strip</button><button type="button" data-v="single">Single Page</button>
+        <button type="button" data-v="double">Double Page</button></div></div>
+    <div class="rset-sec">
+      <button type="button" class="rset-toggle" data-tog="klik"><span>Klik untuk Gulir</span><i></i></button>
+      <button type="button" class="rset-toggle" data-tog="autonext"><span>Auto Next Chapter</span><i></i></button>
+    </div>
+    <div class="rset-sec"><label class="rset-lab" for="rsetSpeed">Scroll Speed <b id="rsetSpeedV">3</b></label>
+      <input id="rsetSpeed" type="range" min="1" max="10" step="1" value="3"></div>
+    <div class="rset-sec"><span class="rset-lab">Keyboard</span>
+      <div class="rset-keys"><span><kbd>↑</kbd>/<kbd>↓</kbd> Scroll</span><span><kbd>←</kbd>/<kbd>→</kbd> Chapter</span><span><kbd>Ctrl</kbd>+<kbd>Space</kbd> Auto Scroll</span></div></div>
+    <button type="button" class="rset-reset" id="rsetReset">Pengaturan sudah default</button>
+  </div>`;
+document.body.appendChild(rsetEl);
+
+function terapkanRset(){
+  const el = document.querySelector('.reader');
+  if (el){
+    ['rt-black','rt-dark','rt-paper','rt-light','fit-width','fit-height','fit-original','mode-strip','mode-single','mode-double']
+      .forEach(k => el.classList.remove(k));
+    el.classList.add('rt-' + RSET.theme, 'fit-' + RSET.fit, 'mode-' + RSET.mode);
+  }
+  document.querySelectorAll('.rset-row').forEach(g => {
+    const k = g.dataset.grup;
+    g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RSET[k]));
+  });
+  document.querySelectorAll('.rset-toggle').forEach(b => b.classList.toggle('on', !!RSET[b.dataset.tog]));
+  const sp = document.getElementById('rsetSpeed'); if (sp) sp.value = RSET.speed;
+  const spv = document.getElementById('rsetSpeedV'); if (spv) spv.textContent = RSET.speed;
+}
+function bukaRset(){ terapkanRset(); rsetEl.classList.add('open'); }
+rsetEl.addEventListener('click', e => {
+  if (e.target === rsetEl || e.target.closest('#rsetTutup')){ rsetEl.classList.remove('open'); return; }
+  const bt = e.target.closest('.rset-row button');
+  if (bt){ RSET[bt.closest('.rset-row').dataset.grup] = bt.dataset.v; simpanRset(); terapkanRset(); return; }
+  const tg = e.target.closest('.rset-toggle');
+  if (tg){ RSET[tg.dataset.tog] = !RSET[tg.dataset.tog]; simpanRset(); terapkanRset(); return; }
+  if (e.target.closest('#rsetReset')){ RSET = {...RSET_DEF}; simpanRset(); terapkanRset(); return; }
+});
+rsetEl.querySelector('#rsetSpeed').addEventListener('input', e => {
+  RSET.speed = Number(e.target.value); simpanRset(); terapkanRset();
+});
+
+/* auto-scroll */
+let autoTimer = null, autoRaf = 0;
+function autoScroll(nyala){
+  cancelAnimationFrame(autoRaf); autoRaf = 0; autoTimer = nyala ? 1 : null;
+  if (!nyala) return;
+  let terakhir = performance.now();
+  const langkah = t => {
+    if (!autoTimer) return;
+    const dt = Math.min(60, t - terakhir); terakhir = t;
+    const px = RSET.speed * 0.06 * dt;
+    if (document.querySelector('.reader.mode-strip')) window.scrollBy(0, px);
+    else { const pg = document.getElementById('rpages'); if (pg) pg.scrollLeft += px * 3; }
+    autoRaf = requestAnimationFrame(langkah);
+  };
+  autoRaf = requestAnimationFrame(langkah);
+}
+
+
+/* modal daftar chapter */
+const clEl = document.createElement('div');
+clEl.className = 'rset';
+clEl.innerHTML = `<div class="rset-card" role="dialog" aria-modal="true" aria-label="Daftar chapter">
+  <div class="rset-head"><b>Daftar Chapter</b>
+    <button type="button" class="rround" id="clTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rchlist" id="rchlist"></div></div>`;
+document.body.appendChild(clEl);
+clEl.addEventListener('click', e => { if (e.target === clEl || e.target.closest('#clTutup')) clEl.classList.remove('open'); });
+function bukaChList(slug, n){
+  const x = bySlug(slug); if (!x) return;
+  const total = Math.max(1, x.ch || 1);
+  const list = document.getElementById('rchlist');
+  list.innerHTML = Array.from({length: total}, (_, i) => total - i)
+    .map(c => `<a href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-current="page"' : ''}>Chapter ${c}</a>`).join('');
+  clEl.classList.add('open');
+  const aktif = list.querySelector('.on'); if (aktif) aktif.scrollIntoView({block: 'center'});
+}
+
 /* ---------- view: reader ---------- */
 function halamanContoh(x, i, total){
   const h = hue(x.t), v = 16 + (i % 4) * 3;
@@ -374,17 +474,20 @@ function viewReader(slug, ch){
   const opsi = Array.from({length: total}, (_, i) => total - i);
   const opsiHTML = opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('');
   return `
-    <div class="reader" data-slug="${slug}" data-ch="${n}">
+    <div class="reader rt-${RSET.theme} fit-${RSET.fit} mode-${RSET.mode}" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
         <a class="rround rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg></a>
         <div class="rtitle"><h1>${esc(x.t)}</h1><span><i id="rchap">Chapter ${n}</i> · <i id="rpage2">1 / ${jml}</i></span></div>
+        <button class="rround" id="rChList" type="button" aria-label="Daftar chapter" title="Daftar chapter"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+        <button class="rround" id="rSet" type="button" aria-label="Pengaturan reader" title="Pengaturan reader"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg></button>
         <a class="rround rhome" href="#/manga/${slug}" aria-label="Halaman detail seri" title="Detail seri">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
       </div>
       <div class="rrail" aria-label="Alat reader">
         <span class="rpage" id="rpage">1 / ${jml}</span>
         <button class="rround" id="rTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button>
+        <button class="rround" id="rAuto" type="button" aria-label="Auto scroll (Ctrl+Space)" title="Auto scroll (Ctrl+Space)"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
         <button class="rround" id="rFull" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
         <button class="rround" id="rShare" type="button" aria-label="Bagikan chapter" title="Bagikan chapter"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/></svg></button>
         <button class="rround" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></button>
@@ -432,8 +535,11 @@ function viewProfile(){
 
 /* ---------- router ---------- */
 function route(){
+  document.querySelectorAll('.rset.open').forEach(e => e.classList.remove('open'));
   if (document.__rkey){ document.removeEventListener('keydown', document.__rkey); document.__rkey = null; }
   if (document.__rscroll){ window.removeEventListener('scroll', document.__rscroll); document.__rscroll = null; }
+  if (typeof autoTimer !== 'undefined' && autoTimer){ cancelAnimationFrame(autoRaf); autoTimer = null; }
+  document.__rnextShown = false;
   const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/').filter(Boolean);
@@ -537,10 +643,29 @@ function bindView(page){
             const p2 = document.getElementById('rpage2'); if (p2) p2.textContent = `${idx} / ${im.length}`;
           }
         }
+        if (RSET.autonext && x && n < (x.ch || 1) && (window.innerHeight + y) >= document.documentElement.scrollHeight - 6){
+          if (!document.__rnextShown){ document.__rnextShown = true; setTimeout(() => { location.hash = `#/read/${slug}/${n + 1}`; }, 700); }
+        }
         if (y > yLama + 4 && y > 140) el.classList.add('chrome-sembunyi');
         else if (y < yLama - 4 || y < 40) el.classList.remove('chrome-sembunyi');
         yLama = y;
       };
+      const setBtn = document.getElementById('rSet');
+      if (setBtn) setBtn.addEventListener('click', bukaRset);
+      const clBtn = document.getElementById('rChList');
+      if (clBtn) clBtn.addEventListener('click', () => bukaChList(slug, n));
+      const autoBtn = document.getElementById('rAuto');
+      if (autoBtn) autoBtn.addEventListener('click', () => {
+        autoScroll(!autoTimer);
+        autoBtn.classList.toggle('on', !!autoTimer);
+        toast(autoTimer ? 'Auto scroll aktif' : 'Auto scroll berhenti');
+      });
+      terapkanRset();
+      const pgEl = document.getElementById('rpages');
+      if (pgEl) pgEl.addEventListener('click', e => {
+        if (!RSET.klik || !el.classList.contains('mode-strip') || e.target.closest('a,button')) return;
+        window.scrollBy({top: Math.round(innerHeight * .88), behavior: 'smooth'});
+      });
       window.addEventListener('scroll', ukur, {passive: true});
       document.__rscroll = ukur;
       gambar().forEach(im => { if (!im.complete) im.addEventListener('load', ukur, {once: true}); });
@@ -574,6 +699,7 @@ function bindView(page){
         if (e.target.closest('input,textarea,select')) return;
         if (e.key === 'ArrowLeft' && x && n > 1) location.hash = `#/read/${slug}/${n - 1}`;
         if (e.key === 'ArrowRight' && x && n < (x.ch || 1)) location.hash = `#/read/${slug}/${n + 1}`;
+        if (e.ctrlKey && e.code === 'Space'){ e.preventDefault(); autoScroll(!autoTimer); toast(autoTimer ? 'Auto scroll aktif' : 'Auto scroll berhenti'); }
       };
       document.addEventListener('keydown', kunci);
       document.__rkey = kunci;
