@@ -985,3 +985,31 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
 @media (max-width:700px){
   .reader .pages{padding-right:0}
 }
+
+/* endnav HP: satu baris ala komiku (Prev - select - Next), home disembunyikan */
+@media (max-width:600px){
+  .rend{flex-wrap:nowrap;justify-content:space-between;gap:8px;padding:0 12px;margin:18px auto 30px}
+  .rend-btn{flex:0 0 auto;padding:0 14px;min-width:0;white-space:nowrap}
+  .rend-btn svg{display:none}
+  .rend-sel{flex:1;min-width:0}
+  .rend-home{display:none}
+}
+/* sheet bagikan ala komiku */
+.rset-card.sh-card{width:min(420px,100%)}
+.sh-sos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 0 4px}
+.sh-ico{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:#b7c1d6;font-size:12px}
+.sh-ico>span:first-child{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.sh-ico svg{width:22px;height:22px;fill:#fff;stroke:none}
+.sh-ico.fb>span:first-child{background:#1877f2}
+.sh-ico.x>span:first-child{background:#0f1419;border:1px solid var(--line2)}
+.sh-ico.wa>span:first-child{background:#25d366}
+.sh-ico.tg>span:first-child{background:#29a9eb}
+.sh-ico:hover{color:#fff}
+.sh-copy{display:flex;gap:8px;align-items:center;background:#101829;border:1px solid var(--line);border-radius:11px;padding:5px 5px 5px 12px}
+.sh-copy input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:12.5px;outline:none}
+.sh-copy button{flex:0 0 auto;height:38px;padding:0 16px;border-radius:8px;border:0;background:var(--gold);color:#04101f;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+
+@media (max-width:700px){
+  .rend{flex-direction:row;flex-wrap:nowrap;justify-content:space-between}
+  .rend-home{display:none}
+}

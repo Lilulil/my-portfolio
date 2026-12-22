@@ -423,6 +423,38 @@ function autoScroll(nyala){
 
 
 
+
+/* modal bagikan ala komiku */
+const shEl = document.createElement('div');
+shEl.className = 'rset';
+shEl.innerHTML = `<div class="rset-card sh-card" role="dialog" aria-modal="true" aria-label="Bagikan">
+  <div class="rset-head"><b>Bagikan</b>
+    <button type="button" class="rround" id="shTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-sos">
+    <a class="sh-ico fb" target="_blank" rel="noopener" aria-label="Bagikan ke Facebook"><span><svg viewBox="0 0 24 24"><path d="M14 9h3V6h-3a4 4 0 00-4 4v2H8v3h2v6h3v-6h2.6l.4-3H13v-2a1 1 0 011-1z"/></svg></span><span>Facebook</span></a>
+    <a class="sh-ico x" target="_blank" rel="noopener" aria-label="Bagikan ke X"><span><svg viewBox="0 0 24 24"><path d="M4 4l7.5 9.5L4.5 20h2.4l5.6-5.4L16.8 20H20l-7.8-9.9L19.3 4H17l-5.1 4.9L9.2 4z"/></svg></span><span>X</span></a>
+    <a class="sh-ico wa" target="_blank" rel="noopener" aria-label="Bagikan ke WhatsApp"><span><svg viewBox="0 0 24 24"><path d="M20 11.7a8 8 0 01-11.9 7L4 20l1.3-4a8 8 0 1114.7-4.3zM9.2 8.4c-.3 0-.8.1-1.1.7-.4.6-.9 1.6.2 3.1 1.1 1.5 2.6 2.9 4.5 3.4 1.6.4 2.2-.1 2.7-.6.4-.4.6-1 .5-1.2l-1.4-.7c-.2-.1-.4 0-.5.2l-.4.6c-.1.2-.3.2-.5.1-.6-.2-1.5-.7-2.1-1.6-.2-.3-.1-.5 0-.6l.4-.5c.1-.2.1-.3 0-.5l-.6-1.2c-.1-.3-.3-.3-.5-.3z"/></svg></span><span>WhatsApp</span></a>
+    <a class="sh-ico tg" target="_blank" rel="noopener" aria-label="Bagikan ke Telegram"><span><svg viewBox="0 0 24 24"><path d="M21 4L3 11l5.4 1.9L10.6 19l2.9-3.5 4.1 3zM9 12.9l8.5-6.4-6.6 7.5-.2 3z"/></svg></span><span>Telegram</span></a>
+  </div>
+  <div class="sh-copy"><input id="shUrl" readonly aria-label="Tautan chapter"><button type="button" id="shSalin">Salin</button></div>
+</div>`;
+document.body.appendChild(shEl);
+shEl.addEventListener('click', e => { if (e.target === shEl || e.target.closest('#shTutup')) shEl.classList.remove('open'); });
+function bukaShare(url, judul){
+  const u = encodeURIComponent(url), t = encodeURIComponent(judul);
+  const peta = {fb: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+    x: `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
+    wa: `https://wa.me/?text=${t}%20${u}`, tg: `https://t.me/share/url?url=${u}&text=${t}`};
+  shEl.querySelectorAll('.sh-ico').forEach(a => a.href = peta[a.classList.contains('fb') ? 'fb' : a.classList.contains('x') ? 'x' : a.classList.contains('wa') ? 'wa' : 'tg']);
+  shEl.querySelector('#shUrl').value = url;
+  shEl.classList.add('open');
+}
+shEl.querySelector('#shSalin').addEventListener('click', async () => {
+  const inp = shEl.querySelector('#shUrl');
+  try { await navigator.clipboard.writeText(inp.value); toast('Tautan disalin'); }
+  catch(e){ inp.select(); document.execCommand && document.execCommand('copy'); toast('Tautan disalin'); }
+});
+
 /* modal komentar reader */
 const komEl = document.createElement('div');
 komEl.className = 'rset';
@@ -566,7 +598,7 @@ function route(){
   else html = viewHome();
   app.innerHTML = html;
   document.querySelectorAll('#topnav a,#botnav a').forEach(a => { const aktif = a.dataset.r === crumb; a.classList.toggle('on', aktif); if (aktif) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  window.scrollTo(0, 0);
+  window.scrollTo({top:0, left:0, behavior:'instant'});
   if (!p.length) wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
   bindView(p[0]);
 }
@@ -695,13 +727,7 @@ function bindView(page){
         else document.exitFullscreen?.();
       });
       const bagikan = document.getElementById('rShare');
-      if (bagikan) bagikan.addEventListener('click', async () => {
-        const url = location.href, judul = `${x ? x.t : ''} · Chapter ${n}`;
-        try {
-          if (navigator.share) await navigator.share({title: judul, url});
-          else { await navigator.clipboard.writeText(url); toast('Link chapter disalin'); }
-        } catch(e){}
-      });
+      if (bagikan) bagikan.addEventListener('click', () => bukaShare(location.href, `${x ? x.t : ''} · Chapter ${n}`));
       const akhir = document.querySelector('.rend');
       if (akhir && 'IntersectionObserver' in window){
         const io = new IntersectionObserver(es => es.forEach(en => el.classList.toggle('di-akhir', en.isIntersecting)), {threshold: .35});
