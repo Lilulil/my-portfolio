@@ -174,7 +174,8 @@ function viewHome(){
 function filtered(){
   const q = state.q.trim().toLowerCase();
   let list = DATA.filter(x => {
-    if (state.type !== 'all' && x.ty.toLowerCase() !== state.type) return false;
+    if (state.type === '21+' && !x.adult) return false;
+    if (state.type !== 'all' && state.type !== '21+' && (x.ty.toLowerCase() !== state.type || x.adult)) return false;
     if (state.status === 'ongoing' && x.ch <= 1) return false;
     if (q && !x.t.toLowerCase().includes(q)) return false;
     return true;
@@ -189,7 +190,7 @@ function filtered(){
 function viewBrowse(){
   const list = filtered();
   const statuses = [['all','Semua'],['ongoing','Ongoing'],['done','Completed']];
-  const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga']];
+  const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga'],['21+','21+']];
   return `
     <div class="bhead">
       <h1>Daftar Komik</h1>
@@ -325,7 +326,10 @@ function route(){
   const p = h.split('/').filter(Boolean);
   let html = '', crumb = 'home';
   if (p.length === 0) html = viewHome();
-  else if (p[0] === 'browse'){ html = viewBrowse(); crumb = 'browse'; }
+  else if (p[0] === 'browse'){
+    if (p[1]){ const t = decodeURIComponent(p[1]).toLowerCase();
+      state.type = (t === '21+' || ['manhwa','manhua','manga'].includes(t)) ? t : 'all'; }
+    html = viewBrowse(); crumb = 'browse'; }
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
   else if (p[0] === 'manga' && p[1]){ state.tab = state.tab || 'chapter'; html = viewSeries(p[1]); crumb = 'browse'; }
