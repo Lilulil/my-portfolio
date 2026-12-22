@@ -1013,3 +1013,26 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
   .rend{flex-direction:row;flex-wrap:nowrap;justify-content:space-between}
   .rend-home{display:none}
 }
+
+/* endnav HP ala komiku: ikon saja, 4 tombol dalam satu baris */
+.rend-sel{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rend-sel svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chmenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:85;
+  width:min(230px,70vw);max-height:300px;overflow:auto;display:none;flex-direction:column;gap:2px;
+  background:#17151b;border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 18px 46px rgba(0,0,0,.6)}
+.chmenu.open{display:flex}
+.chmenu a{padding:9px 12px;border-radius:8px;color:#dfe5f1;text-decoration:none;font-size:13px;font-weight:600}
+.chmenu a:hover{background:rgba(255,255,255,.06)}
+.chmenu a.on{background:var(--gold);color:#04101f;font-weight:800}
+@media (max-width:700px){
+  .rend{justify-content:space-between;gap:10px}
+  .rend .rend-btn{width:40px;min-width:40px;height:38px;padding:0;justify-content:center;border-radius:12px;
+    background:var(--gold);color:#04101f}
+  .rend .rend-btn:disabled{background:rgba(255,255,255,.12);color:rgba(160,170,185,.6);opacity:1}
+  .rend .rend-btn{font-size:0}
+  .rend .rend-btn svg{display:block;width:16px;height:16px;stroke-width:2.4}
+  .rend-sel{flex:1;height:36px;min-width:0;font-size:13px;border-radius:12px;background:rgba(255,255,255,.08);color:#eaf0f8;border:0;padding:0 10px;justify-content:center}
+  .rend-home{display:grid;width:38px;height:36px;border-radius:12px}
+  .rend-home svg{width:17px;height:17px}
+  .chmenu{bottom:calc(96px + env(safe-area-inset-bottom));width:min(210px,60vw);max-height:290px}
+}

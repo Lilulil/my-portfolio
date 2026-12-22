@@ -411,6 +411,13 @@ function autoScroll(nyala){
   cancelAnimationFrame(autoRaf); autoRaf = 0; autoTimer = nyala ? 1 : null;
   const tombol = document.getElementById('rAuto');
   if (tombol) tombol.classList.toggle('on', !!nyala);
+  const rd = document.querySelector('.reader');
+  if (nyala && rd){
+    document.querySelectorAll('.rset.open').forEach(e => e.classList.remove('open'));
+    rd.classList.add('chrome-sembunyi');
+  } else if (rd){
+    rd.classList.remove('chrome-sembunyi');
+  }
   if (!nyala) return;
   const grund = document.scrollingElement || document.documentElement;
   let pos = window.scrollY, terakhir = performance.now();
@@ -434,6 +441,28 @@ function autoScroll(nyala){
 }
 /* berhenti sendiri kalau pembaca menyentuh layar / scroll manual */
 ['wheel','touchstart'].forEach(ev => window.addEventListener(ev, () => { if (autoTimer) autoScroll(false); }, {passive: true}));
+
+
+/* menu pilih chapter ala komiku (muncul di atas bar bawah) */
+const chmEl = document.createElement('div');
+chmEl.className = 'chmenu';
+chmEl.id = 'chmenu';
+chmEl.setAttribute('role', 'listbox');
+chmEl.setAttribute('aria-label', 'Daftar chapter');
+document.body.appendChild(chmEl);
+function tutupChm(){ chmEl.classList.remove('open'); const b = document.getElementById('rChBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function bukaChm(slug, n, total){
+  chmEl.innerHTML = Array.from({length: total}, (_, i) => total - i)
+    .map(c => `<a role="option" href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-selected="true"' : ''}>Chapter ${c}</a>`).join('');
+  chmEl.classList.add('open');
+  const btn = document.getElementById('rChBtn'); if (btn) btn.setAttribute('aria-expanded', 'true');
+  const aktif = chmEl.querySelector('.on'); if (aktif) aktif.scrollIntoView({block: 'center'});
+}
+document.addEventListener('click', e => {
+  if (!chmEl.classList.contains('open')) return;
+  if (e.target.closest('#chmenu') || e.target.closest('#rChBtn')) return;
+  tutupChm();
+});
 
 /* modal bagikan ala komiku */
 const shEl = document.createElement('div');
@@ -548,7 +577,7 @@ function viewReader(slug, ch){
       <div class="pages" id="rpages">${pages}</div>
       <div class="rend">
         ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</a>` : `<button class="rend-btn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</button>`}
-        <select class="rend-sel rsel" aria-label="Pilih chapter">${opsiHTML}</select>
+        <button type="button" class="rend-sel" id="rChBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
         ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="rend-btn next" type="button" disabled>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}
       </div>
@@ -589,6 +618,7 @@ function viewProfile(){
 /* ---------- router ---------- */
 function route(){
   document.querySelectorAll('.rset.open').forEach(e => e.classList.remove('open'));
+  if (typeof tutupChm === 'function') tutupChm();
   if (document.__rkey){ document.removeEventListener('keydown', document.__rkey); document.__rkey = null; }
   if (document.__rscroll){ window.removeEventListener('scroll', document.__rscroll); document.__rscroll = null; }
   if (typeof autoTimer !== 'undefined' && autoTimer){ cancelAnimationFrame(autoRaf); autoTimer = null; }
@@ -700,7 +730,7 @@ function bindView(page){
           if (!document.__rnextShown){ document.__rnextShown = true; setTimeout(() => { location.hash = `#/read/${slug}/${n + 1}`; }, 700); }
         }
         if (y > yLama + 4 && y > 140) el.classList.add('chrome-sembunyi');
-        if (y < 24) el.classList.remove('chrome-sembunyi');
+        if (y < 24 && !autoTimer) el.classList.remove('chrome-sembunyi');
         yLama = y;
       };
       const setBtn = document.getElementById('rSet');
@@ -709,6 +739,11 @@ function bindView(page){
       if (clBtn) clBtn.addEventListener('click', () => bukaChList(slug, n));
       const downBtn = document.getElementById('rDown');
       if (downBtn) downBtn.addEventListener('click', () => window.scrollBy({top: Math.round(innerHeight * .9), behavior: 'smooth'}));
+      const chBtn = document.getElementById('rChBtn');
+      if (chBtn) chBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (chmEl.classList.contains('open')) tutupChm(); else bukaChm(slug, n, x ? Math.max(1, x.ch || 1) : 1);
+      });
       const comBtn = document.getElementById('rComment');
       if (comBtn) comBtn.addEventListener('click', bukaKomentar);
       const autoBtn0 = document.getElementById('rAuto');
