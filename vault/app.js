@@ -274,48 +274,74 @@ function viewSeries(slug){
   if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="#/browse">Lihat daftar</a></div>`;
   const marked = bookmarks().includes(slug);
   const inList = readlist().includes(slug);
-  const tabs = [['chapter','Chapter'],['overview','Overview'],['comment','Comment']];
-  const chapters = Array.from({length: Math.min(24, Math.max(1, x.ch))}, (_,i) => x.ch - i);
+  const tabs = [['overview', 'Overview'], ['chapter', `Chapter ${x.ch || 1}`], ['comment', 'Comment']];
+  if (!tabs.some(([k]) => k === state.tab)) state.tab = 'overview';
+  const stLabel = {ongoing: 'Ongoing', completed: 'Completed', hiatus: 'Hiatus', cancelled: 'Cancelled'}[x.status] || '—';
+  const genres = GENRE_LIST.filter(g => (x.tags || []).includes(g));
+  const totalCh = Math.max(1, x.ch || 1);
+  const maxList = 120;
+  const chapters = Array.from({length: Math.min(totalCh, maxList)}, (_, i) => totalCh - i);
   let body = '';
   if (state.tab === 'chapter'){
     body = `<div class="chlist">${chapters.map(n =>
-      `<a href="#/read/${slug}/${n}"><span>Chapter ${n}</span><span>${x.ty}</span></a>`).join('')}</div>`;
+      `<a href="#/read/${slug}/${n}"><span>Chapter ${n}</span><span>${n === totalCh ? 'Terbaru' : ''}</span></a>`).join('')}</div>`
+      + (totalCh > maxList ? `<div class="chnote">Menampilkan ${maxList} chapter terbaru dari ${totalCh}.</div>` : '');
   } else if (state.tab === 'overview'){
-    body = `<p class="syn">${esc(x.t)} — ${x.ty} bergenre ${x.adult ? 'dewasa (21+)' : 'aksi, fantasi'}.
-      Dirilis lebih dari ${x.ch} chapter, saat ini bersumber dari ${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}.
-      Data ini diambil otomatis sebagai contoh tampilan.</p>`;
+    body = `<h2 class="dsec">Sinopsis</h2>
+      <p class="syn synopsis-text clamp" id="synText">${esc(x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
+      <button type="button" class="syn-more" id="synMore">View More ▾</button>
+      ${genres.length ? `<h2 class="dsec">Genre</h2><div class="gchips">${genres.map(g => `<span class="gpill">${esc(g)}</span>`).join('')}</div>` : ''}
+      <div class="dreport"><button type="button" class="report-btn" data-lapor="rusak">⚑ Report</button></div>`;
   } else {
     body = `<div class="comment"><div class="av"></div><div class="cb"><b>Pembaca1</b>Chapter barunya mantap, ditunggu lanjutannya.</div></div>
       <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca2</b>Gambarnya jernih, enak dibaca di HP.</div></div>
       <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca3</b>Kalau ada halaman rusak langsung dilaporin ya.</div></div>`;
   }
+  const mirip = DATA.filter(y => y.slug !== slug && y.ty === x.ty && !y.adult)
+    .map(y => ({y, skor: (y.tags || []).filter(t => genres.includes(t)).length}))
+    .sort((a, b) => b.skor - a.skor || b.y.follows - a.y.follows).slice(0, 10).map(o => o.y);
+  const recHTML = mirip.length ? `<div class="drec">
+      <div class="drec-head"><div><h2 class="dsec">Rekomendasi Series</h2><p>Pembaca series ini juga menyukai…</p></div>
+        <div class="rank-nav"><button class="rnav" data-rec="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="rnav" data-rec="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+      <div class="rank-row" id="recRow">${mirip.map(y => `<a class="rcard" href="#/manga/${y.slug}">
+        <div class="rcover" style="--g:${grad(y.t)}"><img src="${y.img}" alt="" loading="lazy">${badge(y)}</div>
+        <div class="rmeta"><div class="rtext"><b>${esc(y.t)}</b>${pillRow(y)}</div></div></a>`).join('')}</div>
+    </div>` : '';
   return `
-    <div class="series">
-      <div class="big"><img src="${x.img}" alt="${esc(x.t)}"></div>
-      <div>
-        <h1>${esc(x.t)}</h1>
-        <div class="tags">
-          <span class="tag gold">${x.ty}</span>
-          <span class="tag">${x.adult ? '21+' : 'Semua umur'}</span>
-          <span class="tag">${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}</span>
-        </div>
-        <dl class="dl">
-          <div><dt>Chapter</dt><dd>${x.ch}</dd></div>
-          <div><dt>Rating</dt><dd>★ ${x.rating ? x.rating.toFixed(2) : '7.00'}</dd></div>
-          <div><dt>Follower</dt><dd>${x.follows ? fmt(x.follows) : '—'}</dd></div>
-          <div><dt>Status</dt><dd>${x.ch > 1 ? 'Ongoing' : 'Baru'}</dd></div>
-        </dl>
-        <div class="acts">
-          <button class="primary" data-read="${slug}">Baca Chapter ${x.ch}</button>
-          <button data-bm="${slug}" class="${marked ? 'on' : ''}">${marked ? '★ Tersimpan' : '☆ Bookmark'}</button>
-          <button data-rl="${slug}" class="${inList ? 'on' : ''}">${inList ? '✓ Di readlist' : '+ Readlist'}</button>
-          <button data-share="${slug}">Bagikan</button>
+    <div class="detail-page">
+      <div class="dbackdrop" aria-hidden="true"><img src="${x.img}" alt=""></div>
+      <div class="detail">
+        <aside class="dside">
+          <div class="dcover"><img src="${x.img}" alt="${esc(x.t)}">${badge(x)}</div>
+          <button class="dbtn solid${marked ? ' on' : ''}" data-bm="${slug}">${marked ? '★ Tersimpan' : 'Bookmark'}</button>
+          <button class="dbtn light" data-read="${slug}">Baca Chapter ${totalCh}</button>
+          <button class="dbtn ghost${inList ? ' on' : ''}" data-rl="${slug}">${inList ? '✓ Di readlist' : '+ Tambah ke Readlist'}</button>
+          <button class="dbtn ghost" data-share="${slug}">Bagikan</button>
+          <dl class="dmeta">
+            <div><dt>Type</dt><dd>${x.ty}</dd></div>
+            <div><dt>Chapter Terbaru</dt><dd>${totalCh}</dd></div>
+            <div><dt>Score</dt><dd>★ ${x.rating ? x.rating.toFixed(1) : '—'}</dd></div>
+            <div><dt>Status</dt><dd class="st-${x.status || 'none'}">${stLabel}</dd></div>
+            <div><dt>Author</dt><dd>${x.author ? esc(x.author) : '—'}</dd></div>
+            <div><dt>Artist</dt><dd>—</dd></div>
+          </dl>
+        </aside>
+        <div class="dmain">
+          <h1>${esc(x.t)}</h1>
+          <div class="tags">
+            <span class="tag gold">${x.ty}</span>
+            <span class="tag">${x.adult ? '21+' : 'Semua umur'}</span>
+            <span class="tag">${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}</span>
+            ${x.year ? `<span class="tag">${x.year}</span>` : ''}
+          </div>
+          <div class="tabs" id="dtabs">${tabs.map(([k, l]) =>
+            `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+          <div class="dbody">${body}</div>
+          ${recHTML}
         </div>
       </div>
-    </div>
-    <div class="tabs" id="dtabs">${tabs.map(([k,l]) =>
-      `<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}</button>`).join('')}</div>
-    ${body}`;
+    </div>`;
 }
 
 /* ---------- view: reader ---------- */
@@ -379,7 +405,7 @@ function route(){
     html = viewBrowse(); crumb = 'browse'; }
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
-  else if (p[0] === 'manga' && p[1]){ state.tab = state.tab || 'chapter'; html = viewSeries(p[1]); crumb = 'browse'; }
+  else if (p[0] === 'manga' && p[1]){ if (state.seriesSlug !== p[1]){ state.seriesSlug = p[1]; state.tab = 'overview'; } html = viewSeries(p[1]); crumb = 'browse'; }
   else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
   else html = viewHome();
   app.innerHTML = html;
@@ -446,6 +472,26 @@ function bindView(page){
     document.querySelectorAll('#dtabs button').forEach(b => b.addEventListener('click', () => {
       state.tab = b.dataset.tab; route();
     }));
+    const sm = document.getElementById('synMore'), stxt = document.getElementById('synText');
+    if (sm && stxt) sm.addEventListener('click', () => {
+      const lepas = stxt.classList.toggle('clamp');
+      sm.textContent = lepas ? 'View More ▾' : 'Tutup ▴';
+    });
+    const row = document.getElementById('recRow');
+    if (row){
+      const cek = () => {
+        const kiri = document.querySelector('[data-rec="-1"]'), kanan = document.querySelector('[data-rec="1"]');
+        if (kiri) kiri.disabled = row.scrollLeft < 8;
+        if (kanan) kanan.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 8;
+      };
+      document.querySelectorAll('.rnav[data-rec]').forEach(b => b.addEventListener('click', () => {
+        const card = row.querySelector('.rcard');
+        const lebar = (card ? card.getBoundingClientRect().width : 176) + 10;
+        row.scrollBy({left: Number(b.dataset.rec) * lebar * 3, behavior: 'smooth'});
+        setTimeout(cek, 480);
+      }));
+      cek();
+    }
   }
 }
 
