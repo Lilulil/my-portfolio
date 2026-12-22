@@ -1333,3 +1333,36 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
   .lapor input,.lapor textarea{font-size:14.5px;padding:13px 14px}
   .lapor-kirim{height:52px;font-size:15.5px}
 }
+
+/* PC: skala kedua — atas, rail, bawah, pop up semua naik lagi */
+@media (min-width:901px){
+  body:has(.reader) .rtool{height:84px;padding:0 30px;gap:18px}
+  body:has(.reader) .rtool .rround{width:58px;height:58px}
+  body:has(.reader) .rtool .rround svg{width:27px;height:27px}
+  body:has(.reader) .rtool .rtitle h1{font-size:22px}
+  body:has(.reader) .rtool .rtitle span{font-size:16px}
+  .reader .pages{padding-top:84px}
+  .rrail{top:92px;gap:6px}
+  .rrail .rround{width:56px;height:56px}
+  .rrail .rround svg{width:26px;height:26px}
+  .rrail .rpage{font-size:14.5px;padding:5px 12px}
+  .rend .rend-btn{width:68px;min-width:68px;height:68px;flex:0 0 68px}
+  .rend .rend-btn svg{width:28px;height:28px}
+  .rend-kosong{flex:0 0 68px;width:68px;height:68px}
+  .rend-sel{height:68px;min-width:210px;padding:0 26px;font-size:18.5px}
+  .rend-sel svg{width:21px;height:21px}
+  .rend-home{width:68px;height:68px}
+  .rend-home svg{width:28px;height:28px}
+  .rbb-btn{width:64px;min-width:64px;height:64px}
+  .rbb-btn svg{width:26px;height:26px}
+  .rbb-kosong{width:64px;height:64px;flex:0 0 64px}
+  .rbb-ch{height:64px;max-width:320px;font-size:18px}
+  .rbb-ch svg{width:21px;height:21px}
+  .rbotbar{padding:17px 30px 17px}
+  .rbotbar .rbar{left:30px;right:30px;top:6px;height:5px}
+  .rfab{width:66px;height:66px;right:26px;bottom:28px}
+  .rfab svg{width:31px;height:31px}
+  .chmenu{width:360px;max-height:450px}
+  .chmenu a{font-size:17.5px;padding:14px 38px}
+  .chmenu a.on{font-size:18.5px}
+}
