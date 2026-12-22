@@ -366,9 +366,12 @@ function viewReader(slug, ch){
   const n = Math.min(total, Math.max(1, Number(ch) || 1));
   const dalam = n > 1 ? n - 1 : null;            // chapter sebelumnya
   const seterus = n < total ? n + 1 : null;        // chapter berikutnya
-  const jml = 8;
-  const pages = Array.from({length: jml}, (_, i) => `<img src="${halamanContoh(x, i + 1, jml)}" alt="Halaman ${i + 1}" loading="lazy" width="800" height="1200">`).join('');
-  const opsi = Array.from({length: Math.min(total, 200)}, (_, i) => total - i);
+  const nyata = (window.CHAPTERS || {})[slug] && (window.CHAPTERS[slug])[String(n)];
+  const jml = nyata ? nyata.length : 8;
+  const pages = nyata
+    ? nyata.map((src, i) => `<img src="${src}" alt="Halaman ${i + 1}" loading="lazy" decoding="async">`).join('')
+    : Array.from({length: jml}, (_, i) => `<img src="${halamanContoh(x, i + 1, jml)}" alt="Halaman ${i + 1}" loading="lazy" width="800" height="1200">`).join('');
+  const opsi = [...new Set([n, ...Array.from({length: Math.min(total, 200)}, (_, i) => total - i)])].sort((a, b) => b - a);
   return `
     <div class="reader" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
