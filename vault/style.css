@@ -1286,3 +1286,50 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
   .rfab{width:56px;height:56px;right:20px}
   .rfab svg{width:26px;height:26px}
 }
+
+/* PC besar: skala penuh tombol reader + pop-up */
+@media (min-width:901px){
+  body:has(.reader) .rtool{height:76px;padding:0 26px;gap:16px}
+  body:has(.reader) .rtool .rround{width:52px;height:52px}
+  body:has(.reader) .rtool .rround svg{width:24px;height:24px}
+  body:has(.reader) .rtool .rtitle h1{font-size:20px}
+  body:has(.reader) .rtool .rtitle span{font-size:15px}
+  .reader .pages{padding-top:76px}
+  .rrail{top:88px;gap:9px}
+  .rrail .rround{width:54px;height:54px}
+  .rrail .rround svg{width:24px;height:24px}
+  .rrail .rpage{font-size:14px;padding:5px 11px}
+  .rbadge{min-width:20px;height:20px;font-size:12px;top:-4px;right:-6px}
+  .rcrown{width:19px;height:19px;bottom:-6px;right:-6px}
+  .rcrown svg{width:12px;height:12px}
+  .rend .rend-btn{width:64px;min-width:64px;height:64px;flex:0 0 64px}
+  .rend .rend-btn svg{width:26px;height:26px}
+  .rend-kosong{flex:0 0 64px;width:64px;height:64px}
+  .rend-sel{height:64px;min-width:196px;padding:0 24px;font-size:17.5px}
+  .rend-sel svg{width:20px;height:20px}
+  .rend-home{width:64px;height:64px}
+  .rend-home svg{width:26px;height:26px}
+  .rbotbar{padding:15px 26px 15px}
+  .rbotbar .rbar{left:26px;right:26px;top:5px;height:5px}
+  .rbb-btn{width:60px;min-width:60px;height:60px}
+  .rbb-btn svg{width:24px;height:24px}
+  .rbb-kosong{width:60px;height:60px;flex:0 0 60px}
+  .rbb-ch{height:60px;max-width:300px;font-size:17px;padding:0 22px}
+  .rbb-ch svg{width:20px;height:20px}
+  .rfab{width:62px;height:62px;right:24px;bottom:26px}
+  .rfab svg{width:29px;height:29px}
+  .chmenu{width:340px;max-height:430px;padding:10px}
+  .chm-head{font-size:13px;padding:10px 10px 12px}
+  .chm-head i{font-size:13px}
+  .chmenu a{font-size:17px;padding:13px 36px}
+  .chmenu a.on{font-size:17.5px}
+  .rset-card{width:min(560px,100%);padding:26px}
+  .rset-head b{font-size:27px}
+  .rset-card.sh-card{width:min(500px,100%)}
+  .rchlist a{font-size:15px;padding:12px 14px}
+  .lapor-card{width:min(520px,100%);padding:26px}
+  .lapor-ttl b{font-size:27px}
+  .lapor-jenis button{font-size:13px;min-height:72px}
+  .lapor input,.lapor textarea{font-size:14.5px;padding:13px 14px}
+  .lapor-kirim{height:52px;font-size:15.5px}
+}
