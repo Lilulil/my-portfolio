@@ -1439,3 +1439,10 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
   .rrail #rTop,.rrail #rDown{display:none}
   .rrail .rpage{font-size:17px;padding:5px 12px}
 }
+
+/* PC 2x: rail muat di atas botbar + ruang bawah reader cukup buat endnav */
+@media (min-width:901px){
+  .rrail .rround{width:clamp(54px,6.9vh,64px);height:clamp(54px,6.9vh,64px)}
+  .rrail .rround svg{width:clamp(24px,3.2vh,28px);height:clamp(24px,3.2vh,28px)}
+  body:has(.reader) .reader{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
+}
