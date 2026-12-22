@@ -322,130 +322,23 @@ img{display:block;max-width:100%}
 .rcover .srcbadge{width:30px;height:21px}
 .cf-media .srcbadge{top:9px;left:9px;width:40px;height:28px}
 .thumb .srcbadge{width:24px;height:17px;top:4px;left:4px}
-.thumb .srcbadge.adult,.rcover .srcbadge.adult,.cf-media .srcbadge.adult{width:auto;height:auto}
-.card .cover .newbadge{position:absolute;top:6px;right:6px;z-index:2;font-size:9px;font-weight:700;
-  letter-spacing:.02em;padding:2px 5px;border-radius:5px;background:#f0b429;color:#33260a}
-.card .cover .cornericon{position:absolute;right:6px;bottom:6px;z-index:2;width:20px;height:20px;
-  display:grid;place-items:center;border-radius:50%;background:rgba(10,10,10,.72);color:#e5e5e5}
-.card .cover .cornericon svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
-.chrow{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:#141414;border-radius:6px;padding:5px 8px;margin-top:4px;
-  font-size:11px;color:#a3a3a3}
-.chrow span:first-child{color:#e8e8e8;font-weight:500}
-body{overflow-x:clip}
+.srcbadge.adult{position:absolute;display:inline-flex;align-items:center;gap:2px;
+  color:#fff;font-size:13px;font-weight:900;line-height:1;letter-spacing:.02em;
+  padding:6px 11px 6px 9px;border-radius:5px;overflow:hidden;
+  background:linear-gradient(158deg,#ff6a5e 0%,#f0271d 34%,#b3120c 68%,#7d0703 100%);
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.35),
+             0 3px 10px rgba(240,39,29,.5),0 1px 2px rgba(0,0,0,.6);
+  text-shadow:0 1px 2px rgba(0,0,0,.55);transform:skewX(-7deg)}
+.srcbadge.adult::after{content:"";position:absolute;top:0;bottom:0;width:38%;
+  left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-18deg);animation:kilau21 3.4s ease-in-out infinite}
+@keyframes kilau21{0%,72%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.srcbadge.adult::after{animation:none;display:none}}
+.cf-media .srcbadge.adult{font-size:14px;padding:7px 13px 7px 11px;border-radius:6px}
+.rcover .srcbadge.adult{font-size:11px;padding:4px 8px 4px 7px}
+.thumb .srcbadge.adult{font-size:9px;padding:3px 5px 3px 4px;border-radius:4px}
 
-.more-wrap{padding:22px 16px 6px;display:flex;justify-content:center}
-.more{width:100%;max-width:420px;padding:12px;border:0;border-radius:8px;background:#1a1a1a;
-  color:#e8e8e8;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease}
-.more:hover{background:#232323}
-@media (min-width:900px){ .more-wrap{padding:26px 0 4px} }
-
-/* footer — mengikuti shinigami */
-.footer{border-top:1px solid #262626;background:#0a0a0a;padding:32px 16px 26px}
-.fwrap{max-width:1120px;margin:0 auto}
-.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
-.fbrandcol{grid-column:1/-1}
-.fbrand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;letter-spacing:.02em}
-.fbrand span{color:#6b6b6b;font-weight:600}
-.fbadge{font-style:normal;font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;
-  background:#f0b429;color:#33260a}
-.fblurb{margin-top:12px;font-size:14px;line-height:1.55;color:#999;max-width:340px}
-.fhead{font-size:13px;font-weight:600;color:#eee;margin-bottom:12px}
-.fcol a{display:block;font-size:14px;color:#999;margin-bottom:10px;text-decoration:none}
-.fcol a:last-child{margin-bottom:0}
-.fcol a:hover{color:#fff}
-.fcol a.gold{color:#fbbf24}
-.fdivider{height:1px;background:#1c1c1c;margin:26px 0 18px}
-.fbottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.fcopy{font-size:12.5px;color:#666}
-.fup{font-size:12.5px;color:#999;text-decoration:none}
-.fup:hover{color:#fff}
-@media (min-width:760px){
-  .fgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
-  .fbrandcol{grid-column:1/-1}
-}
-@media (min-width:1100px){
-  .footer{padding:40px 0 26px}
-  .fgrid{grid-template-columns:1.6fr repeat(3,minmax(140px,1fr));gap:32px}
-  .fbrandcol{grid-column:auto}
-  .fbrand{font-size:17px}
-}
-/* tombol muat lainnya sesuai referensi */
-.more-wrap{padding:22px 0 4px;display:flex;justify-content:center}
-.more{padding:8px 16px;border:1px solid #262626;border-radius:8px;background:#1a1a1a;
-  color:#fff;font-size:14px;font-weight:400;cursor:pointer}
-.more:hover{background:#222}
-
-/* navigasi — metrik shinigami, tanpa bottom nav */
-.bottomnav{display:none!important}
-.topbar{position:sticky;top:0;z-index:60;min-height:63px;
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
-  gap:20px;padding:0 16px;
-  background:#0a0a0a;border-bottom:1px solid rgba(255,255,255,.06)}
-.brand{grid-column:1;font-size:17px;font-weight:700;letter-spacing:.02em;cursor:pointer}
-.brand span{color:#6b6b6b;font-weight:600}
-.topnav{grid-column:2;min-width:0;display:flex;align-items:center;gap:2px;
-  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
-  -webkit-overflow-scrolling:touch;white-space:nowrap}
-.topnav::-webkit-scrollbar{display:none}
-.tnav{flex:0 0 auto;height:36px;padding:0 16px;border-radius:8px;border:0;
-  display:inline-flex;align-items:center;font-size:14px;font-weight:500;
-  color:#fff;background:transparent;transition:background .15s,color .15s}
-.tnav:hover{background:#1a1a1a}
-.tnav.is-on{background:#f0b429;color:#33260a}
-.tnav.is-on:hover{background:#f0b429}
-.tnav:focus-visible{outline:2px solid #f0b429;outline-offset:2px}
-.topbar-actions{grid-column:3;display:flex;gap:2px}
-.topbar.is-scrolled{box-shadow:0 8px 24px rgba(0,0,0,.45)}
-
-@media (max-width:699px){
-  .topbar{grid-template-columns:auto 1fr;grid-template-areas:"brand actions" "nav nav";
-    grid-template-rows:auto auto;row-gap:8px;padding:8px 12px 10px;gap:8px;
-    min-height:auto;height:auto;align-content:start}
-  .brand{grid-area:brand;grid-column:auto;font-size:15px}
-  .brand span{display:none}
-  .topbar-actions{grid-area:actions;justify-self:end}
-  .topnav{grid-area:nav;grid-column:1/-1;width:100%;gap:4px;
-    padding-bottom:2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
-  .tnav{height:32px;padding:0 12px;font-size:13px;background:#141414;color:#ddd}
-  .tnav.is-on{background:#f0b429;color:#33260a}
-}
-@media (min-width:700px) and (max-width:899px){
-  .topbar{grid-template-columns:auto 1fr auto;gap:16px;padding:0 12px;min-height:60px}
-  .tnav{height:34px;padding:0 12px;font-size:13.5px}
-}
-html{scroll-padding-top:104px}
-@media (min-width:700px){ html{scroll-padding-top:76px} }
-
-/* jaring pengaman teks footer saat zoom */
-.fcol,.fbrandcol{min-width:0}
-.fcol a,.fblurb{overflow-wrap:anywhere}
-
-/* keselarasan header & konten (semua lebar) */
-@media (min-width:900px){
-  body{max-width:1120px;margin:0 auto;padding-inline:16px}
-  .topbar{padding:0}
-  .grid{padding:0}
-}
-@media (max-width:599px){
-  .topbar{padding:8px 16px 10px}
-}
-@media (min-width:600px) and (max-width:899px){
-  .topbar{padding:8px 0 10px}
-}
-
-/* badge bendera & 21+ */
-.srcbadge{font-weight:600;letter-spacing:.02em}
-.srcbadge.flag{width:34px;height:24px;padding:0;border-radius:4px;overflow:hidden;
-  background:#000;box-shadow:0 1px 5px rgba(0,0,0,.55);line-height:0}
-.srcbadge.flag svg{width:100%;height:100%;display:block}
-.srcbadge.adult{background:linear-gradient(135deg,#ff3b30,#c81e11);color:#fff;
-  font-size:14px;font-weight:800;line-height:1;padding:6px 10px;border-radius:8px;
-  letter-spacing:.03em;border:1px solid rgba(255,255,255,.35);
-  box-shadow:0 2px 8px rgba(200,30,17,.55)}
-.cf-media .srcbadge.adult{font-size:15px;padding:7px 12px;border-radius:9px}
-.thumb .srcbadge.adult{font-size:10px;padding:3px 5px;border-radius:5px;letter-spacing:0}
-.rcover .srcbadge.adult{font-size:12px;padding:4px 7px;border-radius:6px}
 .chip.adult-chip.is-on{background:#ef4444;color:#fff;border-color:#ef4444}
 
 /* ukuran badge per tempat (menang urutan) */

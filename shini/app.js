@@ -1,8 +1,8 @@
 const SERIES = (window.SHINI||[]).map(x=>({t:x.t, ty:x.ty, ch:x.ch, img:x.img, src:x.src, adult:!!x.adult, url:x.url, r:null}));
 const BENDERA = {
-  Manhwa:`<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="3.7" fill="#0047a0"/><path d="M8.3 8a3.7 3.7 0 0 1 7.4 0 1.85 1.85 0 0 1-3.7 0 1.85 1.85 0 0 0-3.7 0Z" fill="#cd2e3a"/><rect x="3" y="2.6" width="3.4" height="1.1" fill="#111" transform="rotate(-38 4.7 3.15)"/><rect x="17.6" y="12.3" width="3.4" height="1.1" fill="#111" transform="rotate(-38 19.3 12.85)"/><rect x="3" y="12.3" width="3.4" height="1.1" fill="#111" transform="rotate(38 4.7 12.85)"/><rect x="17.6" y="2.6" width="3.4" height="1.1" fill="#111" transform="rotate(38 19.3 3.15)"/></svg>`,
-  Manhua:`<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#de2910"/><path d="M5.4 2.6l.95 2.55 2.55.1-2 1.6.72 2.5-2.22-1.5-2.2 1.5.7-2.5-2-1.6 2.55-.1z" fill="#ffde00"/></svg>`,
-  Manga:`<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.2" fill="#bc002d"/></svg>`
+  Manhwa:`<img src="img/flags/kr.png" alt="Korea" loading="lazy">`,
+  Manhua:`<img src="img/flags/cn.png" alt="China" loading="lazy">`,
+  Manga:`<img src="img/flags/jp.png" alt="Jepang" loading="lazy">`
 };
 const badge = s => s.adult
   ? `<span class="srcbadge adult">21+</span>`
