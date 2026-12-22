@@ -340,33 +340,30 @@ function pasangFooter(){
   f.className = "footer";
   f.innerHTML = `
     <div class="fwrap">
-      <div class="ftop">
+      <div class="fgrid">
         <div class="fbrandcol">
           <div class="fbrand">KOMIK<span>DEMO</span><i class="fbadge">KD</i></div>
-          <p class="fblurb">Baca manhwa, manga, dan manhua — cepat, rapi, tanpa pop-up yang bikin pusing.</p>
+          <p class="fblurb">Baca komik, manhwa, dan manhua terbaru. Simpan bacaan di Pustaka
+          dan lanjutkan kapan saja dari perangkat mana pun.</p>
         </div>
-        <nav class="flinks" aria-label="Tautan cepat">
-          <a href="#">Komik</a><a href="#">Pustaka</a><a href="#">Peringkat</a>
-          <a href="#" class="gold">Premium</a>
-        </nav>
-      </div>
-      <div class="fdivider"></div>
-      <div class="fbottom">
-        <div class="fcopy">© 2026 KomikDemo</div>
-        <div class="fmeta"><i class="fdot"></i>Server normal</div>
-      </div>
-      <div class="flegacy" hidden>
         <div class="fcol"><div class="fhead">Jelajahi</div>
           <a href="#">Komik</a><a href="#">Pustaka</a><a href="#">Peringkat</a><a href="#">Genre</a></div>
         <div class="fcol"><div class="fhead">Akun</div>
           <a href="#" class="gold">Premium</a><a href="#">Profil</a><a href="#">Pengaturan</a></div>
+        <div class="fcol"><div class="fhead">Kategori</div>
+          <a href="#">Manhwa</a><a href="#">Manhua</a><a href="#">Manga</a><a href="#">21+</a></div>
+      </div>
+      <div class="fdivider"></div>
+      <div class="fbottom">
+        <div class="fcopy">© 2026 KomikDemo. Semua hak dilindungi.</div>
+      </div>
+      <div class="flegacy" hidden>
         <div class="fcol"><div class="fhead">Bantuan</div>
           <a href="#">Panduan</a><a href="#">Kontak</a></div>
-        <a href="#" class="fup" id="keAtas">Kembali ke atas ↑</a>
       </div>
     </div>`;
   document.body.appendChild(f);
-  f.querySelector("#keAtas").addEventListener("click", e => {
+  f.querySelector("#keAtas")?.addEventListener("click", e => {
     e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"});
   });
 }
