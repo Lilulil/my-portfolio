@@ -866,6 +866,7 @@ laporEl.innerHTML = `
   </div>`;
 document.body.appendChild(laporEl);
 let jenisLapor = "rusak";
+let prefillLapor = "";
 const laporCard = laporEl.querySelector(".lapor-card");
 const LAPOR_TEKS = {
   rusak: {
@@ -911,7 +912,18 @@ laporEl.addEventListener("click", e => {
   if (e.target === laporEl || e.target.closest("#laporTutup") || e.target.closest("#laporSelesai")){ laporEl.classList.remove("open"); return; }
   if (e.target.closest("#laporLagi")){ laporCard.classList.remove("sukses"); return; }
   const j = e.target.closest("[data-j]");
-  if (j){ isiLapor(j.dataset.j); return; }
+  if (j){
+    const ke = j.dataset.j;
+    if (ke === jenisLapor) return;
+    isiLapor(ke);
+    const inp = document.getElementById("laporSasaran");
+    inp.value = ke === "rusak" && !inp.value.trim() ? (prefillLapor || "") : (ke === "rusak" ? inp.value : "");
+    if (ke !== "rusak" && inp.value === prefillLapor) inp.value = "";
+    document.getElementById("laporPesan").value = "";
+    document.getElementById("laporErr").textContent = "";
+    inp.classList.remove("galat");
+    return;
+  }
   if (e.target.closest("#laporKirim")){
     const inp = document.getElementById("laporSasaran"), err = document.getElementById("laporErr");
     const sasaran = inp.value.trim(), pesan = document.getElementById("laporPesan").value.trim();
@@ -938,7 +950,8 @@ function bukaLapor(j = "rusak", judul = ""){
   document.getElementById("laporSasaran").classList.remove("galat");
   isiLapor(j);
   const inp = document.getElementById("laporSasaran");
-  inp.value = j === "rusak" ? (judul || "") : "";
+  prefillLapor = j === "rusak" ? (judul || "") : "";
+  inp.value = prefillLapor;
   if (j !== "rusak") document.getElementById("laporPesan").value = "";
   laporEl.classList.add("open");
 }
