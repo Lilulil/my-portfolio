@@ -18,7 +18,7 @@ const bySlug = s => DATA.find(x => x.slug === s);
 
 /* ---------- state ---------- */
 const state = {
-  q: '', sort: 'update', order: 'desc', status: 'all', type: 'all', author: 'all', minch: '', page: 1,
+  q: '', sort: 'update', order: 'desc', status: 'all', type: 'all', minch: '', page: 1,
   tab: 'chapter'
 };
 
@@ -179,7 +179,6 @@ function filtered(){
     if (state.type === '21+' && !x.adult) return false;
     if (state.type !== 'all' && state.type !== '21+' && (x.ty.toLowerCase() !== state.type || x.adult)) return false;
     if (state.status !== 'all' && (x.status || '') !== state.status) return false;
-    if (state.author !== 'all' && (x.author || '') !== state.author) return false;
     if (min && (x.ch || 0) < min) return false;
     if (q && !x.t.toLowerCase().includes(q)) return false;
     return true;
@@ -210,7 +209,6 @@ function viewBrowse(){
   const tp = Math.max(1, Math.ceil(semua.length / PER_BROWSE));
   if (state.page > tp) state.page = tp;
   const list = semua.slice((state.page - 1) * PER_BROWSE, state.page * PER_BROWSE);
-  const authors = [...new Set(DATA.map(x => x.author).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   const statuses = [['all','Semua'],['ongoing','Ongoing'],['completed','Completed'],['hiatus','Hiatus']];
   const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga'],['21+','21+']];
   const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
@@ -233,8 +231,6 @@ function viewBrowse(){
           <select id="bstatus">${statuses.map(([v,l]) => `<option value="${v}"${state.status===v?' selected':''}>${l}</option>`).join('')}</select></div>
         <div class="ff"><label for="btype">Type</label>
           <select id="btype">${types.map(([v,l]) => `<option value="${v}"${state.type===v?' selected':''}>${l}</option>`).join('')}</select></div>
-        <div class="ff"><label for="bauthor">Author</label>
-          <select id="bauthor"><option value="all">Semua</option>${authors.map(a => `<option value="${esc(a)}"${state.author===a?' selected':''}>${esc(a)}</option>`).join('')}</select></div>
         <div class="ff ff-min"><label for="bmin">Min Chapter</label>
           <input id="bmin" type="number" min="0" placeholder="0" value="${esc(state.minch)}"></div>
       </div>
@@ -378,14 +374,13 @@ function bindView(page){
   if (page === 'browse'){
     const q = document.getElementById('bq'), sort = document.getElementById('bsort');
     const st = document.getElementById('bstatus'), ty = document.getElementById('btype');
-    const au = document.getElementById('bauthor'), mn = document.getElementById('bmin'), od = document.getElementById('border');
+    const mn = document.getElementById('bmin'), od = document.getElementById('border');
     const ubah = () => { state.page = 1; repaintBrowse(); };
     q.addEventListener('input', () => { state.q = q.value; ubah(); });
-    [sort, st, ty, au].forEach(el => el.addEventListener('change', () => {
+    [sort, st, ty].forEach(el => el.addEventListener('change', () => {
       if (el === sort) state.sort = sort.value;
       if (el === st) state.status = st.value;
       if (el === ty) state.type = ty.value;
-      if (el === au) state.author = au.value;
       ubah();
     }));
     mn.addEventListener('input', () => { state.minch = mn.value; ubah(); });

@@ -599,7 +599,7 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
 .bhead h1{font-size:34px;line-height:1.05}
 .bhead p{color:var(--mut);font-size:13px;margin:6px 0 18px}
 .filter-panel{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
-.filter-row{display:grid;grid-template-columns:1.6fr 1.3fr 1fr 1fr 1.2fr 110px;gap:14px 12px;align-items:end}
+.filter-row{display:grid;grid-template-columns:1.7fr 1.4fr 1fr 1fr 110px;gap:14px 12px;align-items:end}
 .ff{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ff.grow{min-width:0}
 .ff label{font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6f7891}
