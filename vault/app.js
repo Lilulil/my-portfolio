@@ -4,6 +4,14 @@ const LS = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
+const BENDERA = {
+  Manhwa:`<img src="img/flags/kr.png" alt="Korea" loading="lazy">`,
+  Manhua:`<img src="img/flags/cn.png" alt="China" loading="lazy">`,
+  Manga:`<img src="img/flags/jp.png" alt="Jepang" loading="lazy">`
+};
+var heroTimer = null, heroRaf = 0;
+const badge = x => x.adult ? `<span class="srcbadge adult">21+</span>`
+  : `<span class="srcbadge flag" title="${x.ty}">${BENDERA[x.ty]||""}</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n >= 1000 ? (n/1000).toFixed(n >= 10000 ? 0 : 1).replace('.0','') + 'k' : String(n);
 const bySlug = s => DATA.find(x => x.slug === s);
@@ -54,11 +62,12 @@ const kocok = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=M
 const heroList = () => kocok(DATA).slice(0,16);
 const hue = str => { let h=0; for (const c of str) h=(h*31+c.charCodeAt(0))%360; return h; };
 function heroSlide(x){
-  const glow = `hsl(${hue(x.t)} 76% 56%)`;
+  const glow = `hsl(${hue(x.t)} 78% 58%)`;
   return `<div class="cf-slide"><a class="cf-inner" href="#/manga/${x.slug}">
     <span class="cf-glow" style="--glow:${glow}"></span>
-    <div class="cf-media">
-      <img src="${x.img}" alt="${esc(x.t)}" loading="lazy">
+    <div class="cf-media" style="--g:linear-gradient(150deg,#1c2333,#0f1420)">
+      <img src="${x.img}" alt="${esc(x.t)}" loading="lazy" decoding="async">
+      ${badge(x)}
     </div>
     <div class="cf-caption"><b>${esc(x.t)}</b><div class="tiny">${x.ty} · Ch. ${x.ch}</div></div>
   </a></div>`;
@@ -91,10 +100,8 @@ function viewHome(){
   const hero = heroList();
   const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
   return `
-    <section class="vhero">
-      <div class="cf" id="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
-      <div class="hero-dots" id="vdots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
-    </section>
+    <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
+    <div class="hero-dots" id="dots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
     <section class="sec ranksec">
       <div class="rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
         `<button class="chip${i ? '' : ' on'}" data-rank="${c}">${c}</button>`).join('')}</div>
@@ -419,58 +426,60 @@ window.addEventListener('hashchange', route);
 route();
 
 
-/* ---------- hero: autoplay 1 kartu, seret aman ---------- */
-var heroTimer = null, heroRaf = 0;
+/* ---------- hero: disalin dari shini ---------- */
 function wireHero(){
-  const el = document.getElementById('cf'), dots = document.getElementById('vdots');
-  if (!el || !el.querySelector('.cf-slide')) return;
-  if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
-  const slides = [...el.querySelectorAll('.cf-slide')], n = slides.length / 3;
-  const lebarSet = () => slides[0].getBoundingClientRect().width * n;
-  let turun = false, jalan = false, batal = null, x0 = 0, sl0 = 0, tunda = 0, geser = false;
+  const el = document.querySelector(".cf"), dots = document.getElementById("dots");
+  if (!el) return;
+  if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
+  const slides = [...el.querySelectorAll(".cf-slide")], setengah = slides.length / 3;
+  const lebarSet = () => slides[0].getBoundingClientRect().width * setengah;
+  let turun = false, geser = false, jalan = false, x0 = 0, sl0 = 0, tunda = 0, batal = null;
 
   const tandai = () => {
     const kotak = el.getBoundingClientRect(), tengah = kotak.x + el.clientWidth / 2;
     let pilih = 0, jarak = Infinity;
-    slides.forEach((s,i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.x + r.width/2 - tengah);
-      if (d < jarak){ jarak = d; pilih = i; } });
-    slides.forEach((s,i) => s.classList.toggle('is-active', i === pilih));
-    const idx = ((pilih % n) + n) % n;
-    if (dots) [...dots.children].forEach((d,i) => d.classList.toggle('on', i === idx));
+    slides.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.x + r.width / 2 - tengah);
+      if (d < jarak) { jarak = d; pilih = i; } });
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === pilih));
+    const idx = ((pilih % setengah) + setengah) % setengah;
+    if (dots) [...dots.children].forEach((d, i) => d.classList.toggle("on", i === idx));
   };
-  const jaga = () => { if (turun || jalan) return; const w = lebarSet();
-    if (el.scrollLeft < w * 0.5) el.scrollLeft += w; else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w; };
+  const jaga = () => {
+    if (turun || jalan) return;
+    const w = lebarSet();
+    if (el.scrollLeft < w * 0.5) el.scrollLeft += w;
+    else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w;
+  };
 
   el.scrollLeft = lebarSet();
   requestAnimationFrame(tandai);
-  el.addEventListener('scroll', () => {
+  el.addEventListener("scroll", () => {
     cancelAnimationFrame(heroRaf); heroRaf = requestAnimationFrame(tandai);
-    if (!turun && !jalan){ clearTimeout(tunda); tunda = setTimeout(jaga, 170); }
+    if (!turun && !jalan) { clearTimeout(tunda); tunda = setTimeout(jaga, 170); }
   }, {passive:true});
-  el.addEventListener('pointerdown', e => {
-    if (batal){ batal(); batal = null; }
+  el.addEventListener("pointerdown", e => {
+    if (batal) { batal(); batal = null; }
     turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
-    el.style.cursor = 'grabbing'; el.setPointerCapture?.(e.pointerId);
-  });
-  el.addEventListener('pointermove', e => {
-    if (!turun) return; const d = e.clientX - x0;
-    if (Math.abs(d) > 6) geser = true;
-    if (geser) el.scrollLeft = sl0 - d;
-  });
-  const lepas = () => { if (!turun) return; turun = false; el.style.cursor = ''; clearTimeout(tunda); tunda = setTimeout(jaga, 170); };
-  el.addEventListener('pointerup', lepas);
-  el.addEventListener('pointercancel', lepas);
-  el.addEventListener('click', e => { if (geser){ e.preventDefault(); e.stopPropagation(); geser = false; } }, true);
+    el.classList.add("menyeret"); el.setPointerCapture?.(e.pointerId); });
+  el.addEventListener("pointermove", e => { if (!turun) return; const d = e.clientX - x0;
+    if (Math.abs(d) > 6) geser = true; if (geser) el.scrollLeft = sl0 - d; });
+  const lepas = () => { if (!turun) return; turun = false; el.classList.remove("menyeret");
+    clearTimeout(tunda); tunda = setTimeout(jaga, 170); };
+  el.addEventListener("pointerup", lepas);
+  el.addEventListener("pointercancel", lepas);
+  el.addEventListener("click", e => { if (geser) { e.preventDefault(); e.stopPropagation(); geser = false; } }, true);
 
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const kartu = () => slides[0].getBoundingClientRect().width;
-    const animasi = (target, dur = 520) => new Promise(res => {
+    const animasi = (target, dur = 420) => new Promise(res => {
       const dari = el.scrollLeft, delta = target - dari, t0 = performance.now();
-      let raf = 0, mati = false; jalan = true;
+      let raf = 0, mati = false;
+      jalan = true;
       batal = () => { mati = true; cancelAnimationFrame(raf); jalan = false; batal = null; res(); };
-      const frame = t => { if (mati) return;
+      const frame = t => {
+        if (mati) return;
         const p = Math.min(1, (t - t0) / dur);
-        const e = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
+        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         el.scrollLeft = dari + delta * e;
         if (p < 1) raf = requestAnimationFrame(frame); else { jalan = false; batal = null; res(); }
       };
@@ -480,6 +489,6 @@ function wireHero(){
       if (document.hidden || turun || jalan) return;
       await animasi(el.scrollLeft + kartu());
       jaga();
-    }, 2800);
+    }, 2400);
   }
 }
