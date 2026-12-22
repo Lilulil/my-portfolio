@@ -1430,3 +1430,12 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
   .lapor-note{font-size:15px}
 }
 @media (min-width:901px){ .rfab{top:50%;bottom:auto;right:26px;transform:translateY(-50%)} }
+
+/* rail desktop kembali 1 kolom; tombol lompat atas/bawah disembunyikan di PC (diganti keyboard + scroll) */
+@media (min-width:901px){
+  .rrail{grid-template-columns:auto;gap:8px;top:96px;right:14px}
+  .rrail .rround{width:clamp(60px,9.2vh,80px);height:clamp(60px,9.2vh,80px)}
+  .rrail .rround svg{width:clamp(26px,4.2vh,36px);height:clamp(26px,4.2vh,36px)}
+  .rrail #rTop,.rrail #rDown{display:none}
+  .rrail .rpage{font-size:17px;padding:5px 12px}
+}
