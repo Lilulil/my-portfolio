@@ -471,3 +471,21 @@ img{display:block;max-width:100%}
   .ftop{flex-direction:column;gap:18px}
   .flinks{gap:10px 18px}
 }
+
+/* modal lapor */
+.lapor{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;
+  background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.lapor.open{display:grid}
+.lapor-card{width:min(440px,100%);background:#111;border:1px solid #242424;border-radius:14px;
+  padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lapor-head{display:flex;align-items:center;justify-content:space-between}
+.lapor-head b{font-size:15px;font-weight:600;color:#fff}
+.lapor-jenis{display:flex;gap:6px;flex-wrap:wrap}
+.lapor-jenis button{height:32px;padding:0 12px;border-radius:8px;border:0;background:#1a1a1a;
+  color:#ddd;font-size:12.5px;font-weight:500;cursor:pointer}
+.lapor-jenis button.is-on{background:#f0b429;color:#33260a;font-weight:600}
+.lapor input,.lapor textarea{width:100%;background:#171717;border:1px solid #262626;border-radius:8px;
+  color:#eee;font:inherit;font-size:13px;padding:10px 12px;outline:none;resize:vertical}
+.lapor input:focus,.lapor textarea:focus{border-color:#f0b429}
+.lapor .more{align-self:flex-end;height:38px}
+.lapor input::placeholder,.lapor textarea::placeholder{color:#7a7a7a}

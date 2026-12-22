@@ -219,6 +219,8 @@ function bukaReader(judul){
       <div class="r-top"><button class="icon-btn" id="rBack">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <div class="r-title"><b>${s.t}</b><div class="tiny">Chapter ${s.ch}</div></div>
+        <button class="icon-btn" id="rLapor" aria-label="Lapor chapter"><svg viewBox="0 0 24 24">
+          <path d="M5 21V4h9l-1 3h6v9h-8l-1 3H5Z"/></svg></button>
         <button class="icon-btn" id="rSet"><svg viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h5l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z"/></svg></button></div>
       <div class="r-pages" id="rPages">${Array.from({length:8},(_,i)=>
@@ -227,6 +229,7 @@ function bukaReader(judul){
     document.body.appendChild(readerEl);
     readerEl.querySelector("#rBack").onclick = () => readerEl.classList.remove("open");
     readerEl.querySelector("#rSet").onclick = () => document.getElementById("sheet").classList.add("open");
+    readerEl.querySelector("#rLapor").onclick = () => bukaLapor("rusak", document.querySelector(".r-title b")?.textContent || "");
     const pages = readerEl.querySelector("#rPages");
     pages.addEventListener("scroll", () => {
       const atBottom = pages.scrollTop + pages.clientHeight > pages.scrollHeight - 40;
@@ -264,6 +267,52 @@ scrim.onclick = () => { sheet.classList.remove("open"); scrim.classList.remove("
 const toast = document.createElement("div");
 toast.className = "toast";
 document.body.appendChild(toast);
+const laporEl = document.createElement("div");
+laporEl.className = "lapor";
+laporEl.innerHTML = `
+  <div class="lapor-card" role="dialog" aria-modal="true" aria-label="Lapor masalah">
+    <div class="lapor-head"><b id="laporJudul">Lapor masalah</b>
+      <button class="icon-btn" id="laporTutup" aria-label="Tutup">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lapor-jenis" id="laporJenis">
+      <button class="is-on" data-j="rusak">Chapter rusak</button>
+      <button data-j="request">Request komik</button>
+      <button data-j="lain">Lainnya</button>
+    </div>
+    <input id="laporSasaran" placeholder="Judul komik atau link chapter">
+    <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — misal gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
+    <button class="more" id="laporKirim">Kirim laporan</button>
+  </div>`;
+document.body.appendChild(laporEl);
+let jenisLapor = "rusak";
+laporEl.addEventListener("click", e => {
+  if (e.target === laporEl || e.target.closest("#laporTutup")) { laporEl.classList.remove("open"); return; }
+  const j = e.target.closest("[data-j]");
+  if (j){ jenisLapor = j.dataset.j;
+    [...document.querySelectorAll("#laporJenis button")].forEach(b=>b.classList.toggle("is-on", b===j));
+    document.getElementById("laporJudul").textContent = jenisLapor==="request" ? "Request komik" : "Lapor masalah"; return; }
+  if (e.target.closest("#laporKirim")){
+    const sasaran = document.getElementById("laporSasaran").value.trim();
+    const pesan = document.getElementById("laporPesan").value.trim();
+    if (!sasaran){ kabar("Isi judul komik atau link chapter dulu"); return; }
+    const daftar = JSON.parse(localStorage.getItem("lapor")||"[]");
+    daftar.push({jenis:jenisLapor, sasaran, pesan, waktu:Date.now()});
+    localStorage.setItem("lapor", JSON.stringify(daftar));
+    laporEl.classList.remove("open");
+    document.getElementById("laporSasaran").value = ""; document.getElementById("laporPesan").value = "";
+    kabar("Laporan terkirim — makasih, segera dicek");
+    return;
+  }
+});
+function bukaLapor(j="rusak", judul=""){
+  jenisLapor = j;
+  if (judul) document.getElementById("laporSasaran").value = judul;
+  [...document.querySelectorAll("#laporJenis button")].forEach(b=>b.classList.toggle("is-on", b.dataset.j===j));
+  document.getElementById("laporJudul").textContent = j==="request" ? "Request komik" : "Lapor masalah";
+  laporEl.classList.add("open");
+  setTimeout(()=>document.getElementById("laporSasaran").focus(), 60);
+}
+
 function kabar(t){ toast.textContent = t; toast.classList.add("on");
   clearTimeout(kabar._t); kabar._t = setTimeout(()=>toast.classList.remove("on"), 1800); }
 
@@ -283,6 +332,8 @@ document.addEventListener("click", e => {
     window.scrollTo({top:0});
     return;
   }
+  const lp = e.target.closest("[data-lapor]");
+  if (lp){ e.preventDefault(); bukaLapor(lp.dataset.lapor); return; }
   const sw = e.target.closest("[data-switch]");
   if (sw){ sw.classList.toggle("on"); return; }
   const seg = e.target.closest(".seg button");
@@ -352,6 +403,10 @@ function pasangFooter(){
           <a href="#" class="gold">Premium</a><a href="#">Profil</a><a href="#">Pengaturan</a></div>
         <div class="fcol"><div class="fhead">Kategori</div>
           <a href="#">Manhwa</a><a href="#">Manhua</a><a href="#">Manga</a><a href="#">21+</a></div>
+        <div class="fcol"><div class="fhead">Lapor</div>
+          <a href="#" data-lapor="rusak">Chapter rusak</a>
+          <a href="#" data-lapor="request">Request komik</a>
+          <a href="#" data-lapor="lain">Lainnya</a></div>
       </div>
       <div class="fdivider"></div>
       <div class="fbottom">
