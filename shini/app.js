@@ -71,9 +71,9 @@ const views = {
       <div class="bar"><i style="width:${b.pct}%"></i></div></div></div>`).join("")}</div>
     <section class="sec"><div class="chips rank-tabs tipo" id="tipoTabs">
       <button class="chip is-on" data-f="" aria-pressed="true">Semua</button>
-      <button class="chip" data-f="Manhwa">🇰🇷 Manhwa</button>
-      <button class="chip" data-f="Manhua">🇨🇳 Manhua</button>
-      <button class="chip" data-f="Manga">🇯🇵 Manga</button>
+      <button class="chip" data-f="Manhwa"><img src="img/flags/kr.png" alt=""> Manhwa</button>
+      <button class="chip" data-f="Manhua"><img src="img/flags/cn.png" alt=""> Manhua</button>
+      <button class="chip" data-f="Manga"><img src="img/flags/jp.png" alt=""> Manga</button>
       <button class="chip adult-chip" data-f="21+">21+</button></div></section>
     <div class="grid" id="homegrid">${gridHTML()}</div>
     <div class="more-wrap"><button class="more" id="btnMore">Muat lainnya</button></div>`,
