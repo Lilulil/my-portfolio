@@ -28,8 +28,8 @@ function card(s, i=0){
       <span class="cornericon"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg></span>
     </div>
     <h4>${s.t}</h4>
-    <div class="chrow"><span>Ch. ${s.ch}</span><span>${s.ty}</span></div>
-    <div class="chrow"><span>Ch. ${Math.max(1, s.ch - 1)}</span><span>${s.src==="manhwadesu"?"Manhwadesu":"Mangadex"}</span></div>
+    <div class="chrow"><span>Ch. ${s.ch}</span><span class="t">—</span></div>
+    <div class="chrow"><span>${s.ch > 1 ? `Ch. ${s.ch - 1}` : "Ch. —"}</span><span class="t">—</span></div>
   </article>`;
 }
 
