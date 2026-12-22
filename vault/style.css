@@ -722,3 +722,8 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
   .cf-caption .cpill{flex:0 0 auto;white-space:nowrap}
   .cf-caption .cpill.ch-pill{overflow:visible;text-overflow:clip}
 }
+
+/* fix menyeluruh: pil chapter di SEMUA permukaan (grid, coverflow, ranking) boleh turun baris, tanpa ellipsis */
+.card .crow,.cf-caption .crow,.rcard .crow{flex-wrap:wrap;row-gap:5px}
+.card .cpill,.cf-caption .cpill,.rcard .cpill{flex:0 0 auto;white-space:nowrap}
+.card .cpill.ch-pill,.cf-caption .cpill.ch-pill,.rcard .cpill.ch-pill{overflow:visible;text-overflow:clip}
