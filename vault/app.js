@@ -122,7 +122,7 @@ function viewHome(){
       <div class="sechead"><h2>Rilisan <em>Terbaru</em></h2><a class="more" href="#/browse">Semua update →</a></div>
       ${cards(latest)}
     </section>
-    <section class="sec">
+    <section class="sec is-off">
       <div class="sechead"><h2>Populer</h2><span class="more">Berdasarkan follower</span></div>
       ${cards(popular)}
     </section>
