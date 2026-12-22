@@ -452,27 +452,16 @@ chmEl.setAttribute('aria-label', 'Daftar chapter');
 document.body.appendChild(chmEl);
 function tutupChm(){ chmEl.classList.remove('open'); const b = document.getElementById('rChBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function bukaChm(slug, n, total, anchor){
-  const baca = LS.get(`kvlt:baca:${slug}`, []);
-  const sudah = new Set(Array.isArray(baca) ? baca : []);
-  const pakaiBaca = sudah.size > 0;
   chmEl.innerHTML = `<div class="chm-head"><span>Daftar Chapter</span><i>${total} chapter</i></div>` +
     Array.from({length: total}, (_, i) => total - i)
       .map(c => {
-        const aktif = c === n, dibaca = sudah.has(c), baru = c > total - 3;
-        const kelas = [aktif ? 'on' : '', dibaca ? 'dibaca' : ''].filter(Boolean).join(' ');
-        const kanan = aktif
-          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
-          : (!pakaiBaca && baru ? '<i class="chm-tag baru">Baru</i>'
-            : (pakaiBaca && dibaca ? '<i class="chm-tag">Dibaca</i>'
-              : (pakaiBaca && baru ? '<i class="chm-tag baru">Baru</i>' : '')));
-        return `<a role="option" href="#/read/${slug}/${c}" class="${kelas}"${aktif ? ' aria-selected="true"' : ''}><span>Chapter ${c}</span>${kanan}</a>`;
+        const aktif = c === n;
+        return `<a role="option" href="#/read/${slug}/${c}" class="${aktif ? 'on' : ''}"${aktif ? ' aria-selected="true"' : ''}><span>Chapter ${c}</span>${aktif ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a>`;
       }).join('');
   chmEl.classList.add('open');
   const btn = anchor || document.getElementById('rChBtn');
   [document.getElementById('rChBtn'), document.getElementById('rBbCh')].forEach(x => x && x.setAttribute('aria-expanded', x === btn ? 'true' : 'false'));
-  if (btn){
-    chmEl.style.bottom = Math.max(12, Math.round(innerHeight - btn.getBoundingClientRect().top + 10)) + 'px';
-  }
+  if (btn) chmEl.style.bottom = Math.max(12, Math.round(innerHeight - btn.getBoundingClientRect().top + 10)) + 'px';
   const aktifEl = chmEl.querySelector('.on'); if (aktifEl) aktifEl.scrollIntoView({block: 'center'});
 }
 document.addEventListener('click', e => {
@@ -769,9 +758,6 @@ function bindView(page){
       if (bbCh) bbCh.addEventListener('click', toggleChm);
       const comBtn = document.getElementById('rComment');
       if (comBtn) comBtn.addEventListener('click', bukaKomentar);
-      const kunciBaca = `kvlt:baca:${slug}`;
-      const daftarBaca = new Set(LS.get(kunciBaca, []));
-      daftarBaca.add(n); LS.set(kunciBaca, [...daftarBaca]);
       const autoBtn0 = document.getElementById('rAuto');
       const autoBtn = document.getElementById('rAuto');
       if (autoBtn) autoBtn.addEventListener('click', () => {

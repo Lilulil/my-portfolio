@@ -1244,3 +1244,9 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
 .chmenu a.dibaca{color:#8b96ad}
 @media (max-width:700px){ .rbb-ch{height:42px;max-width:140px;font-size:13px} }
 .chmenu a.on,.chmenu a.on.dibaca{color:#fff}
+
+/* menu chapter: teks gede & di tengah, tanpa badge */
+.chmenu a{justify-content:center;text-align:center;font-size:14.5px;padding:11px 30px;position:relative;letter-spacing:.005em}
+.chmenu a>span{display:block;width:100%;text-align:center}
+.chmenu a svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:15px;height:15px}
+.chmenu a.on{font-size:15px}
