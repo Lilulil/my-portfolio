@@ -161,7 +161,7 @@ main{max-width:var(--max);margin:0 auto;padding:18px 22px 90px;min-height:70vh}
 @media (max-width:860px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media (max-width:620px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px} }
 .card{display:block;position:relative}
-.card .cv{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;background:#101829;
+.card .cv{position:relative;aspect-ratio:2/3;border-radius:11px;overflow:hidden;background:#101829;
   border:1px solid var(--line);transition:transform .28s,border-color .28s,box-shadow .28s}
 .card:hover .cv{transform:translateY(-4px);border-color:rgba(79,140,255,.45);
   box-shadow:0 16px 34px rgba(0,0,0,.5)}
@@ -431,3 +431,8 @@ main{max-width:var(--max);margin:0 auto;padding:18px 22px 90px;min-height:70vh}
 .srcbadge.flag{box-shadow:0 2px 5px rgba(0,0,0,.5)}
 .card .cv .srcbadge{width:34px;height:24px;top:6px;left:6px}
 .card .cv .srcbadge.adult{width:auto;height:auto}
+
+/* grid = shini: 5 kolom desktop, rasio 2:3, jarak 24/14 */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+@media (min-width:600px) and (max-width:899px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px} }
+@media (min-width:900px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 14px} }
