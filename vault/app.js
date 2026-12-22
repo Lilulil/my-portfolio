@@ -364,41 +364,46 @@ function viewReader(slug, ch){
   if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="#/browse">Lihat daftar</a></div>`;
   const total = Math.max(1, x.ch || 1);
   const n = Math.min(total, Math.max(1, Number(ch) || 1));
-  const dalam = n > 1 ? n - 1 : null;            // chapter sebelumnya
-  const seterus = n < total ? n + 1 : null;        // chapter berikutnya
+  const dalam = n > 1 ? n - 1 : null;
+  const seterus = n < total ? n + 1 : null;
   const nyata = (window.CHAPTERS || {})[slug] && (window.CHAPTERS[slug])[String(n)];
   const jml = nyata ? nyata.length : 8;
   const pages = nyata
     ? nyata.map((src, i) => `<img src="${src}" alt="Halaman ${i + 1}" loading="lazy" decoding="async">`).join('')
     : Array.from({length: jml}, (_, i) => `<img src="${halamanContoh(x, i + 1, jml)}" alt="Halaman ${i + 1}" loading="lazy" width="800" height="1200">`).join('');
   const opsi = Array.from({length: total}, (_, i) => total - i);
+  const opsiHTML = opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('');
   return `
     <div class="reader" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
-        <a class="rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-        <div class="rtitle"><h1>${esc(x.t)}</h1><span>Chapter ${n}${total > 1 ? ` / ${total}` : ''}</span></div>
-        <div class="rctrls">
-          ${dalam ? `<a class="ricon" href="#/read/${slug}/${dalam}" aria-label="Chapter ${dalam} (sebelumnya)" title="Chapter sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>` : `<button class="ricon" disabled aria-label="Chapter sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>`}
-          <select id="rch" aria-label="Pilih chapter">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
-          ${seterus ? `<a class="ricon" href="#/read/${slug}/${seterus}" aria-label="Chapter ${seterus} (berikutnya)" title="Chapter berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="ricon" disabled aria-label="Chapter berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`}
-          <button class="ricon" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter">
-            <svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg></button>
-        </div>
+        <a class="rround rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg></a>
+        <div class="rtitle"><h1>${esc(x.t)}</h1><span><i id="rchap">Chapter ${n}</i> · <i id="rpage2">1 / ${jml}</i></span></div>
+        <a class="rround rhome" href="#/manga/${slug}" aria-label="Halaman detail seri" title="Detail seri">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
       </div>
-      <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
+      <div class="rrail" aria-label="Alat reader">
+        <span class="rpage" id="rpage">1 / ${jml}</span>
+        <button class="rround" id="rTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button>
+        <button class="rround" id="rFull" type="button" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
+        <button class="rround" id="rShare" type="button" aria-label="Bagikan chapter" title="Bagikan chapter"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/></svg></button>
+        <button class="rround" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></button>
+      </div>
       <div class="pages" id="rpages">${pages}</div>
       <div class="rend">
         ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</a>` : `<button class="rend-btn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Prev</button>`}
-        <select class="rend-sel rsel" aria-label="Pilih chapter">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
+        <select class="rend-sel rsel" aria-label="Pilih chapter">${opsiHTML}</select>
         <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
         ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<button class="rend-btn next" type="button" disabled>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}
       </div>
       <div class="rbotbar">
+        <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
         ${dalam ? `<a class="rbb-btn" href="#/read/${slug}/${dalam}">← Prev</a>` : `<button class="rbb-btn" type="button" disabled>← Prev</button>`}
-        <select class="rsel" aria-label="Pilih chapter (bawah)">${opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('')}</select>
+        <select class="rsel" aria-label="Pilih chapter (bawah)">${opsiHTML}</select>
         ${seterus ? `<a class="rbb-btn next" href="#/read/${slug}/${seterus}">Next →</a>` : `<button class="rbb-btn next" type="button" disabled>Next →</button>`}
       </div>
+      <button class="rfab" id="rfab" type="button" aria-label="Tampilkan menu reader" title="Tampilkan menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
     </div>`;
 }
 
@@ -428,6 +433,7 @@ function viewProfile(){
 /* ---------- router ---------- */
 function route(){
   if (document.__rkey){ document.removeEventListener('keydown', document.__rkey); document.__rkey = null; }
+  if (document.__rscroll){ window.removeEventListener('scroll', document.__rscroll); document.__rscroll = null; }
   const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/').filter(Boolean);
@@ -511,18 +517,51 @@ function bindView(page){
       document.querySelectorAll('.reader select.rsel, .reader #rch').forEach(sel => sel.addEventListener('change', () => {
         location.hash = `#/read/${slug}/${sel.value}`;
       }));
-      const prog = document.getElementById('rprog');
-      const halaman = document.getElementById('rpages');
-      if (prog && halaman){
-        const ukur = () => {
+      const prog = document.getElementById('rprog'), halaman = document.getElementById('rpages');
+      const penanda = document.getElementById('rpage');
+      const gambar = () => [...document.querySelectorAll('#rpages img')];
+      let yLama = window.scrollY, tundaY = 0;
+      const ukur = () => {
+        const y = window.scrollY;
+        if (halaman && prog){
           const r = halaman.getBoundingClientRect(), vh = innerHeight;
-          const total2 = r.height - vh + 200;
-          const lewat = Math.min(1, Math.max(0, (-r.top + 160) / Math.max(1, total2)));
+          const lewat = Math.min(1, Math.max(0, (-r.top + 40) / Math.max(1, r.height - vh + 40)));
           prog.style.width = Math.round(lewat * 100) + '%';
-        };
-        window.addEventListener('scroll', ukur, {passive: true});
-        ukur();
-      }
+        }
+        if (penanda){
+          const im = gambar();
+          if (im.length && im[0].complete && im[0].naturalWidth > 0){
+            let idx = 1;
+            for (let i = 0; i < im.length; i++){ if (im[i].getBoundingClientRect().top <= innerHeight * .5) idx = i + 1; }
+            penanda.textContent = `${idx} / ${im.length}`;
+            const p2 = document.getElementById('rpage2'); if (p2) p2.textContent = `${idx} / ${im.length}`;
+          }
+        }
+        if (y > yLama + 4 && y > 140) el.classList.add('chrome-sembunyi');
+        else if (y < yLama - 4 || y < 40) el.classList.remove('chrome-sembunyi');
+        yLama = y;
+      };
+      window.addEventListener('scroll', ukur, {passive: true});
+      document.__rscroll = ukur;
+      gambar().forEach(im => { if (!im.complete) im.addEventListener('load', ukur, {once: true}); });
+      ukur();
+      const fab = document.getElementById('rfab');
+      if (fab) fab.addEventListener('click', () => el.classList.remove('chrome-sembunyi'));
+      const keAtas = document.getElementById('rTop');
+      if (keAtas) keAtas.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+      const layar = document.getElementById('rFull');
+      if (layar) layar.addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.();
+      });
+      const bagikan = document.getElementById('rShare');
+      if (bagikan) bagikan.addEventListener('click', async () => {
+        const url = location.href, judul = `${x ? x.t : ''} · Chapter ${n}`;
+        try {
+          if (navigator.share) await navigator.share({title: judul, url});
+          else { await navigator.clipboard.writeText(url); toast('Link chapter disalin'); }
+        } catch(e){}
+      });
       const akhir = document.querySelector('.rend');
       if (akhir && 'IntersectionObserver' in window){
         const io = new IntersectionObserver(es => es.forEach(en => el.classList.toggle('di-akhir', en.isIntersecting)), {threshold: .35});
