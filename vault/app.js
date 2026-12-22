@@ -364,10 +364,6 @@ rsetEl.innerHTML = `
       <div class="rset-row" data-grup="theme">
         <button type="button" data-v="black">Black</button><button type="button" data-v="dark">Dark</button>
         <button type="button" data-v="paper">Paper</button><button type="button" data-v="light">Light</button></div></div>
-    <div class="rset-sec"><span class="rset-lab">Reading Mode</span>
-      <div class="rset-row" data-grup="mode">
-        <button type="button" data-v="strip">Long Strip</button><button type="button" data-v="single">Single Page</button>
-        <button type="button" data-v="double">Double Page</button></div></div>
     <div class="rset-sec">
       <button type="button" class="rset-toggle" data-tog="klik"><span>Klik untuk Gulir</span><i></i></button>
       <button type="button" class="rset-toggle" data-tog="autonext"><span>Auto Next Chapter</span><i></i></button>
@@ -385,7 +381,7 @@ function terapkanRset(){
   if (el){
     ['rt-black','rt-dark','rt-paper','rt-light','fit-width','fit-height','fit-original','mode-strip','mode-single','mode-double']
       .forEach(k => el.classList.remove(k));
-    el.classList.add('rt-' + RSET.theme, 'fit-width', 'mode-' + RSET.mode);
+    el.classList.add('rt-' + RSET.theme, 'fit-width', 'mode-strip');
   }
   document.querySelectorAll('.rset-row').forEach(g => {
     const k = g.dataset.grup;
@@ -486,7 +482,7 @@ function viewReader(slug, ch){
   const opsi = Array.from({length: total}, (_, i) => total - i);
   const opsiHTML = opsi.map(c => `<option value="${c}"${c === n ? ' selected' : ''}>Chapter ${c}</option>`).join('');
   return `
-    <div class="reader rt-${RSET.theme} fit-${RSET.fit} mode-${RSET.mode}" data-slug="${slug}" data-ch="${n}">
+    <div class="reader rt-${RSET.theme} fit-width mode-strip" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
         <a class="rround rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg></a>
@@ -660,13 +656,8 @@ function bindView(page){
         if (RSET.autonext && x && n < (x.ch || 1) && (window.innerHeight + y) >= document.documentElement.scrollHeight - 6){
           if (!document.__rnextShown){ document.__rnextShown = true; setTimeout(() => { location.hash = `#/read/${slug}/${n + 1}`; }, 700); }
         }
-        if (y > yLama + 4 && y > 140){
-          el.classList.add('chrome-sembunyi'); naik = 0;
-        } else if (y < yLama - 4 && el.classList.contains('chrome-sembunyi')){
-          naik += (yLama - y);
-          if (naik > 240){ el.classList.remove('chrome-sembunyi'); naik = 0; }
-        }
-        if (y < 40){ el.classList.remove('chrome-sembunyi'); naik = 0; }
+        if (y > yLama + 4 && y > 140) el.classList.add('chrome-sembunyi');
+        if (y < 24) el.classList.remove('chrome-sembunyi');
         yLama = y;
       };
       const setBtn = document.getElementById('rSet');
