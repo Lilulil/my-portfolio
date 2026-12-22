@@ -12,7 +12,7 @@ const cocok = s => !filterTipe || (filterTipe==="21+" ? s.adult : (s.ty===filter
 const gridHTML = () => SERIES.filter(cocok).slice(0, limitGrid).map((s,i)=>card(s,i)).join("");
 const RANK = [...SERIES].sort((a,b)=>b.ch-a.ch).slice(0,7);
 const kocok = arr => { const a=[...arr]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
-const heroList = () => kocok(SERIES).slice(0,20);
+const heroList = () => kocok(SERIES).slice(0,16);
 const HUE = s => { let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))%360; return h; };
 const grad = s => { const h=HUE(s);
   return `linear-gradient(150deg,hsl(${h} 42% 34%),hsl(${(h+38)%360} 48% 16%) 72%,#141414)`; };
@@ -52,7 +52,7 @@ const view = document.getElementById("view");
 const views = {
   home: () => `
     <div class="cf">${(()=>{const h=heroList(); return [0,1,2].map(()=>h.map(heroSlide).join("")).join("");})()}</div>
-    <div class="hero-dots" id="dots">${Array.from({length:20},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
+    <div class="hero-dots" id="dots">${Array.from({length:16},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
     <section class="sec ranksec">
       <div class="chips rank-tabs">${["Rekomendasi","Rank Harian","Rank Mingguan","Rank All Time"]
         .map((c,i)=>`<button class="chip ${i?"":"on"}">${c}</button>`).join("")}</div>
