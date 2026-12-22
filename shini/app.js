@@ -1,4 +1,5 @@
-const SERIES = (window.SHINI||[]).map(x=>({t:x.t, ty:x.ty, ch:x.ch, img:x.img, src:x.src, adult:!!x.adult, url:x.url, r:null}));
+const SERIES = (window.SHINI||[]).map(x=>({t:x.t, ty:x.ty, ch:x.ch, img:x.img, src:x.src, adult:!!x.adult,
+  url:x.url, follows:x.follows||0, rating:x.rating||0, r:null}));
 const BENDERA = {
   Manhwa:`<img src="img/flags/kr.png" alt="Korea" loading="lazy">`,
   Manhua:`<img src="img/flags/cn.png" alt="China" loading="lazy">`,
@@ -10,7 +11,23 @@ const badge = s => s.adult
 let filterTipe = null, limitGrid = 20;
 const cocok = s => !filterTipe || (filterTipe==="21+" ? s.adult : (s.ty===filterTipe && !s.adult));
 const gridHTML = () => SERIES.filter(cocok).slice(0, limitGrid).map((s,i)=>card(s,i)).join("");
-const RANK = [...SERIES].sort((a,b)=>b.ch-a.ch).slice(0,7);
+const fmtNum = n => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace(".0","")+"k" : String(n);
+const RANK_TABS = ["Rekomendasi","Rank Harian","Rank Mingguan","Rank All Time"];
+function rankList(tab){
+  if (tab === "Rekomendasi") return kocok(SERIES.filter(x=>!x.adult)).slice(0,7);
+  if (tab === "Rank Harian") return [...SERIES].sort((a,b)=>b.follows-a.follows).slice(0,7);
+  if (tab === "Rank Mingguan") return [...SERIES].filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating).slice(0,7);
+  return [...SERIES].sort((a,b)=>b.ch-a.ch).slice(0,7);
+}
+const rankInfo = (b, tab) => tab==="Rank Mingguan" ? "★ "+b.rating.toFixed(2)
+  : tab==="Rank All Time" ? "Ch. "+b.ch
+  : "Ch. "+b.ch+" · "+fmtNum(b.follows)+" follower";
+function rankRow(tab){
+  return rankList(tab).map((b,i)=>`<article class="rcard" data-open="${b.t}">
+    <div class="rcover" style="--g:${grad(b.t)}"><img src="${img(b.t,300,400)}" alt="" loading="lazy">${badge(b)}</div>
+    <div class="rmeta"><span class="rnum">${i+1}</span>
+    <div class="rtext"><b>${b.t}</b><div class="tiny">${rankInfo(b,tab)}</div></div></div></article>`).join("");
+}
 const kocok = arr => { const a=[...arr]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
 const heroList = () => kocok(SERIES).slice(0,16);
 const HUE = s => { let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))%360; return h; };
@@ -54,12 +71,9 @@ const views = {
     <div class="cf">${(()=>{const h=heroList(); return [0,1,2].map(()=>h.map(heroSlide).join("")).join("");})()}</div>
     <div class="hero-dots" id="dots">${Array.from({length:16},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
     <section class="sec ranksec">
-      <div class="chips rank-tabs">${["Rekomendasi","Rank Harian","Rank Mingguan","Rank All Time"]
-        .map((c,i)=>`<button class="chip ${i?"":"on"}">${c}</button>`).join("")}</div>
-      <div class="rank-row">${RANK.map((b,i)=>`<article class="rcard" data-open="${b.t}">
-        <div class="rcover" style="--g:${grad(b.t)}"><img src="${img(b.t,300,400)}" alt="" loading="lazy">${badge(b)}</div>
-        <div class="rmeta"><span class="rnum">${i+1}</span>
-        <div class="rtext"><b>${b.t}</b><div class="tiny">Ch. ${b.ch} · ${b.ty}</div></div></div></article>`).join("")}</div>
+      <div class="chips rank-tabs" id="rankTabs">${RANK_TABS
+        .map((c,i)=>`<button class="chip ${i?"":"on"}" data-rank="${c}">${c}</button>`).join("")}</div>
+      <div class="rank-row" id="rankRow">${rankRow("Rekomendasi")}</div>
       <div class="rank-nav">
         <button class="rnav" data-r="-1" aria-label="Sebelumnya" disabled>
           <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -121,26 +135,31 @@ const views = {
 
 function render(tab){
   view.innerHTML = views[tab]();
-  if (tab === "home") wireHero();
+  if (tab === "home") wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
 }
 
+let heroTimer = null, heroRaf = 0;
 function wireHero(){
   const el = document.querySelector(".cf"), dots = document.getElementById("dots");
   if (!el) return;
+  if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
   const slides = [...el.querySelectorAll(".cf-slide")], setengah = slides.length / 3;
   const lebarSet = () => slides[0].getBoundingClientRect().width * setengah;
+  let turun = false, geser = false, jalan = false, x0 = 0, sl0 = 0, tunda = 0;
 
   const tandai = () => {
     const kotak = el.getBoundingClientRect(), tengah = kotak.x + el.clientWidth / 2;
     let pilih = 0, jarak = Infinity;
-    slides.forEach((s, i) => {
-      const r = s.getBoundingClientRect(), d = Math.abs(r.x + r.width / 2 - tengah);
-      if (d < jarak) { jarak = d; pilih = i; }
-    });
+    slides.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.x + r.width / 2 - tengah);
+      if (d < jarak) { jarak = d; pilih = i; } });
     slides.forEach((s, i) => s.classList.toggle("is-active", i === pilih));
-    const idx = pilih % setengah;
-    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === idx));
-    // geser tak berujung: lompat set diam-diam saat menyentuh ujung
+    const idx = ((pilih % setengah) + setengah) % setengah;
+    if (dots) [...dots.children].forEach((d, i) => d.classList.toggle("on", i === idx));
+  };
+
+  // lompat satu set hanya saat benar-benar diam (tidak saat diseret / beranimasi)
+  const jaga = () => {
+    if (turun || jalan) return;
     const w = lebarSet();
     if (el.scrollLeft < w * 0.5) el.scrollLeft += w;
     else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w;
@@ -148,46 +167,39 @@ function wireHero(){
 
   el.scrollLeft = lebarSet();
   requestAnimationFrame(tandai);
-  el.addEventListener("scroll", () => { cancelAnimationFrame(el._raf); el._raf = requestAnimationFrame(tandai); }, {passive:true});
+  el.addEventListener("scroll", () => {
+    cancelAnimationFrame(heroRaf); heroRaf = requestAnimationFrame(tandai);
+    if (!turun && !jalan) { clearTimeout(tunda); tunda = setTimeout(jaga, 170); }
+  }, {passive:true});
 
-  let turun = false, x0 = 0, sl0 = 0, geser = false;
-  el.addEventListener("pointerdown", e => {
-    turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
-    el.classList.add("menyeret"); el.setPointerCapture?.(e.pointerId);
-  });
-  el.addEventListener("pointermove", e => {
-    if (!turun) return;
-    const d = e.clientX - x0;
-    if (Math.abs(d) > 6) geser = true;
-    if (geser) el.scrollLeft = sl0 - d;
-  });
-  const lepas = () => { if (!turun) return; turun = false; el.classList.remove("menyeret"); tandai(); };
+  el.addEventListener("pointerdown", e => { turun = true; geser = false; x0 = e.clientX; sl0 = el.scrollLeft;
+    el.classList.add("menyeret"); el.setPointerCapture?.(e.pointerId); });
+  el.addEventListener("pointermove", e => { if (!turun) return; const d = e.clientX - x0;
+    if (Math.abs(d) > 6) geser = true; if (geser) el.scrollLeft = sl0 - d; });
+  const lepas = () => { if (!turun) return; turun = false; el.classList.remove("menyeret");
+    clearTimeout(tunda); tunda = setTimeout(jaga, 170); };
   el.addEventListener("pointerup", lepas);
   el.addEventListener("pointercancel", lepas);
-  el.addEventListener("click", e => {
-    if (geser) { e.preventDefault(); e.stopPropagation(); geser = false; }
-  }, true);
+  el.addEventListener("click", e => { if (geser) { e.preventDefault(); e.stopPropagation(); geser = false; } }, true);
 
-  // jalan sendiri: lompat satu kartu tiap detik, tanpa animasi halus
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const kartu = () => slides[0].getBoundingClientRect().width;
-    let jalan = false;
-    const animasi = (target, dur = 420) => {
+    const animasi = (target, dur = 420) => new Promise(res => {
       const dari = el.scrollLeft, delta = target - dari, t0 = performance.now();
       jalan = true;
       const frame = t => {
         const p = Math.min(1, (t - t0) / dur);
         const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         el.scrollLeft = dari + delta * e;
-        if (p < 1) requestAnimationFrame(frame); else jalan = false;
+        if (p < 1) requestAnimationFrame(frame); else { jalan = false; res(); }
       };
       requestAnimationFrame(frame);
-    };
-    const langkah = () => {
+    });
+    heroTimer = setInterval(async () => {
       if (document.hidden || turun || jalan) return;
-      animasi(el.scrollLeft + kartu());
-    };
-    setInterval(langkah, 2400);
+      await animasi(el.scrollLeft + kartu());
+      jaga();
+    }, 2400);
   }
 }
 
@@ -274,6 +286,13 @@ document.addEventListener("click", e => {
   if (chip){
     [...chip.parentNode.children].forEach(c=>{const on=c===chip;
       c.classList.toggle("is-on", on); c.classList.toggle("on", on); c.setAttribute("aria-pressed", on?"true":"false");});
+    if ("rank" in chip.dataset){
+      const row=document.getElementById("rankRow");
+      row.innerHTML = rankRow(chip.dataset.rank);
+      row.scrollLeft = 0;
+      const kiri=document.querySelector('.rnav[data-r="-1"]'), kanan=document.querySelector('.rnav[data-r="1"]');
+      if(kiri) kiri.disabled = true; if(kanan) kanan.disabled = false;
+    }
     if ("f" in chip.dataset){
       filterTipe = chip.dataset.f || null; limitGrid = 20;
       const g = document.getElementById("homegrid"); if (g) g.innerHTML = gridHTML();
