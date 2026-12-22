@@ -1,4 +1,8 @@
-const SERIES = (window.SHINI||[]).map(x=>({t:x.t, ty:x.ty, ch:x.ch, img:x.img, src:x.src, url:x.url, r:null}));
+const SERIES = (window.SHINI||[]).map(x=>({t:x.t, ty:x.ty, ch:x.ch, img:x.img, src:x.src, adult:!!x.adult, url:x.url, r:null}));
+const BENDERA = {Manhwa:"🇰🇷", Manhua:"🇨🇳", Manga:"🇯🇵"};
+let filterTipe = null, limitGrid = 20;
+const cocok = s => !filterTipe || (filterTipe==="21+" ? s.adult : (s.ty===filterTipe && !s.adult));
+const gridHTML = () => SERIES.filter(cocok).slice(0, limitGrid).map((s,i)=>card(s,i)).join("");
 const RANK = [...SERIES].sort((a,b)=>b.ch-a.ch).slice(0,7).map(x=>({t:x.t, ch:x.ch, up:x.ty}));
 const BACA = SERIES.slice(0,3).map((x,i)=>({t:x.t, ch:"Chapter "+x.ch, pct:[62,18,88][i%3], ty:x.ty}));
 
@@ -23,7 +27,7 @@ function card(s, i=0){
   return `<article class="card" data-open="${s.t}">
     <div class="cover" style="--g:${grad(s.t)}">
       <img src="${img(s.t,480,640)}" alt="${s.t}" loading="lazy" decoding="async">
-      <span class="srcbadge">${s.src==="manhwadesu"?"MANHWADESU":s.src==="mangadex"?"MANGADEX":"KOMIKU"}</span>
+      ${s.adult?`<span class="srcbadge adult">21+</span>`:`<span class="srcbadge flag">${BENDERA[s.ty]||""}</span>`}
       ${baru?`<span class="newbadge">BARU</span>`:""}
       <span class="cornericon"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg></span>
     </div>
@@ -69,8 +73,13 @@ const views = {
       <div class="thumb" style="--g:${grad(b.t)}"><img src="${img(b.t,120,160)}" alt="" loading="lazy"></div>
       <div class="cont-info"><b>${b.t}</b><div class="tiny">${b.ch}</div>
       <div class="bar"><i style="width:${b.pct}%"></i></div></div></div>`).join("")}</div>
-    <section class="sec"><div class="chips rank-tabs tipo"><button class="chip on"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Project</button><button class="chip "><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2V5Z"/><path d="M13 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span>Manhwa</button><button class="chip "><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 14l9 5 9-5"/></svg></span>Manhua</button><button class="chip "><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l6-1 9-9-4-4-9 9-2 5Z"/><path d="M14 5l4 4"/></svg></span>Manga</button></div></section>
-    <div class="grid">${SERIES.map((s,i)=>card(s,i)).join("")}</div>
+    <section class="sec"><div class="chips rank-tabs tipo" id="tipoTabs">
+      <button class="chip is-on" data-f="" aria-pressed="true">Semua</button>
+      <button class="chip" data-f="Manhwa">🇰🇷 Manhwa</button>
+      <button class="chip" data-f="Manhua">🇨🇳 Manhua</button>
+      <button class="chip" data-f="Manga">🇯🇵 Manga</button>
+      <button class="chip adult-chip" data-f="21+">21+</button></div></section>
+    <div class="grid" id="homegrid">${gridHTML()}</div>
     <div class="more-wrap"><button class="more" id="btnMore">Muat lainnya</button></div>`,
 
   komik: () => `
@@ -78,7 +87,7 @@ const views = {
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" placeholder="Cari komik, manhwa, manhua…"></div></div>
     <div class="chips" id="chips">
-      ${["Semua","Manhwa","Manga","Manhua","Ongoing","Selesai"].map((c,i)=>
+      ${["Semua","Manhwa","Manga","Manhua","21+"].map((c,i)=>
         `<button class="chip ${i?"":"on"}">${c}</button>`).join("")}
     </div>
     <div class="grid" id="grid">${SERIES.map((s,i)=>card(s,i)).join("")}</div>`,
@@ -264,7 +273,16 @@ document.addEventListener("click", e => {
   const seg = e.target.closest(".seg button");
   if (seg){ [...seg.parentNode.children].forEach(b=>b.classList.toggle("on", b===seg)); return; }
   const chip = e.target.closest(".chip");
-  if (chip){ [...chip.parentNode.children].forEach(c=>c.classList.toggle("on", c===chip)); return; }
+  if (chip){
+    [...chip.parentNode.children].forEach(c=>{const on=c===chip;
+      c.classList.toggle("is-on", on); c.classList.toggle("on", on); c.setAttribute("aria-pressed", on?"true":"false");});
+    if ("f" in chip.dataset){
+      filterTipe = chip.dataset.f || null; limitGrid = 20;
+      const g = document.getElementById("homegrid"); if (g) g.innerHTML = gridHTML();
+      const b = document.getElementById("btnMore"); if (b) b.style.display = SERIES.filter(cocok).length > limitGrid ? "" : "none";
+    }
+    return;
+  }
   const open = e.target.closest("[data-open]");
   if (open){ bukaReader(open.dataset.open); return; }
   if (e.target.closest("#btnPremium")){ kabar("Belum aktif — ini prototipe"); return; }
@@ -274,7 +292,12 @@ document.addEventListener("click", e => {
     render("komik"); setTimeout(()=>document.getElementById("q")?.focus(), 60); return;
   }
   if (e.target.closest("#btnNotif")){ kabar("3 chapter baru untukmu"); return; }
-  if (e.target.closest("#btnMore")){ kabar("Ini prototipe — belum ada data tambahan"); return; }
+  if (e.target.closest("#btnMore")){
+    const g = document.getElementById("homegrid");
+    limitGrid += 20; g.innerHTML = gridHTML();
+    if (SERIES.filter(cocok).length <= limitGrid) e.target.closest("#btnMore").style.display = "none";
+    return;
+  }
   const rn = e.target.closest(".rnav");
   if (rn){
     const baris = document.querySelector(".rank-row");

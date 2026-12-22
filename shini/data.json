@@ -7,7 +7,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-under-the-oak-tree.webp",
-   "url": "https://mangadex.org/title/c9a891f6-9f4b-487d-8b62-7abb0e3f59c8"
+   "url": "https://mangadex.org/title/c9a891f6-9f4b-487d-8b62-7abb0e3f59c8",
+   "adult": false
   },
   {
    "title": "How to Fight",
@@ -15,7 +16,8 @@
    "source": "mangadex",
    "ch": "218",
    "cover": "img/covers/mangadex-how-to-fight.webp",
-   "url": "https://mangadex.org/title/d2df017b-c003-4de6-9625-4f1fba7aef97"
+   "url": "https://mangadex.org/title/d2df017b-c003-4de6-9625-4f1fba7aef97",
+   "adult": false
   },
   {
    "title": "A Villainess for the Tyrant",
@@ -23,7 +25,8 @@
    "source": "mangadex",
    "ch": "95",
    "cover": "img/covers/mangadex-a-villainess-for-the-tyrant.webp",
-   "url": "https://mangadex.org/title/35bcd675-104e-4697-8285-710f6de385c5"
+   "url": "https://mangadex.org/title/35bcd675-104e-4697-8285-710f6de385c5",
+   "adult": false
   },
   {
    "title": "Circle Zero's Otherworldly Hero Business",
@@ -31,7 +34,8 @@
    "source": "mangadex",
    "ch": "27",
    "cover": "img/covers/mangadex-circle-zero-s-otherworldly-hero-business.webp",
-   "url": "https://mangadex.org/title/413d2279-f40f-4ba8-b35e-643431d8ad73"
+   "url": "https://mangadex.org/title/413d2279-f40f-4ba8-b35e-643431d8ad73",
+   "adult": false
   },
   {
    "title": "My Love Tiger",
@@ -39,7 +43,8 @@
    "source": "mangadex",
    "ch": "362",
    "cover": "img/covers/mangadex-my-love-tiger.webp",
-   "url": "https://mangadex.org/title/4d2242e4-748b-4f24-bd69-219bc02afe59"
+   "url": "https://mangadex.org/title/4d2242e4-748b-4f24-bd69-219bc02afe59",
+   "adult": false
   },
   {
    "title": "High School Boy",
@@ -47,7 +52,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-high-school-boy.webp",
-   "url": "https://mangadex.org/title/003ef8e4-0ae6-4dfe-8195-cd42a8cf37dc"
+   "url": "https://mangadex.org/title/003ef8e4-0ae6-4dfe-8195-cd42a8cf37dc",
+   "adult": false
   },
   {
    "title": "Lucia",
@@ -55,7 +61,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-lucia.webp",
-   "url": "https://mangadex.org/title/f1b8344f-c01d-40eb-9462-e61aa68f7848"
+   "url": "https://mangadex.org/title/f1b8344f-c01d-40eb-9462-e61aa68f7848",
+   "adult": false
   },
   {
    "title": "Cat in a Cardboard Box",
@@ -63,7 +70,8 @@
    "source": "mangadex",
    "ch": "60",
    "cover": "img/covers/mangadex-cat-in-a-cardboard-box.webp",
-   "url": "https://mangadex.org/title/993faace-9dad-4cb2-93ec-3d83c0628b46"
+   "url": "https://mangadex.org/title/993faace-9dad-4cb2-93ec-3d83c0628b46",
+   "adult": false
   },
   {
    "title": "Bastian",
@@ -71,7 +79,8 @@
    "source": "mangadex",
    "ch": "50",
    "cover": "img/covers/mangadex-bastian.webp",
-   "url": "https://mangadex.org/title/6de64010-488c-4eff-b362-fc7098291886"
+   "url": "https://mangadex.org/title/6de64010-488c-4eff-b362-fc7098291886",
+   "adult": false
   },
   {
    "title": "Lost in the Cloud",
@@ -79,7 +88,8 @@
    "source": "mangadex",
    "ch": "131",
    "cover": "img/covers/mangadex-lost-in-the-cloud.webp",
-   "url": "https://mangadex.org/title/77a32af5-e060-4f21-8576-2590c899fb52"
+   "url": "https://mangadex.org/title/77a32af5-e060-4f21-8576-2590c899fb52",
+   "adult": false
   },
   {
    "title": "Sono Bisque Doll wa Koi o Suru",
@@ -87,7 +97,8 @@
    "source": "mangadex",
    "ch": "115",
    "cover": "img/covers/mangadex-sono-bisque-doll-wa-koi-o-suru.webp",
-   "url": "https://mangadex.org/title/aa6c76f7-5f5f-46b6-a800-911145f81b9b"
+   "url": "https://mangadex.org/title/aa6c76f7-5f5f-46b6-a800-911145f81b9b",
+   "adult": false
   },
   {
    "title": "Chainsaw Man",
@@ -95,7 +106,8 @@
    "source": "mangadex",
    "ch": "232",
    "cover": "img/covers/mangadex-chainsaw-man.webp",
-   "url": "https://mangadex.org/title/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b"
+   "url": "https://mangadex.org/title/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+   "adult": false
   },
   {
    "title": "Otome Game Sekai wa Mob ni Kibishii Sekai desu",
@@ -103,7 +115,8 @@
    "source": "mangadex",
    "ch": "68",
    "cover": "img/covers/mangadex-otome-game-sekai-wa-mob-ni-kibishii-sekai-desu.webp",
-   "url": "https://mangadex.org/title/28c77530-dfa1-4b05-8ec3-998960ba24d4"
+   "url": "https://mangadex.org/title/28c77530-dfa1-4b05-8ec3-998960ba24d4",
+   "adult": false
   },
   {
    "title": "One Punch-Man",
@@ -111,7 +124,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-one-punch-man.webp",
-   "url": "https://mangadex.org/title/d8a959f7-648e-4c8d-8f23-f1f3f8e129f3"
+   "url": "https://mangadex.org/title/d8a959f7-648e-4c8d-8f23-f1f3f8e129f3",
+   "adult": false
   },
   {
    "title": "Mushoku Tensei: Isekai Ittara Honki Dasu",
@@ -119,7 +133,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-mushoku-tensei-isekai-ittara-honki-dasu.webp",
-   "url": "https://mangadex.org/title/bd6d0982-0091-4945-ad70-c028ed3c0917"
+   "url": "https://mangadex.org/title/bd6d0982-0091-4945-ad70-c028ed3c0917",
+   "adult": false
   },
   {
    "title": "Lv2 kara Cheat datta Moto Yuusha Kouho no Mattari Isekai Life",
@@ -127,7 +142,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-lv2-kara-cheat-datta-moto-yuusha-kouho-no-mattar.webp",
-   "url": "https://mangadex.org/title/58bc83a0-1808-484e-88b9-17e167469e23"
+   "url": "https://mangadex.org/title/58bc83a0-1808-484e-88b9-17e167469e23",
+   "adult": false
   },
   {
    "title": "Tsuki ga Michibiku Isekai Douchuu",
@@ -135,7 +151,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-tsuki-ga-michibiku-isekai-douchuu.webp",
-   "url": "https://mangadex.org/title/7643e9f6-8455-4a58-b7e8-bf6cd00f5251"
+   "url": "https://mangadex.org/title/7643e9f6-8455-4a58-b7e8-bf6cd00f5251",
+   "adult": false
   },
   {
    "title": "Ijiranaide, Nagatoro-san",
@@ -143,7 +160,8 @@
    "source": "mangadex",
    "ch": "154",
    "cover": "img/covers/mangadex-ijiranaide-nagatoro-san.webp",
-   "url": "https://mangadex.org/title/d86cf65b-5f6c-437d-a0af-19a31f94ec55"
+   "url": "https://mangadex.org/title/d86cf65b-5f6c-437d-a0af-19a31f94ec55",
+   "adult": false
   },
   {
    "title": "Anta to Osananajimi tte dake demo Iya nanoni! ~Zekkou kara Hajimaru S-kyuu Bishoujo to no Gakuen Nariagari Seikatsu~",
@@ -151,7 +169,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-anta-to-osananajimi-tte-dake-demo-iya-nanoni-zek.webp",
-   "url": "https://mangadex.org/title/202718c6-525e-4cec-a469-c945548cacc3"
+   "url": "https://mangadex.org/title/202718c6-525e-4cec-a469-c945548cacc3",
+   "adult": false
   },
   {
    "title": "Jujutsu Kaisen",
@@ -159,7 +178,8 @@
    "source": "mangadex",
    "ch": "271",
    "cover": "img/covers/mangadex-jujutsu-kaisen.webp",
-   "url": "https://mangadex.org/title/c52b2ce3-7f95-469c-96b0-479524fb7a1a"
+   "url": "https://mangadex.org/title/c52b2ce3-7f95-469c-96b0-479524fb7a1a",
+   "adult": false
   },
   {
    "title": "Sword King in a Women's World",
@@ -167,7 +187,8 @@
    "source": "mangadex",
    "ch": "381",
    "cover": "img/covers/mangadex-sword-king-in-a-women-s-world.webp",
-   "url": "https://mangadex.org/title/1b1ea715-c8f2-437d-ab86-6dec2b2b77ab"
+   "url": "https://mangadex.org/title/1b1ea715-c8f2-437d-ab86-6dec2b2b77ab",
+   "adult": false
   },
   {
    "title": "Reverend Insanity",
@@ -175,7 +196,8 @@
    "source": "mangadex",
    "ch": "96",
    "cover": "img/covers/mangadex-reverend-insanity.webp",
-   "url": "https://mangadex.org/title/bb71e1b9-8773-4b44-85b2-68ed44d124eb"
+   "url": "https://mangadex.org/title/bb71e1b9-8773-4b44-85b2-68ed44d124eb",
+   "adult": false
   },
   {
    "title": "I, the Strongest Demon, Have Regained My Youth?!",
@@ -183,7 +205,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-i-the-strongest-demon-have-regained-my-youth.webp",
-   "url": "https://mangadex.org/title/f6e7ce00-e09c-4ed2-b806-eb2fdc7a5f60"
+   "url": "https://mangadex.org/title/f6e7ce00-e09c-4ed2-b806-eb2fdc7a5f60",
+   "adult": false
   },
   {
    "title": "My Fake Girlfriend's Defending Against Their Attacks",
@@ -191,7 +214,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-my-fake-girlfriend-s-defending-against-their-att.webp",
-   "url": "https://mangadex.org/title/41fbd08c-e2da-4f62-ae84-5ce55503e116"
+   "url": "https://mangadex.org/title/41fbd08c-e2da-4f62-ae84-5ce55503e116",
+   "adult": false
   },
   {
    "title": "My Girlfriend Is a Zombie",
@@ -199,7 +223,8 @@
    "source": "mangadex",
    "ch": "497",
    "cover": "img/covers/mangadex-my-girlfriend-is-a-zombie.webp",
-   "url": "https://mangadex.org/title/1596722b-bd80-431c-9721-96458dde8a4c"
+   "url": "https://mangadex.org/title/1596722b-bd80-431c-9721-96458dde8a4c",
+   "adult": false
   },
   {
    "title": "I Am the Fated Villain",
@@ -207,7 +232,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-i-am-the-fated-villain.webp",
-   "url": "https://mangadex.org/title/8892dc05-867f-4fff-823b-47210a6746bb"
+   "url": "https://mangadex.org/title/8892dc05-867f-4fff-823b-47210a6746bb",
+   "adult": false
   },
   {
    "title": "Soulmate",
@@ -215,7 +241,8 @@
    "source": "mangadex",
    "ch": "40",
    "cover": "img/covers/mangadex-soulmate.webp",
-   "url": "https://mangadex.org/title/04f2b88a-e167-410e-ac38-4fd4777f4e0f"
+   "url": "https://mangadex.org/title/04f2b88a-e167-410e-ac38-4fd4777f4e0f",
+   "adult": false
   },
   {
    "title": "Demon Spirit Seed Manual",
@@ -223,7 +250,8 @@
    "source": "mangadex",
    "ch": "1",
    "cover": "img/covers/mangadex-demon-spirit-seed-manual.webp",
-   "url": "https://mangadex.org/title/71a621f8-c2bc-496e-aa34-f4b91e9874ac"
+   "url": "https://mangadex.org/title/71a621f8-c2bc-496e-aa34-f4b91e9874ac",
+   "adult": false
   },
   {
    "title": "After Transformation, Mine and Her Wild Fantasy",
@@ -231,7 +259,8 @@
    "source": "mangadex",
    "ch": "141",
    "cover": "img/covers/mangadex-after-transformation-mine-and-her-wild-fantasy.webp",
-   "url": "https://mangadex.org/title/42681b17-7728-4baa-90d5-fff3fcbaaeb3"
+   "url": "https://mangadex.org/title/42681b17-7728-4baa-90d5-fff3fcbaaeb3",
+   "adult": false
   },
   {
    "title": "My Intern Bullied Me Again!",
@@ -239,7 +268,8 @@
    "source": "mangadex",
    "ch": "105",
    "cover": "img/covers/mangadex-my-intern-bullied-me-again.webp",
-   "url": "https://mangadex.org/title/c408ec80-586a-4d87-8bbc-e5e8d17a3898"
+   "url": "https://mangadex.org/title/c408ec80-586a-4d87-8bbc-e5e8d17a3898",
+   "adult": false
   },
   {
    "title": "Return of the Legend",
@@ -247,7 +277,8 @@
    "source": "manhwadesu",
    "ch": "196",
    "cover": "img/covers/manhwadesu-return-of-the-legend.webp",
-   "url": "https://komiku.org/manga/return-of-the-legend/"
+   "url": "https://komiku.org/manga/return-of-the-legend/",
+   "adult": true
   },
   {
    "title": "My Brother Is A Mad Dog",
@@ -255,7 +286,8 @@
    "source": "manhwadesu",
    "ch": "38",
    "cover": "img/covers/manhwadesu-my-brother-is-a-mad-dog.webp",
-   "url": "https://komiku.org/manga/my-brother-is-a-mad-dog/"
+   "url": "https://komiku.org/manga/my-brother-is-a-mad-dog/",
+   "adult": true
   },
   {
    "title": "Love Quest",
@@ -263,7 +295,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-love-quest.webp",
-   "url": "https://manhwadesu.email/komik/love-quest/"
+   "url": "https://manhwadesu.email/komik/love-quest/",
+   "adult": true
   },
   {
    "title": "Sticky Rangers",
@@ -271,7 +304,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-sticky-rangers.webp",
-   "url": "https://manhwadesu.email/komik/sticky-rangers/"
+   "url": "https://manhwadesu.email/komik/sticky-rangers/",
+   "adult": true
   },
   {
    "title": "Menjinakkan Saudara Tiriku",
@@ -279,7 +313,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-menjinakkan-saudara-tiriku.webp",
-   "url": "https://manhwadesu.email/komik/menjinakkan-saudara-tiriku/"
+   "url": "https://manhwadesu.email/komik/menjinakkan-saudara-tiriku/",
+   "adult": true
   },
   {
    "title": "Wireless Onahole",
@@ -287,7 +322,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-wireless-onahole.webp",
-   "url": "https://manhwadesu.email/komik/wireless-onahole/"
+   "url": "https://manhwadesu.email/komik/wireless-onahole/",
+   "adult": true
   },
   {
    "title": "Circles",
@@ -295,7 +331,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-circles.webp",
-   "url": "https://manhwadesu.email/komik/circles/"
+   "url": "https://manhwadesu.email/komik/circles/",
+   "adult": true
   },
   {
    "title": "Setiap Bangunan",
@@ -303,7 +340,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-setiap-bangunan.webp",
-   "url": "https://manhwadesu.email/komik/setiap-bangunan/"
+   "url": "https://manhwadesu.email/komik/setiap-bangunan/",
+   "adult": true
   },
   {
    "title": "My Lewd College Friends",
@@ -311,7 +349,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-my-lewd-college-friends.webp",
-   "url": "https://manhwadesu.email/komik/my-lewd-college-friends/"
+   "url": "https://manhwadesu.email/komik/my-lewd-college-friends/",
+   "adult": true
   },
   {
    "title": "Buran Nyuu Dei!!",
@@ -319,7 +358,8 @@
    "source": "manhwadesu",
    "ch": "1",
    "cover": "img/covers/manhwadesu-buran-nyuu-dei.webp",
-   "url": "https://manhwadesu.email/komik/buran-nyuu-dei/"
+   "url": "https://manhwadesu.email/komik/buran-nyuu-dei/",
+   "adult": true
   }
  ]
 }
