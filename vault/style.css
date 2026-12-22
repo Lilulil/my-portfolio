@@ -712,3 +712,6 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
 /* fix: snap dimatikan permanen (disalin dari shini) — di HP snap bertabrakan dengan autoplay/drag */
 .cf,.cf.menyeret{scroll-snap-type:none}
 .cf-slide{scroll-snap-align:none}
+
+/* fix: gambar cover di dalam .cf-media (aturan ini ada di blok gabungan shini, ikut terlewat saat salin) */
+.cf-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
