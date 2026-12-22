@@ -1191,3 +1191,12 @@ body:has(.reader) .rtool .rtitle i{font-style:normal}
   .rbb-btn{width:42px;min-width:42px;height:42px}
   .rbb-kosong{width:42px;height:42px;flex:0 0 42px}
 }
+
+/* koreksi: chapter kembali netral; tombol menu (hamburger) di rail yang diberi warna gold */
+.rend-sel,.rend-sel:hover{background:linear-gradient(180deg,#151e30,#0d1424);border:1px solid rgba(255,255,255,.11);color:#eef2fa;filter:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.3)}
+.rend-sel:hover{border-color:rgba(79,140,255,.55);color:#fff}
+.rend-sel svg{stroke:#8fa6cc}
+.rrail #rChList{background:linear-gradient(180deg,#f6c96f,#dfa93e);color:#1b1204;border:1px solid transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 8px 20px rgba(224,169,62,.3)}
+.rrail #rChList:hover{background:linear-gradient(180deg,#f8d183,#e6b14c)}
