@@ -497,3 +497,12 @@ html[data-theme="light"] .card h3{color:#333534}
   color:#dcdcdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .rcard .tiny{display:none}
 html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#333534}
+
+/* flex item tidak boleh melebar ikut isi (pill) */
+.rcard{min-width:0}
+.rcard .rmeta,.rcard .rtext{min-width:0}
+.rcard .crow,.cf-caption .crow{min-width:0;overflow:hidden}
+.rcard .cpill.ch-pill,.cf-caption .cpill.ch-pill{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.rcard .cpill.rate-pill,.cf-caption .cpill.rate-pill{flex:0 0 auto}
+.cf-slide{min-width:0}
+.cf-caption{min-width:0;overflow:hidden}
