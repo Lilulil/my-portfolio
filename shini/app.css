@@ -451,3 +451,7 @@ img{display:block;max-width:100%}
 
 /* tombol kembali ke atas dimatikan (lihat AGENTS: sembunyikan, jangan hapus) */
 .fup{display:none}
+
+/* snap bawaan browser dimatikan: bentrok dengan seret + autoplay sendiri */
+.cf,.cf.menyeret{scroll-snap-type:none}
+.cf-slide{scroll-snap-align:none}
