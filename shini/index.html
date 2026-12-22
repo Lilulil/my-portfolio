@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Komik Demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=69">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">KOMIK<span>DEMO</span></div>
+  <nav class="topnav">
+    <button class="tnav is-on" data-tab="home">Home</button>
+    <button class="tnav" data-tab="komik">Komik</button>
+    <button class="tnav" data-tab="pustaka">Pustaka</button>
+    <button class="tnav" data-tab="profil">Profil</button>
+  </nav>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="btnSearch" aria-label="Cari">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+    <button class="icon-btn" id="btnNotif" aria-label="Notifikasi">
+      <svg viewBox="0 0 24 24"><path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16l-2-3Z"/><path d="M10 21h4"/></svg>
+      <i class="dot"></i>
+    </button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="bottomnav">
+  <button class="navitem is-on" data-tab="home">
+    <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8Z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="navitem" data-tab="komik">
+    <svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>
+    <span>Komik</span>
+  </button>
+  <button class="navitem" data-tab="pustaka">
+    <svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg>
+    <span>Pustaka</span>
+  </button>
+  <button class="navitem" data-tab="profil">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    <span>Profil</span>
+  </button>
+</nav>
+
+<script src="embla.umd.js"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=70"></script>
+</body>
+</html>
