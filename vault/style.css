@@ -1253,3 +1253,36 @@ body:has(.reader) .rbotbar .rbar{position:absolute;left:16px;right:16px;top:3px;
 
 /* progress bar tetap kelihatan saat chrome disembunyikan — bar cuma geser turun */
 .reader.chrome-sembunyi .rbotbar{transform:translateY(calc(100% - 8px));opacity:1;pointer-events:none}
+
+/* PC: semua tombol reader diperbesar biar seimbang */
+@media (min-width:701px){
+  body:has(.reader) .rtool{height:68px;padding:0 22px;gap:14px}
+  body:has(.reader) .rtool .rtitle h1{font-size:17px}
+  body:has(.reader) .rtool .rtitle span{font-size:13.5px}
+  .rround{width:46px;height:46px}
+  .rround svg{width:21px;height:21px}
+  .reader .pages{padding-top:68px}
+  .rrail{top:82px;gap:10px}
+  .rrail .rround{width:48px;height:48px}
+  .rrail .rround svg{width:21px;height:21px}
+  .rrail .rpage{font-size:12.5px;padding:4px 9px}
+  .rbadge{min-width:18px;height:18px;font-size:11px;top:-4px;right:-5px}
+  .rcrown{width:17px;height:17px;bottom:-6px;right:-6px}
+  .rcrown svg{width:11px;height:11px}
+  .rend .rend-btn{width:56px;min-width:56px;height:56px;flex:0 0 56px}
+  .rend .rend-btn svg{width:22px;height:22px}
+  .rend-kosong{flex:0 0 56px;width:56px;height:56px}
+  .rend-sel{height:56px;min-width:160px;padding:0 20px;font-size:15.5px}
+  .rend-sel svg{width:17px;height:17px}
+  .rend-home{width:56px;height:56px}
+  .rend-home svg{width:22px;height:22px}
+  .rbotbar{padding:13px 22px 13px}
+  .rbotbar .rbar{left:22px;right:22px;top:4px}
+  .rbb-btn{width:52px;min-width:52px;height:52px}
+  .rbb-btn svg{width:20px;height:20px}
+  .rbb-kosong{width:52px;height:52px;flex:0 0 52px}
+  .rbb-ch{height:52px;max-width:240px;font-size:15px}
+  .rbb-ch svg{width:17px;height:17px}
+  .rfab{width:56px;height:56px;right:20px}
+  .rfab svg{width:26px;height:26px}
+}
