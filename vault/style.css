@@ -1749,3 +1749,4 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
 .metode{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .met{width:100%;text-align:center;padding:10px 8px;display:flex;align-items:center;justify-content:center}
 @media (max-width:720px){ .metode{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.met-note{font-size:13px;color:var(--mut);margin:0 0 14px;line-height:1.5}

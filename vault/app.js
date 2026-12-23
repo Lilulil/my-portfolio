@@ -875,10 +875,8 @@ function viewPremium(){
       <div class="stact"><a class="prof-btn solid" href="#/masuk">Masuk</a><a class="prof-btn" href="#/masuk/daftar">Daftar</a></div>
     </div>` : `
     <div class="prem-bayar" id="premBayar">
-      <h2 class="dsec">Pilih metode pembayaran</h2>
-      <div class="metode" role="radiogroup" aria-label="Metode pembayaran">
-        ${METODE.map(([id, nm]) => `<button type="button" class="met${id === metodeDipilih ? ' on' : ''}" data-met="${id}" role="radio" aria-checked="${id === metodeDipilih}">${nm}</button>`).join('')}
-      </div>
+      <h2 class="dsec">Pembayaran</h2>
+      <p class="met-note">Metode dipilih di halaman pembayaran: QRIS, GoPay, DANA, OVO, atau Transfer VA bank.</p>
       <div class="bayar-total"><span>Total bayar</span><b id="premTotal">${rupiah(PAKET[paketDipilih].harga)}</b></div>
       <button type="button" class="auth-kirim" id="premBayarBtn">Bayar sekarang</button>
       <p class="stnote">Pembayaran diproses lewat mitra pembayaran resmi — status Vault Pass aktif otomatis setelah pembayaran terverifikasi.</p>
