@@ -168,6 +168,16 @@ function rankList(tab){
 const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
   : tab==='Rank All Time' ? 'Ch. '+b.ch
   : 'Ch. '+b.ch+' · '+fmtNum(b.follows)+' follower';
+
+function segarRankNav(){
+  const row = document.getElementById('rankRow');
+  const kiri = document.querySelector('.rank-wrap .rnav[data-r="-1"]');
+  const kanan = document.querySelector('.rank-wrap .rnav[data-r="1"]');
+  if (!row || !kiri || !kanan) return;
+  kiri.disabled = row.scrollLeft < 8;
+  kanan.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 8;
+}
+
 function rankRow(tab){
   return rankList(tab).map((b,i)=>`<a class="rcard" href="#/manga/${b.slug}">
     <div class="rcover" style="--g:${grad(b.t)}"><img src="${b.img}" alt="" loading="lazy">${badge(b)}</div>
@@ -192,10 +202,10 @@ function viewHome(){
     <section class="sec ranksec">
       <div class="chips rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
         `<button class="chip${i ? '' : ' on'}" data-rank="${c}">${c}</button>`).join('')}</div>
-      <div class="rank-row" id="rankRow">${rankRow('Rekomendasi')}</div>
-      <div class="rank-nav">
-        <button class="rnav" data-r="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="rnav" data-r="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="rank-wrap">
+        <div class="rank-row" id="rankRow">${rankRow('Rekomendasi')}</div>
+        <button class="rnav rnav-l" data-r="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="rnav rnav-r" data-r="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </section>
     <section class="sec">
@@ -1059,6 +1069,13 @@ function route(){
   bindView(p[0]);
 }
 function bindView(page){
+  if (!page){
+    const rr = document.getElementById('rankRow');
+    if (rr){
+      rr.addEventListener('scroll', () => requestAnimationFrame(segarRankNav), {passive: true});
+      segarRankNav();
+    }
+  }
   if (page === 'premium'){
     const segar = () => {
       document.querySelectorAll('.paket').forEach(b => { const on = b.dataset.paket === paketDipilih; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -1604,8 +1621,7 @@ document.addEventListener('click', e => {
     document.querySelectorAll('#rankTabs .chip').forEach(c => c.classList.toggle('on', c === rt));
     const row = document.getElementById('rankRow');
     if (row){ row.innerHTML = rankRow(rt.dataset.rank); row.scrollLeft = 0; }
-    const kiri = document.querySelector('.rnav[data-r="-1"]'), kanan = document.querySelector('.rnav[data-r="1"]');
-    if (kiri) kiri.disabled = true; if (kanan) kanan.disabled = false;
+    segarRankNav();
     return;
   }
   const rn = e.target.closest('.rnav');
@@ -1614,12 +1630,10 @@ document.addEventListener('click', e => {
     if (!row) return;
     const card = row.querySelector('.rcard');
     const lebar = (card ? card.getBoundingClientRect().width : 176) + 10;
-    row.scrollBy({left: Number(rn.dataset.r) * lebar * 3, behavior: 'smooth'});
-    setTimeout(() => {
-      const kiri = document.querySelector('.rnav[data-r="-1"]'), kanan = document.querySelector('.rnav[data-r="1"]');
-      if (kiri) kiri.disabled = row.scrollLeft < 8;
-      if (kanan) kanan.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 8;
-    }, 480);
+    const target = Number(rn.dataset.r) * lebar * 3;
+    if (row.scrollBy) row.scrollBy({left: target, behavior: 'smooth'});
+    else row.scrollLeft += target;
+    segarRankNav();
   }
 });
 window.addEventListener('hashchange', route);

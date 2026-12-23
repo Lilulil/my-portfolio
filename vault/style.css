@@ -1750,3 +1750,20 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
 .met{width:100%;text-align:center;padding:10px 8px;display:flex;align-items:center;justify-content:center}
 @media (max-width:720px){ .metode{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .met-note{font-size:13px;color:var(--mut);margin:0 0 14px;line-height:1.5}
+
+/* tombol previous/next carousel rank di home: panah bulat di kiri-kanan kartu */
+.rank-wrap{position:relative}
+.rank-wrap .rnav{position:absolute;top:38%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;
+  background:rgba(10,15,26,.84);border:1px solid rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;
+  backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.45);transition:background .15s,opacity .15s}
+.rank-wrap .rnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rank-wrap .rnav-l{left:-10px}
+.rank-wrap .rnav-r{right:-10px}
+.rank-wrap .rnav:disabled{opacity:.3;cursor:default}
+.rank-wrap .rnav:not(:disabled):hover{background:rgba(79,140,255,.9)}
+@media (max-width:700px){
+  .rank-wrap .rnav{width:38px;height:38px}
+  .rank-wrap .rnav svg{width:18px;height:18px}
+  .rank-wrap .rnav-l{left:-6px}
+  .rank-wrap .rnav-r{right:-6px}
+}
