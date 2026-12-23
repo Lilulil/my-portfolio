@@ -1767,3 +1767,16 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
   .rank-wrap .rnav-l{left:-6px}
   .rank-wrap .rnav-r{right:-6px}
 }
+
+/* tombol prev/next rank: balik ke tengah bawah, bulat rapi + ikon pas tengah */
+.rank-nav{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px;position:static}
+.rank-nav .rnav{position:static;transform:none;display:grid;place-items:center;width:46px;height:46px;padding:0;line-height:0;
+  border-radius:50%;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#1b2740,#0d1524);color:#dfe8f8;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.35);cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s}
+.rank-nav .rnav svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rank-nav .rnav:not(:disabled):hover{background:linear-gradient(180deg,#3a72d8,#2c63c9);border-color:transparent;color:#fff;transform:translateY(-1px)}
+.rank-nav .rnav:not(:disabled):active{transform:translateY(0) scale(.96)}
+.rank-nav .rnav:disabled{opacity:.32;cursor:default}
+@media (max-width:700px){ .rank-nav .rnav{width:44px;height:44px} .rank-nav .rnav svg{width:20px;height:20px} }
+.rank-nav .rnav{grid-template-columns:1fr;justify-content:center;grid-auto-flow:column}
+.rank-nav .rnav svg{justify-self:center;align-self:center}

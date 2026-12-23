@@ -171,8 +171,8 @@ const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
 
 function segarRankNav(){
   const row = document.getElementById('rankRow');
-  const kiri = document.querySelector('.rank-wrap .rnav[data-r="-1"]');
-  const kanan = document.querySelector('.rank-wrap .rnav[data-r="1"]');
+  const kiri = document.querySelector('.rank-nav .rnav[data-r="-1"]');
+  const kanan = document.querySelector('.rank-nav .rnav[data-r="1"]');
   if (!row || !kiri || !kanan) return;
   kiri.disabled = row.scrollLeft < 8;
   kanan.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 8;
@@ -202,10 +202,10 @@ function viewHome(){
     <section class="sec ranksec">
       <div class="chips rank-tabs" id="rankTabs">${RANK_TABS.map((c,i) =>
         `<button class="chip${i ? '' : ' on'}" data-rank="${c}">${c}</button>`).join('')}</div>
-      <div class="rank-wrap">
-        <div class="rank-row" id="rankRow">${rankRow('Rekomendasi')}</div>
-        <button class="rnav rnav-l" data-r="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="rnav rnav-r" data-r="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="rank-row" id="rankRow">${rankRow('Rekomendasi')}</div>
+      <div class="rank-nav">
+        <button class="rnav" data-r="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="rnav" data-r="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </section>
     <section class="sec">
