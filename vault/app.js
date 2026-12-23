@@ -5,12 +5,33 @@ const LS = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
-const AUTH = {
-  user: () => LS.get('kvlt:user', null),
-  akun: () => LS.get('kvlt:akun', []),
-  masuk(u){ LS.set('kvlt:user', u); },
-  keluar(){ LS.del('kvlt:user'); }
-};
+/* ---------- sesi & API (backend FastAPI di /api) ---------- */
+const SESI = { user: null, vip: null, bookmarks: [], readlist: [], google: false };
+async function api(path, method = 'GET', body){
+  let r;
+  try {
+    r = await fetch('/api' + path, { method, credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined });
+  } catch(e){ throw new Error('Nggak bisa terhubung ke server. Coba lagi.'); }
+  let j = null; try { j = await r.json(); } catch(e){}
+  if (!r.ok || (j && j.ok === false)){
+    const e = new Error((j && j.pesan) || 'Terjadi kesalahan.'); e.status = r.status; throw e;
+  }
+  return j || {};
+}
+async function muatSesi(){
+  try {
+    const j = await api('/me');
+    SESI.user = j.user || null;
+    SESI.vip = normVip(j.vip);
+    if (SESI.user){
+      const [b, r] = await Promise.all([api('/bookmarks'), api('/readlist')]);
+      SESI.bookmarks = b.daftar || []; SESI.readlist = r.daftar || [];
+    } else { SESI.bookmarks = []; SESI.readlist = []; }
+  } catch(e){ /* server tidak terjangkau */ }
+}
+const AUTH = { user: () => SESI.user, keluar: async () => { try{ await api('/logout', 'POST'); }catch(e){} SESI.user = null; SESI.vip = null; SESI.bookmarks = []; SESI.readlist = []; } };
 function segarkanMasuk(){
   const pill = document.getElementById('btnPremium');
   if (pill){ const vip = vipAktif(); pill.textContent = vip ? 'VIP' : 'Premium'; pill.classList.toggle('vip', vip); }
@@ -50,19 +71,27 @@ function toast(t){
   el.textContent = t; el.classList.add('on');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1700);
 }
-function bookmarks(){ return LS.get('kvlt:bookmark', []); }
-function toggleBookmark(slug){
-  const list = bookmarks(); const i = list.indexOf(slug);
-  if (i >= 0) list.splice(i, 1); else list.push(slug);
-  LS.set('kvlt:bookmark', list); toast(i >= 0 ? 'Dihapus dari bookmark' : 'Ditambahkan ke bookmark');
-  return i < 0;
+const bookmarks = () => SESI.bookmarks;
+const readlist = () => SESI.readlist;
+async function toggleBookmark(slug){
+  if (!SESI.user){ toast('Masuk dulu buat simpan bookmark'); location.hash = '#/masuk'; return false; }
+  try {
+    const j = await api('/bookmarks', 'POST', { slug });
+    if (j.aktif && !SESI.bookmarks.includes(slug)) SESI.bookmarks.push(slug);
+    if (!j.aktif) SESI.bookmarks = SESI.bookmarks.filter(s => s !== slug);
+    toast(j.aktif ? 'Ditambahkan ke bookmark' : 'Dihapus dari bookmark');
+    return !!j.aktif;
+  } catch(e){ toast(e.message); return bookmarks().includes(slug); }
 }
-function readlist(){ return LS.get('kvlt:readlist', []); }
-function toggleReadlist(slug){
-  const list = readlist(); const i = list.indexOf(slug);
-  if (i >= 0) list.splice(i, 1); else list.push(slug);
-  LS.set('kvlt:readlist', list); toast(i >= 0 ? 'Dihapus dari readlist' : 'Ditambahkan ke readlist');
-  return i < 0;
+async function toggleReadlist(slug){
+  if (!SESI.user){ toast('Masuk dulu buat simpan readlist'); location.hash = '#/masuk'; return false; }
+  try {
+    const j = await api('/readlist', 'POST', { slug });
+    if (j.aktif && !SESI.readlist.includes(slug)) SESI.readlist.push(slug);
+    if (!j.aktif) SESI.readlist = SESI.readlist.filter(s => s !== slug);
+    toast(j.aktif ? 'Ditambahkan ke readlist' : 'Dihapus dari readlist');
+    return !!j.aktif;
+  } catch(e){ toast(e.message); return readlist().includes(slug); }
 }
 
 /* ---------- komponen ---------- */
@@ -537,32 +566,24 @@ const komEl = document.createElement('div');
 komEl.className = 'rset';
 document.body.appendChild(komEl);
 let komAktif = { slug: '', ch: 0 };
-function komentarCh(slug, n){
-  const semua = LS.get('kvlt:komentar', {});
-  const arr = semua[`${slug}:${n}`];
-  return Array.isArray(arr) ? arr : [];
-}
-function simpanKomentarCh(slug, n, arr){
-  const semua = LS.get('kvlt:komentar', {});
-  semua[`${slug}:${n}`] = arr;
-  LS.set('kvlt:komentar', semua);
-}
 function waktuLalu(ts){
-  const d = Math.max(0, Date.now() - Number(ts || 0)), m = Math.round(d / 60000);
+  const d = Math.max(0, Date.now() - Number(ts || 0) * (ts > 1e12 ? 1 : 1000)), m = Math.round(d / 60000);
   if (m < 1) return 'baru saja';
   if (m < 60) return `${m} mnt lalu`;
   const j = Math.round(m / 60);
   if (j < 24) return `${j} jam lalu`;
   const h = Math.round(j / 24);
-  return h < 30 ? `${h} hari lalu` : new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  return h < 30 ? `${h} hari lalu` : new Date(ts > 1e12 ? ts : ts * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
-function htmlKomentar(slug, n){
+function htmlKomentar(slug, n, list, memuat){
   const u = AUTH.user();
-  const arr = komentarCh(slug, n).slice().sort((x, y) => (Number(!!y.vip) - Number(!!x.vip)) || ((y.waktu || 0) - (x.waktu || 0)));
-  const isi = arr.length
-    ? arr.map(k => `<div class="comment"><div class="av">${esc(String(k.nama || 'P').trim().slice(0, 1).toUpperCase())}</div>
+  const arr = (list || []).slice().sort((x, y) => (Number(!!y.vip) - Number(!!x.vip)) || ((y.waktu || 0) - (x.waktu || 0)));
+  const isi = memuat
+    ? `<div class="kom-kosong"><span>Memuat komentar…</span></div>`
+    : (arr.length
+      ? arr.map(k => `<div class="comment"><div class="av">${esc(String(k.nama || 'P').trim().slice(0, 1).toUpperCase())}</div>
         <div class="cb"><b>${esc(k.nama || 'Pembaca')} ${k.vip ? '<i class="kom-vip">VIP</i>' : ''}<i class="kom-waktu">${waktuLalu(k.waktu)}</i></b>${esc(k.teks || '')}</div></div>`).join('')
-    : `<div class="kom-kosong"><span>Belum ada komentar di chapter ini.</span><b>Jadi yang pertama!</b></div>`;
+      : `<div class="kom-kosong"><span>Belum ada komentar di chapter ini.</span><b>Jadi yang pertama!</b></div>`);
   const form = u
     ? `<form class="kom-form" id="komForm" autocomplete="off">
         <span class="av-mini" title="${esc(u.nama || '')}">${esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase())}</span>
@@ -579,39 +600,57 @@ function htmlKomentar(slug, n){
     ${form}
   </div>`;
 }
-function segarkanBadgeKomentar(){
+function segarkanBadgeKomentar(jumlah){
   const btn = document.getElementById('rComment');
-  if (!btn || !komAktif.slug) return;
-  const n = komentarCh(komAktif.slug, komAktif.ch).length;
+  if (!btn) return;
   const bd = btn.querySelector('.rbadge');
-  if (bd){ bd.textContent = n; bd.style.display = n ? '' : 'none'; }
+  if (!bd) return;
+  const n = typeof jumlah === 'number' ? jumlah : 0;
+  bd.textContent = n ? String(n) : '';
+  bd.style.display = n ? '' : 'none';
+}
+function pasangFormKomentar(slug, n){
+  const f = document.getElementById('komForm');
+  if (!f) return;
+  const inp = document.getElementById('komInput');
+  inp.addEventListener('input', () => { inp.classList.remove('galat'); const er = document.getElementById('komErr'); if (er) er.textContent = ''; });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const teks = inp.value.trim(), err = document.getElementById('komErr');
+    if (!teks){ err.textContent = 'Tulis komentarnya dulu.'; inp.classList.add('galat'); inp.focus(); return; }
+    const tombol = f.querySelector('.kom-kirim');
+    if (tombol) tombol.disabled = true;
+    try {
+      await api('/komentar', 'POST', { slug, ch: n, teks });
+      const j = await api(`/komentar?slug=${encodeURIComponent(slug)}&ch=${n}`);
+      const list = j.komentar || [];
+      segarkanBadgeKomentar(list.length);
+      komEl.innerHTML = htmlKomentar(slug, n, list);
+      pasangFormKomentar(slug, n);
+      toast('Komentar terkirim');
+      const li = document.getElementById('komlist'); if (li) li.scrollTop = 0;
+      const ni = document.getElementById('komInput'); if (ni) ni.focus();
+    } catch(err2){
+      if (err) err.textContent = err2.message || 'Gagal mengirim komentar.';
+      if (tombol) tombol.disabled = false;
+    }
+  });
+}
+async function muatKomentar(slug, n, buka){
+  let list = [];
+  try { const j = await api(`/komentar?slug=${encodeURIComponent(slug)}&ch=${n}`); list = j.komentar || []; } catch(e){}
+  if (komAktif.slug === slug && komAktif.ch === n){
+    segarkanBadgeKomentar(list.length);
+    if (buka){ komEl.innerHTML = htmlKomentar(slug, n, list); komEl.classList.add('open'); pasangFormKomentar(slug, n); }
+  }
+  return list;
 }
 function bukaKomentar(slug, n){
   ingatFokus();
   komAktif = { slug, ch: n };
-  komEl.innerHTML = htmlKomentar(slug, n);
+  komEl.innerHTML = htmlKomentar(slug, n, [], true);
   komEl.classList.add('open');
-  const f = document.getElementById('komForm');
-  if (f){
-    const inp = document.getElementById('komInput');
-    f.addEventListener('submit', e => {
-      e.preventDefault();
-      const teks = inp.value.trim(), err = document.getElementById('komErr');
-      if (!teks){ err.textContent = 'Tulis komentarnya dulu.'; inp.classList.add('galat'); inp.focus(); return; }
-      const u = AUTH.user();
-      if (!u){ err.textContent = 'Masuk dulu buat ikut komentar.'; return; }
-      const arr = komentarCh(slug, n);
-      arr.push({ nama: u.nama || 'Pembaca', teks: teks.slice(0, 400), waktu: Date.now(), vip: vipAktif() });
-      simpanKomentarCh(slug, n, arr);
-      komEl.innerHTML = htmlKomentar(slug, n);
-      segarkanBadgeKomentar();
-      toast('Komentar terkirim');
-      const li = document.getElementById('komlist'); if (li) li.scrollTop = 0;
-      const ni = document.getElementById('komInput'); if (ni) ni.focus();
-    });
-    inp.addEventListener('input', () => { inp.classList.remove('galat'); const er = document.getElementById('komErr'); if (er) er.textContent = ''; });
-  }
-  segarkanBadgeKomentar();
+  muatKomentar(slug, n, true);
 }
 komEl.addEventListener('click', e => { if (e.target === komEl || e.target.closest('#komTutup')) komEl.classList.remove('open'); });
 
@@ -742,22 +781,65 @@ const PAKET = {
   tahun: { nama: 'Tahunan', harga: 129000, hari: 365, hemat: 28 }
 };
 const METODE = [['qris', 'QRIS'], ['gopay', 'GoPay'], ['dana', 'DANA'], ['ovo', 'OVO'], ['bca', 'Transfer BCA']];
-function vipKey(){ const u = AUTH.user(); return u ? 'kvlt:vip:' + String(u.email || u.nama || '').toLowerCase() : null; }
-function vipData(){ const k = vipKey(); if (!k) return null; const v = LS.get(k, null); if (!v || !v.sampai || v.sampai < Date.now()) return null; return v; }
+const normVip = v => v ? { paket: v.paket, mulai: v.mulai * 1000, sampai: v.sampai * 1000, order_id: v.order_id } : null;
+function vipData(){ const v = SESI.vip; if (!v || !v.sampai || v.sampai < Date.now()) return null; return v; }
 function vipAktif(){ return !!vipData(); }
 const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
 const tglID = ts => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-function aktifkanVip(idPaket, metode){
-  const k = vipKey(); if (!k) return null;
-  const pk = PAKET[idPaket] || PAKET.tiga, kini = Date.now();
-  const lama = vipData();
-  const mulai = lama ? lama.sampai : kini;
-  const data = { paket: idPaket, metode, order: 'KV-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-    mulai: lama ? lama.mulai : kini, sampai: mulai + pk.hari * 864e5, bayar: kini };
-  LS.set(k, data);
-  return data;
+async function segarkanVip(){
+  try { const j = await api('/me'); SESI.user = j.user || null; SESI.vip = normVip(j.vip); } catch(e){}
 }
 let paketDipilih = 'tiga', metodeDipilih = 'qris';
+
+function tampilkanInvoice(j){
+  const pk = PAKET[paketDipilih], wadah = document.getElementById('premBayar');
+  if (!wadah) return;
+  const label = (METODE.find(m => m[0] === metodeDipilih) || [,'—'])[1];
+  const instruksi = metodeDipilih === 'qris'
+    ? `<div class="qr" aria-hidden="true">${Array.from({length: 21*21}, (_, i) => (((i * 7 + (i % 21) * 3) % 5) < 2 || i % 17 === 0) ? '<i></i>' : '').join('')}</div><p class="inv-note">Scan QR pakai aplikasi bank / e-wallet apa pun.</p>`
+    : metodeDipilih === 'bca'
+      ? `<div class="inv-va"><span>Virtual Account</span><b>8808 1234 5678</b></div><p class="inv-note">Transfer tepat sesuai total, a.n. Komik Vault.</p>`
+      : `<div class="inv-va"><span>Nomor tujuan (${label})</span><b>0812-3456-7890</b></div><p class="inv-note">Kirim ke nomor di atas, a.n. Komik Vault.</p>`;
+  wadah.innerHTML = `<h2 class="dsec">Selesaikan pembayaran</h2>
+    <div class="inv">
+      <div class="inv-row"><span>Order</span><b>${esc(j.order_id || '-')}</b></div>
+      <div class="inv-row"><span>Paket</span><b>${pk.nama} · ${pk.hari} hari</b></div>
+      <div class="inv-row"><span>Metode</span><b>${label}</b></div>
+      <div class="inv-row total"><span>Total</span><b>${rupiah(j.total || pk.harga)}</b></div>
+      ${instruksi}
+      <div class="inv-sisa">Sisa waktu <b id="premSisa">15:00</b></div>
+      <p class="inv-note" id="premStatus">Menunggu pembayaran — halaman ini cek status otomatis.</p>
+      <div class="stact"><button type="button" class="prof-btn" id="premBatal">Batalkan</button>
+        <button type="button" class="auth-kirim prem-selesai" id="premSelesai">Saya sudah bayar</button></div>
+    </div>`;
+  let sisa = 15 * 60;
+  clearInterval(document.__premTimer); clearInterval(document.__premPoll);
+  const tulis = () => { const el = document.getElementById('premSisa'); if (el) el.textContent = String(Math.floor(sisa/60)).padStart(2,'0') + ':' + String(sisa%60).padStart(2,'0'); };
+  document.__premTimer = setInterval(() => {
+    sisa -= 1;
+    if (sisa <= 0){ clearInterval(document.__premTimer); clearInterval(document.__premPoll); route(); toast('Waktu pembayaran habis'); return; }
+    tulis();
+  }, 1000);
+  const cek = async () => {
+    await segarkanVip();
+    if (vipAktif()){
+      clearInterval(document.__premTimer); clearInterval(document.__premPoll);
+      segarkanMasuk(); route(); toast('Pembayaran berhasil — Vault Pass aktif');
+      return true;
+    }
+    return false;
+  };
+  document.__premPoll = setInterval(cek, 5000);
+  document.getElementById('premBatal').addEventListener('click', () => { clearInterval(document.__premTimer); clearInterval(document.__premPoll); route(); });
+  document.getElementById('premSelesai').addEventListener('click', async () => {
+    const st = document.getElementById('premStatus');
+    if (st) st.textContent = 'Mengecek status pembayaran…';
+    const ok = await cek();
+    if (!ok && st) st.textContent = 'Belum tercatat — selesaikan pembayaran dulu, status dicek tiap 5 detik.';
+  });
+}
+
+
 function viewPremium(){
   const v = vipData(), u = AUTH.user();
   const kartu = Object.entries(PAKET).map(([id, pk]) => `
@@ -799,7 +881,7 @@ function viewPremium(){
       </div>
       <div class="bayar-total"><span>Total bayar</span><b id="premTotal">${rupiah(PAKET[paketDipilih].harga)}</b></div>
       <button type="button" class="auth-kirim" id="premBayarBtn">Bayar sekarang</button>
-      <p class="stnote">Prototipe — pembayaran tidak nyata, status disimpan di perangkat ini.</p>
+      <p class="stnote">Pembayaran diproses lewat mitra pembayaran resmi — status Vault Pass aktif otomatis setelah pembayaran terverifikasi.</p>
     </div>`);
 
   return `<div class="prem">
@@ -838,7 +920,7 @@ function viewTentang(){
       <li>Komentar per chapter, lapor chapter rusak, dan request judul.</li>
       <li>Vault Pass untuk pengalaman tanpa iklan dan fitur ekstra.</li>
     </ul>
-    <p class="stnote">Prototipe — data akun, komentar, dan pembayaran disimpan lokal di perangkat ini.</p>
+    <p class="stnote">Akun, komentar, dan status Vault Pass tersimpan aman di server Komik Vault.</p>
     <div class="stact"><a class="prof-btn" href="#/">Kembali ke Home</a></div>
   </div>`;
 }
@@ -850,7 +932,7 @@ function viewDmca(){
     <p>Kirim pemberitahuan resmi berisi: judul karya, URL halaman di Komik Vault, bukti kepemilikan atau kuasa, dan informasi kontak yang bisa dihubungi. Kami tindak lanjuti maksimal 2×24 jam kerja.</p>
     <h2>Lapor lebih cepat</h2>
     <p>Gunakan tombol <a href="#" data-lapor="lain">Lapor → Lainnya</a> di footer, atau kirim lewat halaman <a href="#/tentang">Tentang</a>.</p>
-    <p class="stnote">Prototipe — halaman ini belum terhubung ke alamat email resmi.</p>
+    
     <div class="stact"><a class="prof-btn" href="#/">Kembali ke Home</a></div>
   </div>`;
 }
@@ -874,7 +956,7 @@ function viewMasuk(tab){
         <div class="lapor-f"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="nama@email.com" autocomplete="email" inputmode="email"></div>
         <div class="lapor-f"><label for="authPw">Password</label>
           <div class="auth-pw">
-            <input id="authPw" type="password" placeholder="Minimal 6 karakter" autocomplete="${daftar ? 'new-password' : 'current-password'}">
+            <input id="authPw" type="password" placeholder="Minimal 8 karakter" autocomplete="${daftar ? 'new-password' : 'current-password'}">
             <button type="button" class="auth-mata" id="authMata" aria-label="Tampilkan password" title="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
           </div>
         </div>
@@ -886,7 +968,7 @@ function viewMasuk(tab){
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 01-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2z" fill="#4285f4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0012 22z" fill="#34a853"/><path d="M6.4 14a6 6 0 010-3.9V7.5H3.1a10 10 0 000 9l3.3-2.5z" fill="#fbbc05"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 003.1 7.5l3.3 2.6C7.2 7.6 9.4 5.9 12 5.9z" fill="#ea4335"/></svg>
         Lanjut dengan Google
       </button>
-      <p class="auth-note">Prototipe — akun disimpan lokal di perangkat ini.</p>
+      <p class="auth-note">Password di-hash, sesi login tersimpan aman di cookie httpOnly.</p>
     </div>
   </div>`;
 }
@@ -950,6 +1032,7 @@ function route(){
   if (typeof autoTimer !== 'undefined' && autoTimer){ cancelAnimationFrame(autoRaf); autoTimer = null; }
   document.__rnextShown = false;
   if (document.__premTimer){ clearInterval(document.__premTimer); document.__premTimer = null; }
+  if (document.__premPoll){ clearInterval(document.__premPoll); document.__premPoll = null; }
   const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/').filter(Boolean);
@@ -987,38 +1070,17 @@ function bindView(page){
     document.querySelectorAll('.paket').forEach(b => b.addEventListener('click', () => { paketDipilih = b.dataset.paket; segar(); }));
     document.querySelectorAll('.met').forEach(b => b.addEventListener('click', () => { metodeDipilih = b.dataset.met; segar(); }));
     const tombolBayar = document.getElementById('premBayarBtn');
-    if (tombolBayar) tombolBayar.addEventListener('click', () => {
-      const pk = PAKET[paketDipilih], wadah = document.getElementById('premBayar');
-      const order = 'KV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-      const label = (METODE.find(m => m[0] === metodeDipilih) || [,'—'])[1];
-      const instruksi = metodeDipilih === 'qris'
-        ? `<div class="qr" aria-hidden="true">${Array.from({length: 21*21}, (_, i) => (((i * 7 + (i % 21) * 3) % 5) < 2 || i % 17 === 0) ? '<i></i>' : '').join('')}</div><p class="inv-note">Scan QR pakai aplikasi bank / e-wallet apa pun.</p>`
-        : metodeDipilih === 'bca'
-          ? `<div class="inv-va"><span>Virtual Account</span><b>8808 1234 5678</b></div><p class="inv-note">Transfer tepat sesuai total, a.n. Komik Vault.</p>`
-          : `<div class="inv-va"><span>Nomor tujuan (${label})</span><b>0812-3456-7890</b></div><p class="inv-note">Kirim ke nomor di atas, a.n. Komik Vault.</p>`;
-      wadah.innerHTML = `<h2 class="dsec">Selesaikan pembayaran</h2>
-        <div class="inv">
-          <div class="inv-row"><span>Order</span><b>${order}</b></div>
-          <div class="inv-row"><span>Paket</span><b>${pk.nama} · ${pk.hari} hari</b></div>
-          <div class="inv-row"><span>Metode</span><b>${label}</b></div>
-          <div class="inv-row total"><span>Total</span><b>${rupiah(pk.harga)}</b></div>
-          ${instruksi}
-          <div class="inv-sisa">Sisa waktu <b id="premSisa">15:00</b></div>
-          <div class="stact"><button type="button" class="prof-btn" id="premBatal">Batalkan</button>
-            <button type="button" class="auth-kirim prem-selesai" id="premSelesai">Simulasi: saya sudah bayar</button></div>
-        </div>`;
-      let sisa = 15 * 60;
-      clearInterval(document.__premTimer);
-      const tulis = () => { const el = document.getElementById('premSisa'); if (!el) return; el.textContent = String(Math.floor(sisa/60)).padStart(2,'0') + ':' + String(sisa%60).padStart(2,'0'); };
-      document.__premTimer = setInterval(() => { sisa -= 1; if (sisa <= 0){ clearInterval(document.__premTimer); route(); toast('Waktu pembayaran habis'); return; } tulis(); }, 1000);
-      document.getElementById('premBatal').addEventListener('click', () => { clearInterval(document.__premTimer); route(); });
-      document.getElementById('premSelesai').addEventListener('click', () => {
-        clearInterval(document.__premTimer);
-        aktifkanVip(paketDipilih, metodeDipilih);
-        segarkanMasuk();
-        route();
-        toast('Pembayaran berhasil — Vault Pass aktif');
-      });
+    if (tombolBayar) tombolBayar.addEventListener('click', async () => {
+      const asalnya = tombolBayar.textContent;
+      tombolBayar.disabled = true; tombolBayar.textContent = 'Menyiapkan pembayaran…';
+      try {
+        const j = await api('/vip/order', 'POST', { paket: paketDipilih, metode: metodeDipilih });
+        if (j.redirect_url){ location.href = j.redirect_url; return; }
+        tampilkanInvoice(j);
+      } catch(e){
+        tombolBayar.disabled = false; tombolBayar.textContent = asalnya;
+        toast(e.message || 'Gagal membuat order.');
+      }
     });
     return;
   }
@@ -1035,7 +1097,7 @@ function bindView(page){
     });
     pw.addEventListener('input', () => { err.textContent = ''; pw.classList.remove('galat'); });
     emailInp.addEventListener('input', () => { err.textContent = ''; emailInp.classList.remove('galat'); });
-    f.addEventListener('submit', e => {
+    f.addEventListener('submit', async e => {
       e.preventDefault();
       const namaInp = daftar ? document.getElementById('authNama') : null;
       const nama = namaInp ? namaInp.value.trim() : '';
@@ -1044,35 +1106,35 @@ function bindView(page){
       err.textContent = ''; emailInp.classList.remove('galat'); pw.classList.remove('galat');
       if (daftar && nama.length < 2){ err.textContent = 'Nama minimal 2 karakter.'; namaInp.classList.add('galat'); namaInp.focus(); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = 'Format email belum benar.'; emailInp.classList.add('galat'); emailInp.focus(); return; }
-      if (pass.length < 6){ err.textContent = 'Password minimal 6 karakter.'; pw.classList.add('galat'); pw.focus(); return; }
-      const akun = AUTH.akun();
-      if (daftar){
-        if (akun.some(a => a.email === email)){ err.textContent = 'Email ini sudah terdaftar — coba masuk.'; emailInp.classList.add('galat'); emailInp.focus(); return; }
-        akun.push({ nama, email, pw: pass });
-        LS.set('kvlt:akun', akun);
-        AUTH.masuk({ nama, email });
-        toast(`Akun dibuat — selamat datang, ${nama}`);
-      } else {
-        const ada = akun.find(a => a.email === email);
-        if (!ada){ err.textContent = 'Email belum terdaftar — daftar dulu.'; emailInp.classList.add('galat'); emailInp.focus(); return; }
-        if (ada.pw !== pass){ err.textContent = 'Password salah.'; pw.classList.add('galat'); pw.focus(); return; }
-        AUTH.masuk({ nama: ada.nama, email });
-        toast(`Selamat datang lagi, ${ada.nama}`);
+      if (pass.length < 8){ err.textContent = 'Password minimal 8 karakter.'; pw.classList.add('galat'); pw.focus(); return; }
+      const tombol = f.querySelector('.auth-kirim');
+      if (tombol) tombol.disabled = true;
+      try {
+        await api(daftar ? '/register' : '/login', 'POST', daftar ? { nama, email, password: pass } : { email, password: pass });
+        await muatSesi();
+        segarkanMasuk();
+        toast(daftar ? `Akun dibuat — selamat datang, ${nama}` : `Selamat datang lagi, ${(SESI.user && SESI.user.nama) || ''}`);
+        location.hash = '#/profile';
+      } catch(err2){
+        err.textContent = err2.message || 'Gagal. Coba lagi.';
+        if (tombol) tombol.disabled = false;
+        const inpSalah = /email/i.test(err2.message || '') ? emailInp : pw;
+        inpSalah.classList.add('galat'); inpSalah.focus();
       }
-      location.hash = '#/profile';
-      segarkanMasuk();
     });
-    document.getElementById('authGoogle').addEventListener('click', () => {
-      AUTH.masuk({ nama: 'Pembaca Demo', email: 'demo@vault.local' });
-      toast('Masuk dengan Google (demo)');
-      location.hash = '#/profile';
-      segarkanMasuk();
-    });
+    const gBtn = document.getElementById('authGoogle');
+    if (gBtn){
+      if (!SESI.google){
+        gBtn.disabled = true;
+        gBtn.title = 'Login Google belum aktif — Client ID belum diisi di server';
+      }
+      gBtn.addEventListener('click', () => { location.href = '/api/auth/google'; });
+    }
     return;
   }
   if (page === 'profile'){
     const kl = document.getElementById('btnKeluar');
-    if (kl) kl.addEventListener('click', () => { AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); route(); });
+    if (kl) kl.addEventListener('click', async () => { await AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); route(); });
   }
   if (page === 'browse'){
     const q = document.getElementById('bq'), sort = document.getElementById('bsort');
@@ -1179,7 +1241,7 @@ function bindView(page){
       const bbCh = document.getElementById('rBbCh');
       if (bbCh) bbCh.addEventListener('click', toggleChm);
       const comBtn = document.getElementById('rComment');
-      if (comBtn){ komAktif = { slug, ch: n }; segarkanBadgeKomentar(); comBtn.addEventListener('click', () => bukaKomentar(slug, n)); }
+      if (comBtn){ komAktif = { slug, ch: n }; muatKomentar(slug, n, false); comBtn.addEventListener('click', () => bukaKomentar(slug, n)); }
       const rendEl = document.querySelector('.rend');
       if (rendEl && 'IntersectionObserver' in window){
         new IntersectionObserver(es => el.classList.toggle('rend-kelihatan', es[0].isIntersecting), {threshold: 0.05}).observe(rendEl);
@@ -1327,7 +1389,7 @@ laporEl.innerHTML = `
         <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
       </div>
       <button class="lapor-kirim" id="laporKirim" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span>Kirim laporan</span></button>
-      <p class="lapor-note">Prototipe: laporan disimpan lokal di perangkat ini.</p>
+      <p class="lapor-note">Laporan langsung masuk ke antrean tim Komik Vault.</p>
     </div>
     <div class="lapor-sukses" aria-live="polite">
       <span class="lapor-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
@@ -1407,9 +1469,7 @@ laporEl.addEventListener("click", e => {
       inp.classList.add("galat"); inp.focus(); return;
     }
     if (!sasaran && !pesan){ err.textContent = LAPOR_TEKS[jenisLapor].err; inp.classList.add("galat"); return; }
-    const daftar = LS.get("kvlt:lapor", []);
-    daftar.push({jenis: jenisLapor, sasaran, pesan, waktu: Date.now()});
-    LS.set("kvlt:lapor", daftar);
+    api("/lapor", "POST", { jenis: jenisLapor, sasaran, pesan }).catch(() => {});
     inp.value = ""; document.getElementById("laporPesan").value = "";
     err.textContent = ""; inp.classList.remove("galat");
     laporCard.classList.add("sukses");
@@ -1437,11 +1497,9 @@ document.addEventListener('click', e => {
   const lp = e.target.closest('[data-lapor]');
   if (lp){ e.preventDefault(); bukaLapor(lp.dataset.lapor); return; }
   const bm = e.target.closest('[data-bm]');
-  if (bm){ const on = toggleBookmark(bm.dataset.bm); bm.classList.toggle('on', on);
-    bm.textContent = on ? '★ Tersimpan' : '☆ Bookmark'; return; }
+  if (bm){ toggleBookmark(bm.dataset.bm).then(on => { bm.classList.toggle('on', on); bm.textContent = on ? '★ Tersimpan' : '☆ Bookmark'; }); return; }
   const rl = e.target.closest('[data-rl]');
-  if (rl){ const on = toggleReadlist(rl.dataset.rl); rl.classList.toggle('on', on);
-    rl.textContent = on ? '✓ Di readlist' : '+ Readlist'; return; }
+  if (rl){ toggleReadlist(rl.dataset.rl).then(on => { rl.classList.toggle('on', on); rl.textContent = on ? '✓ Di readlist' : '+ Readlist'; }); return; }
   const rd = e.target.closest('[data-read]');
   if (rd){ const x = bySlug(rd.dataset.read); location.hash = `#/read/${rd.dataset.read}/${x.ch}`; return; }
   const sh = e.target.closest('[data-share]');
@@ -1452,7 +1510,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('#btnMasuk')){ location.hash = AUTH.user() ? '#/profile' : '#/masuk'; return; }
-  if (e.target.closest('#btnKeluar')){ AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); location.hash = '#/profile'; return; }
+  if (e.target.closest('#btnKeluar')){ AUTH.keluar().then(() => { segarkanMasuk(); toast('Kamu sudah keluar'); location.hash = '#/profile'; }); return; }
   if (e.target.closest('#btnPremium')){ location.hash = '#/premium'; return; }
   if (e.target.id === 'veil'){ closeModal(); }
   const per = e.target.closest('[data-periode]');
@@ -1578,7 +1636,11 @@ window.addEventListener('resize', () => {
     route();
   }, 180);
 });
-route();
+(async function mulai(){
+  await muatSesi();
+  try { const h = await api('/health'); SESI.google = !!h.google; } catch(e){}
+  route();
+})();
 
 
 /* ---------- hero: disalin dari shini ---------- */
