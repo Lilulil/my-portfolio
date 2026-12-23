@@ -178,6 +178,75 @@ function iklanGlobal(){
   hidupkanScript(w);
 }
 
+/* ---------- deteksi adblock (lunak di halaman biasa, keras di reader) ---------- */
+let __halamanIni = '';
+function cekAdblock(){
+  return new Promise(res => {
+    const bait = document.createElement('div');
+    bait.className = 'adsbox ad-banner ad-placement';
+    bait.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:300px;height:250px';
+    document.body.appendChild(bait);
+    setTimeout(() => {
+      let blok = bait.offsetHeight === 0 || bait.clientHeight === 0;
+      bait.remove();
+      if (blok) return res(true);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500);
+      fetch('https://bauval.org/22/ba17902494663b26a5b2af47e483ea0f', {mode: 'no-cors', cache: 'no-store', signal: ctl.signal})
+        .then(() => { clearTimeout(t); res(false); })
+        .catch(() => { clearTimeout(t); res(true); });
+    }, 900);
+  });
+}
+function cekUlangAdblock(tombol){
+  const asli = tombol ? tombol.textContent : '';
+  if (tombol){ tombol.disabled = true; tombol.textContent = 'Mengecek…'; }
+  cekAdblock().then(blok => {
+    if (!blok){
+      window.__adblock = false;
+      terapkanAdblock(__halamanIni);
+      toast('Makasih — adblock mati, selamat baca 🙏');
+    } else {
+      toast('Masih terdeteksi — matikan adblock buat situs ini dulu ya');
+      if (tombol){ tombol.disabled = false; tombol.textContent = asli; }
+    }
+  });
+}
+function terapkanAdblock(page){
+  __halamanIni = page || '';
+  document.querySelectorAll('.adb-tutup,.adb-bar').forEach(e => e.remove());
+  document.documentElement.classList.remove('adb-lock');
+  if (!window.__adblock || vipAktif() || !window.ADS || !window.ADS.aktif) return;
+  if (page === 'read'){
+    const d = document.createElement('div');
+    d.className = 'adb-tutup';
+    d.innerHTML = `<div class="adb-box" role="dialog" aria-modal="true" aria-label="Adblock terdeteksi">
+        <span class="adb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h2>Adblock terdeteksi</h2>
+        <p>Iklan bantu KomikVault tetap gratis. Matikan adblock buat <b>komikvault.my.id</b> dulu, terus lanjut baca.</p>
+        <div class="adb-act">
+          <button type="button" class="adb-btn primary" id="adbCek">Saya sudah matikan</button>
+          ${SESI.gratis ? '' : '<a class="adb-btn" href="#/premium">Pakai Vault Pass</a>'}
+        </div>
+        <p class="adb-note">${SESI.gratis ? 'Vault Pass lagi gratis — pemiliknya bebas iklan.' : 'Vault Pass bebas iklan, tanpa perlu matikan adblock.'}</p>
+      </div>`;
+    document.body.appendChild(d);
+    document.documentElement.classList.add('adb-lock');
+    document.getElementById('adbCek').addEventListener('click', e => cekUlangAdblock(e.currentTarget));
+    return;
+  }
+  if (sessionStorage.getItem('adb-ok')) return;
+  const bar = document.createElement('div');
+  bar.className = 'adb-bar';
+  bar.innerHTML = `<span>Eh, adblock-nya nyala 🙏 Iklan bantu KomikVault tetap gratis.</span>
+    <span class="adb-bar-act"><button type="button" class="adb-mini" id="adbBarCek">Matikan adblock</button><button type="button" class="adb-mini dim" id="adbBarLan">Lanjut</button></span>`;
+  document.body.appendChild(bar);
+  document.getElementById('adbBarCek').addEventListener('click', e => cekUlangAdblock(e.currentTarget));
+  document.getElementById('adbBarLan').addEventListener('click', () => {
+    try { sessionStorage.setItem('adb-ok', '1'); } catch(e){}
+    bar.remove();
+  });
+}
+
 /* ---------- hero coverflow (gaya shini) ---------- */
 const kocok = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const heroList = () => kocok(DATA).slice(0,16);
@@ -1165,6 +1234,7 @@ function route(){
   segarkanMasuk();
   aturMeta(p[0], p);
   bindView(p[0]);
+  terapkanAdblock(p[0]);
 }
 function bindView(page){
   if (!page){
@@ -1797,6 +1867,7 @@ window.addEventListener('resize', () => {
   try { const h = await api('/health'); SESI.google = !!h.google; } catch(e){}
   route();
   iklanGlobal();
+  cekAdblock().then(blok => { window.__adblock = blok; terapkanAdblock(__halamanIni); });
 })();
 
 

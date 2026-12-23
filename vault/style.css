@@ -1800,3 +1800,31 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
 @media (max-width:700px){.ad-slot{margin:14px auto}.ad-slot span{min-height:70px}}
 
 .ad-slot iframe{border:0;display:block;margin:0 auto}
+
+/* ---------- anti-adblock ---------- */
+.adb-tutup{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,6,12,.9);backdrop-filter:blur(8px)}
+.adb-box{width:min(420px,100%);background:linear-gradient(180deg,#131c30,#0d1526);border:1px solid var(--line2);border-radius:18px;
+  padding:26px 22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.adb-ico{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;margin-bottom:10px;
+  background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.35)}
+.adb-ico svg{width:28px;height:28px;fill:none;stroke:#8fb4ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.adb-box h2{font-family:var(--serif);font-weight:400;font-size:24px;color:#f3f6fc;margin:0 0 8px}
+.adb-box p{font-size:13.5px;line-height:1.6;color:#b6c1d6;margin:0 0 16px}
+.adb-box p b{color:#e9eef8}
+.adb-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.adb-btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.04);color:#dbe3f2;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.adb-btn.primary{background:linear-gradient(180deg,#3a72d8,#2c63c9);border-color:transparent;color:#fff}
+.adb-btn:disabled{opacity:.6;cursor:default}
+.adb-note{font-size:12px;color:#7d879c;margin:14px 0 0!important}
+html.adb-lock,html.adb-lock body{overflow:hidden!important}
+.adb-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9980;width:min(620px,calc(100% - 20px));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(13,21,38,.96);backdrop-filter:blur(10px);
+  box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:13px;line-height:1.45;color:#d5ddeb}
+.adb-bar-act{display:flex;gap:8px;flex-shrink:0}
+.adb-mini{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.05);
+  color:#e6ecf8;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.adb-mini.dim{background:transparent;color:#94a0b6;border-color:transparent}
+@media (max-width:560px){.adb-bar{bottom:10px;padding:10px 12px;font-size:12.5px}.adb-bar-act{width:100%;justify-content:flex-end}}
