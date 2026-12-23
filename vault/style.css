@@ -1828,3 +1828,14 @@ html.adb-lock,html.adb-lock body{overflow:hidden!important}
   color:#e6ecf8;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .adb-mini.dim{background:transparent;color:#94a0b6;border-color:transparent}
 @media (max-width:560px){.adb-bar{bottom:10px;padding:10px 12px;font-size:12.5px}.adb-bar-act{width:100%;justify-content:flex-end}}
+
+/* ---------- akses awal chapter (Vault Pass) ---------- */
+.kunci-wrap{display:flex;align-items:center;justify-content:center;min-height:68vh;padding:44px 18px}
+.kunci-box{max-width:460px;text-align:center;background:linear-gradient(180deg,#131c30,#0d1526);border:1px solid var(--line2);border-radius:18px;padding:30px 24px 26px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.kunci-ico{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;margin-bottom:12px;
+  background:rgba(246,201,111,.12);border:1px solid rgba(246,201,111,.4)}
+.kunci-ico svg{width:28px;height:28px;fill:none;stroke:#f6c96f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kunci-box .vip-badge{margin:0 auto 10px;display:inline-block}
+.kunci-box h1{font-family:var(--serif);font-weight:400;font-size:26px;color:#f3f6fc;margin:0 0 8px;line-height:1.2}
+.kunci-box p{font-size:14px;line-height:1.6;color:#b6c1d6;margin:0 0 18px}
+.chlist a.kunci span:last-child{color:var(--gold);font-weight:700}

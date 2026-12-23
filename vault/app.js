@@ -1,6 +1,10 @@
 const abs = u => (typeof u === 'string' && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u;
 const DATA = (window.SHINI || []).map(x => ({...x, img: abs(x.img), slug: x.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}));
 if (window.CHAPTERS) for (const sl in window.CHAPTERS) for (const c in window.CHAPTERS[sl]) window.CHAPTERS[sl][c] = window.CHAPTERS[sl][c].map(abs);
+/* akses awal chapter baru — N chapter terbaru khusus Vault Pass (saat promo gratis: dibuka semua) */
+const AWAL_VIP = 1;
+const chAwal = (n, total) => AWAL_VIP > 0 && n > total - AWAL_VIP;
+const chKunci = (n, total) => chAwal(n, total) && !SESI.gratis && !vipAktif();
 const app = document.getElementById('app');
 const LS = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
@@ -480,7 +484,7 @@ function viewSeries(slug){
         <span id="chcount">${totalCh} chapter</span>
       </div>
       <div class="chlist" id="chList">${chapters.map(n =>
-      `<a href="/read/${slug}/${n}"><span>Chapter ${n}</span><span>${n === totalCh ? 'Terbaru' : ''}</span></a>`).join('')}</div>`;
+      `<a href="/read/${slug}/${n}"${chKunci(n, totalCh) ? ' class="kunci"' : ''}><span>Chapter ${n}</span><span>${chKunci(n, totalCh) ? 'Awal · VIP' : (n === totalCh ? 'Terbaru' : '')}</span></a>`).join('')}</div>`;
   } else if (state.tab === 'overview'){
     body = `<h2 class="dsec">Sinopsis</h2>
       <p class="syn synopsis-text clamp" id="synText">${esc(x.desc_id || x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
@@ -827,6 +831,16 @@ function viewReader(slug, ch){
   if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="/browse">Lihat daftar</a></div>`;
   const total = Math.max(1, x.ch || 1);
   const n = Math.min(total, Math.max(1, Number(ch) || 1));
+  if (chKunci(n, total)) return `
+    <div class="kunci-wrap">
+      <div class="kunci-box">
+        <span class="kunci-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+        <span class="vip-badge">AKSES AWAL</span>
+        <h1>Chapter ${n} khusus Vault Pass</h1>
+        <p>Chapter terbaru dibuka lebih dulu buat pemilik Vault Pass. Chapter sebelumnya bisa dibaca gratis.</p>
+        <div class="stact"><a class="prof-btn solid" href="/premium">Lihat Vault Pass</a>${n > 1 ? `<a class="prof-btn" href="/read/${slug}/${n - 1}">Baca Chapter ${n - 1}</a>` : ''}</div>
+      </div>
+    </div>`;
   const dalam = n > 1 ? n - 1 : null;
   const seterus = n < total ? n + 1 : null;
   const nyata = (window.CHAPTERS || {})[slug] && (window.CHAPTERS[slug])[String(n)];
