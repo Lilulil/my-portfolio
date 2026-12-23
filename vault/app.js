@@ -305,13 +305,16 @@ function viewSeries(slug){
   const stLabel = {ongoing: 'Ongoing', completed: 'Completed', hiatus: 'Hiatus', cancelled: 'Cancelled'}[x.status] || '—';
   const genres = GENRE_LIST.filter(g => (x.tags || []).includes(g));
   const totalCh = Math.max(1, x.ch || 1);
-  const maxList = 120;
-  const chapters = Array.from({length: Math.min(totalCh, maxList)}, (_, i) => totalCh - i);
+  const chapters = Array.from({length: totalCh}, (_, i) => totalCh - i);
   let body = '';
   if (state.tab === 'chapter'){
-    body = `<div class="chlist">${chapters.map(n =>
-      `<a href="#/read/${slug}/${n}"><span>Chapter ${n}</span><span>${n === totalCh ? 'Terbaru' : ''}</span></a>`).join('')}</div>`
-      + (totalCh > maxList ? `<div class="chnote">Menampilkan ${maxList} chapter terbaru dari ${totalCh}.</div>` : '');
+    body = `<div class="chfilter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="chq" type="search" inputmode="numeric" placeholder="Cari nomor chapter…" aria-label="Cari chapter">
+        <span id="chcount">${totalCh} chapter</span>
+      </div>
+      <div class="chlist" id="chList">${chapters.map(n =>
+      `<a href="#/read/${slug}/${n}"><span>Chapter ${n}</span><span>${n === totalCh ? 'Terbaru' : ''}</span></a>`).join('')}</div>`;
   } else if (state.tab === 'overview'){
     body = `<h2 class="dsec">Sinopsis</h2>
       <p class="syn synopsis-text clamp" id="synText">${esc(x.desc_id || x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
@@ -1226,6 +1229,21 @@ function bindView(page){
     }
   }
   if (page === 'manga'){
+    const cq = document.getElementById('chq'), cl = document.getElementById('chList');
+    if (cq && cl){
+      const sx = bySlug(state.seriesSlug), tot = Math.max(1, (sx && sx.ch) || 1);
+      const semua = Array.from({length: tot}, (_, i) => tot - i);
+      const gambar = arr => arr.length
+        ? arr.map(n => `<a href="#/read/${state.seriesSlug}/${n}"><span>Chapter ${n}</span><span>${n === tot ? 'Terbaru' : ''}</span></a>`).join('')
+        : `<div class="chnote" style="grid-column:1/-1">Chapter itu nggak ada — coba nomor lain.</div>`;
+      cq.addEventListener('input', () => {
+        const q = cq.value.replace(/[^0-9]/g, '');
+        const arr = q ? semua.filter(n => String(n).includes(q)) : semua;
+        cl.innerHTML = gambar(arr);
+        const cc = document.getElementById('chcount');
+        if (cc) cc.textContent = arr.length === semua.length ? `${tot} chapter` : `${arr.length} dari ${tot} chapter`;
+      });
+    }
     document.querySelectorAll('#dtabs button').forEach(b => b.addEventListener('click', () => {
       state.tab = b.dataset.tab; route();
     }));
