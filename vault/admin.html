@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Komik Vault</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=110">
+<style>
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.adm{max-width:1080px;margin:0 auto;padding:28px 18px 80px}
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.adm-logo{font-family:var(--serif);font-size:24px;color:var(--head)}
+.adm-logo i{font-style:normal;color:var(--gold)}
+.adm-key{display:flex;gap:8px;flex-wrap:wrap}
+.adm-key input{height:42px;width:min(320px,70vw);border-radius:10px;border:1px solid var(--line2);background:#0b1424;color:#e9edf6;padding:0 12px;font:inherit;font-size:13px}
+.adm-key button{height:42px;padding:0 16px;border-radius:10px;border:0;background:linear-gradient(180deg,#3a72d8,#2c63c9);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.adm-tabs{display:flex;gap:8px;margin:10px 0 16px}
+.adm-tabs button{height:38px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#c3cde0;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.adm-tabs button.on{background:rgba(79,140,255,.16);border-color:rgba(79,140,255,.65);color:#fff}
+.adm-list{display:flex;flex-direction:column;gap:10px}
+.adm-row{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg2)}
+.adm-row h3{margin:0 0 4px;font-size:14px;color:#eef2fa}
+.adm-row p{margin:2px 0;font-size:13px;color:#c3ccdc;line-height:1.5}
+.adm-meta{font-size:11.5px;color:var(--mut)}
+.adm-act{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.adm-act button{height:36px;padding:0 14px;border-radius:9px;border:0;background:linear-gradient(180deg,#3a72d8,#2c63c9);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.adm-tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.04em}
+.adm-tag.pending{background:rgba(246,201,111,.18);color:#f6c96f}
+.adm-tag.paid{background:rgba(74,222,128,.16);color:#5ee08c}
+.adm-kosong{font-size:13px;color:var(--mut);padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="adm">
+  <div class="adm-top">
+    <div class="adm-logo">KOMIK<i>VAULT</i> · Admin</div>
+    <form class="adm-key" id="admKeyForm">
+      <input id="admKey" type="password" placeholder="Admin key" autocomplete="off" aria-label="Admin key">
+      <button type="submit">Simpan</button>
+    </form>
+  </div>
+  <div class="adm-tabs">
+    <button type="button" data-tab="lapor" class="on">Laporan</button>
+    <button type="button" data-tab="orders">Order VIP</button>
+  </div>
+  <div class="adm-list" id="admList"><div class="adm-kosong">Masukkan admin key dulu.</div></div>
+</div>
+<script>
+const K = { key: localStorage.getItem('kvlt:admin') || '', tab: 'lapor' };
+const L = document.getElementById('admList');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const waktu = ts => ts ? new Date(ts * 1000).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+async function muat(){
+  if (!K.key){ L.innerHTML = '<div class="adm-kosong">Masukkan admin key dulu.</div>'; return; }
+  L.innerHTML = '<div class="adm-kosong">Memuat…</div>';
+  try {
+    const r = await fetch('/api/admin/' + K.tab, { headers: { 'X-Admin-Key': K.key } });
+    const j = await r.json();
+    if (!r.ok){ L.innerHTML = `<div class="adm-kosong">${esc(j.pesan || 'Gagal memuat.')}</div>`; return; }
+    if (K.tab === 'lapor') gambarLapor(j.lapor || []); else gambarOrder(j.orders || []);
+  } catch(e){ L.innerHTML = '<div class="adm-kosong">Nggak bisa terhubung ke server.</div>'; }
+}
+function gambarLapor(arr){
+  L.innerHTML = arr.length ? arr.map(x => `<div class="adm-row">
+      <h3>${esc(x.jenis)} · ${esc(x.sasaran || '—')}</h3>
+      <p>${esc(x.pesan || '(tanpa pesan)')}</p>
+      <div class="adm-meta">${waktu(x.waktu)}</div></div>`).join('')
+    : '<div class="adm-kosong">Belum ada laporan.</div>';
+}
+function gambarOrder(arr){
+  L.innerHTML = arr.length ? arr.map(o => `<div class="adm-row">
+      <h3>${esc(o.id)} · ${rp(o.jumlah)} <span class="adm-tag ${esc(o.status)}">${esc(o.status)}</span></h3>
+      <p>${esc(o.nama)} · ${esc(o.email)}</p>
+      <div class="adm-meta">Paket ${esc(o.paket)} · via ${esc(o.metode)} · dibuat ${waktu(o.dibuat)}${o.dibayar ? ' · lunas ' + waktu(o.dibayar) : ''}</div>
+      ${o.status === 'pending' ? `<div class="adm-act"><button type="button" data-lunas="${esc(o.id)}">Tandai lunas</button></div>` : ''}
+    </div>`).join('')
+    : '<div class="adm-kosong">Belum ada order.</div>';
+}
+document.getElementById('admKeyForm').addEventListener('submit', e => {
+  e.preventDefault();
+  K.key = document.getElementById('admKey').value.trim();
+  localStorage.setItem('kvlt:admin', K.key);
+  muat();
+});
+document.querySelector('.adm-tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  K.tab = b.dataset.tab;
+  document.querySelectorAll('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
+  muat();
+});
+L.addEventListener('click', async e => {
+  const b = e.target.closest('[data-lunas]'); if (!b) return;
+  b.disabled = true; b.textContent = 'Menyimpan…';
+  try {
+    const r = await fetch('/api/admin/vip/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': K.key }, body: JSON.stringify({ order_id: b.dataset.lunas }) });
+    if (!r.ok){ const j = await r.json().catch(() => ({})); alert(j.pesan || 'Gagal.'); b.disabled = false; b.textContent = 'Tandai lunas'; return; }
+    muat();
+  } catch(err){ b.disabled = false; b.textContent = 'Tandai lunas'; alert('Nggak bisa terhubung.'); }
+});
+document.getElementById('admKey').value = K.key;
+muat();
+</script>
+</body>
+</html>
