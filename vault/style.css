@@ -1680,3 +1680,59 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
 .chfilter input{flex:1;min-width:0;height:40px;border:0;background:transparent;color:#e9edf6;font:inherit;font-size:13.5px;outline:none}
 .chfilter input::placeholder{color:#8b93a6}
 .chfilter span{font-size:12px;color:var(--mut);white-space:nowrap}
+
+/* PC: normalisasi ukuran reader/pop-up (2x kebesaran di layar desktop asli) */
+@media (min-width:901px){
+  body:has(.reader) .rtool{height:64px;padding:0 20px;gap:12px}
+  body:has(.reader) .rtool .rround{width:44px;height:44px}
+  body:has(.reader) .rtool .rround svg{width:20px;height:20px}
+  body:has(.reader) .rtool .rtitle h1{font-size:16.5px}
+  body:has(.reader) .rtool .rtitle span{font-size:13.5px}
+  .reader .pages{padding-top:64px}
+  .rrail{top:76px;gap:8px;right:10px}
+  .rrail .rround{width:46px;height:46px}
+  .rrail .rround svg{width:20px;height:20px}
+  .rrail .rpage{font-size:12.5px;padding:4px 9px}
+  .rbadge{min-width:18px;height:18px;font-size:11px;top:-3px;right:-4px}
+  .rcrown{width:17px;height:17px;bottom:-5px;right:-5px}
+  .rcrown svg{width:11px;height:11px}
+  .reader .rend{max-width:860px;padding:0 16px;margin:26px auto 40px;gap:12px}
+  .rend .rend-btn{width:56px;min-width:56px;height:56px;flex:0 0 56px}
+  .rend .rend-btn svg{width:22px;height:22px}
+  .rend-kosong{flex:0 0 56px;width:56px;height:56px}
+  .rend-sel{height:56px;min-width:168px;padding:0 20px;font-size:15.5px;gap:10px}
+  .rend-sel svg{width:17px;height:17px}
+  .rend-home{width:56px;height:56px}
+  .rend-home svg{width:22px;height:22px}
+  .rbotbar{padding:12px 22px}
+  .rbotbar .rbar{left:22px;right:22px;top:4px;height:4px}
+  .rbb-btn{width:52px;min-width:52px;height:52px}
+  .rbb-btn svg{width:20px;height:20px}
+  .rbb-kosong{width:52px;height:52px;flex:0 0 52px}
+  .rbb-ch{height:52px;max-width:240px;font-size:15px}
+  .rbb-ch svg{width:17px;height:17px}
+  .rfab{width:54px;height:54px;right:20px;bottom:22px}
+  .rfab svg{width:24px;height:24px}
+  body:has(.reader) .reader{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .chmenu{width:320px;max-height:400px;padding:10px}
+  .chm-head{font-size:12.5px;padding:9px 9px 11px}
+  .chm-head i{font-size:12.5px}
+  .chmenu a{font-size:15.5px;padding:11px 34px}
+  .chmenu a.on{font-size:16px}
+  .chmenu a svg{width:16px;height:16px}
+  .rset-card{width:min(540px,100%);padding:22px}
+  .rset-head b{font-size:24px}
+  .rchlist a{font-size:13.5px;padding:10px 12px}
+  .rset-card.sh-card{width:min(460px,100%)}
+  .lapor-card{width:min(480px,100%);padding:22px}
+  .lapor-ttl b{font-size:24px}
+  .lapor-ttl p{font-size:13px}
+  .lapor-ikon{width:46px;height:46px}
+  .lapor-x{width:40px;height:40px}
+  .lapor-jenis button{font-size:12px;min-height:70px}
+  .lapor-f label{font-size:11px}
+  .lapor input,.lapor textarea{font-size:13.5px;padding:12px 13px}
+  .lapor-kirim{height:48px;font-size:14px}
+  .lapor-note{font-size:11.5px}
+}
+@media (min-width:901px){ .rrail #rTop,.rrail #rDown{display:grid} }
