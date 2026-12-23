@@ -1790,3 +1790,11 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
 @media (max-width:700px){ .rank-nav .rnav{width:44px;height:44px} .rank-nav .rnav svg{width:20px;height:20px} }
 .rank-nav .rnav{grid-template-columns:1fr;justify-content:center;grid-auto-flow:column}
 .rank-nav .rnav svg{justify-self:center;align-self:center}
+
+.ad-slot{display:flex;align-items:center;justify-content:center;margin:20px auto;max-width:970px;min-height:90px;overflow:hidden;text-align:center}
+.ad-slot span{display:flex;align-items:center;justify-content:center;width:100%;min-height:90px;border:1px dashed var(--line2);border-radius:12px;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f6b82;background:rgba(255,255,255,.02)}
+.ad-slot ins{display:block;width:100%}
+.ad-slot iframe{max-width:100%}
+.reader .ad-slot{padding:0 12px}
+@media (max-width:700px){.ad-slot{margin:14px auto}.ad-slot span{min-height:70px}}

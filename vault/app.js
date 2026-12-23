@@ -140,6 +140,26 @@ function card(x, i = 0){
 }
 function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).join('')}</div>`; }
 
+/* ---------- iklan (konfigurasi di ads.js) ---------- */
+function iklanSlot(nama){
+  const A = window.ADS;
+  if (!A || !A.aktif || vipAktif()) return '';
+  const isi = (A.slot || {})[nama];
+  if (!isi && !A.placeholder) return '';
+  return `<div class="ad-slot" data-ad="${nama}" aria-label="Iklan">${isi || `<span>Slot iklan · ${nama}</span>`}</div>`;
+}
+function aktifkanIklan(){
+  document.querySelectorAll('.ad-slot').forEach(w => {
+    if (w.dataset.on) return; w.dataset.on = '1';
+    w.querySelectorAll('script').forEach(s => {
+      const b = document.createElement('script');
+      [...s.attributes].forEach(a => b.setAttribute(a.name, a.value));
+      b.text = s.textContent; s.replaceWith(b);
+    });
+  });
+  if (window.adsbygoogle){ try { document.querySelectorAll('.ad-slot ins.adsbygoogle').forEach(() => (window.adsbygoogle = window.adsbygoogle || []).push({})); } catch(e){} }
+}
+
 /* ---------- hero coverflow (gaya shini) ---------- */
 const kocok = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const heroList = () => kocok(DATA).slice(0,16);
@@ -209,6 +229,7 @@ function viewHome(){
         <button class="rnav" data-r="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </section>
+    ${iklanSlot('home')}
     <section class="sec">
       <div class="chips rank-tabs tipo" id="tipoTabs">
         <button class="chip is-on" data-f="" aria-pressed="true">Semua</button>
@@ -289,6 +310,7 @@ function viewBrowse(){
       <h1>Daftar Komik</h1>
       <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga</p>
     </div>
+    ${iklanSlot('browse')}
     <div class="filter-panel">
       <div class="filter-row">
         <div class="ff grow"><label for="bq">Cari Series</label>
@@ -411,6 +433,7 @@ function viewSeries(slug){
           <div class="tabs" id="dtabs">${tabs.map(([k, l]) =>
             `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
           <div class="dbody">${body}</div>
+          ${iklanSlot('detail')}
           ${recHTML}
         </div>
       </div>
@@ -731,6 +754,7 @@ function viewReader(slug, ch){
         <button class="rround" id="rLapor" type="button" aria-label="Laporkan chapter" title="Laporkan chapter"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.4v.1"/></svg></button>
       </div>
       <div class="pages" id="rpages">${pages}</div>
+      ${iklanSlot('reader')}
       <div class="rend">
         ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
         <div class="rend-tengah">
@@ -870,7 +894,7 @@ function viewPremium(){
     ['Badge VIP di komentar', 0, 1],
     ['Prioritas komentar (tampil di atas)', 0, 1],
     ['Akses awal chapter baru', 0, 1]
-  ].map(([n, g, p]) => (SESI.gratis && (g = 1, p = 1), `<tr><td>${n}</td><td class="ya">${g ? '✓' : '—'}</td><td class="ya"><b>${p ? '✓' : '—'}</b></td></tr>`)).join('');
+  ].map(([n, g, p]) => (SESI.gratis && (g = /iklan/i.test(n) ? 0 : 1, p = 1), `<tr><td>${n}</td><td class="ya">${g ? '✓' : '—'}</td><td class="ya"><b>${p ? '✓' : '—'}</b></td></tr>`)).join('');
 
   const status = v ? `
     <div class="vip-card">
@@ -902,7 +926,7 @@ function viewPremium(){
     </div>
     ${SESI.gratis ? `<div class="vip-card promo-gratis">
       <div class="vip-top"><span class="vip-badge">GRATIS</span><b>Vault Pass lagi dibuka gratis</b></div>
-      <div class="vip-meta">Sementara ini semua fitur premium — auto-scroll reader, bebas iklan, badge VIP, dan prioritas komentar — bisa dipakai semua pembaca tanpa bayar. Nanti kalau Vault Pass aktif lagi, infonya muncul di halaman ini.</div>
+      <div class="vip-meta">Sementara ini fitur premium — auto-scroll reader, badge VIP, dan prioritas komentar — bisa dipakai semua pembaca tanpa bayar. Iklan tetap tampil buat pengunjung; pemilik Vault Pass bebas iklan. Nanti kalau Vault Pass aktif lagi, infonya muncul di halaman ini.</div>
     </div>` : ''}
     ${status}
     ${SESI.gratis ? '' : `${v ? '' : `<div class="paket-grid" role="group" aria-label="Pilih paket">${kartu}</div>`}
@@ -1115,6 +1139,7 @@ function route(){
   else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
   else { html = view404(); crumb = ''; p[0] = '404'; }
   app.innerHTML = html;
+  aktifkanIklan();
   document.querySelectorAll('#topnav a,#botnav a').forEach(a => { const aktif = a.dataset.r === crumb; a.classList.toggle('on', aktif); if (aktif) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo({top:0, left:0, behavior:'instant'});
   if (!p.length) wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
@@ -1370,7 +1395,7 @@ function bindView(page){
       terapkanRset();
       const pgEl = document.getElementById('rpages');
       if (pgEl) pgEl.addEventListener('click', e => {
-        if (!RSET.klik || !el.classList.contains('mode-strip') || e.target.closest('a,button')) return;
+        if (!RSET.klik || !el.classList.contains('mode-strip') || e.target.closest('a,button,.ad-slot')) return;
         const arah = e.clientY < innerHeight / 2 ? -1 : 1;
         window.scrollBy({top: arah * Math.round(innerHeight * .88), behavior: 'smooth'});
       });
