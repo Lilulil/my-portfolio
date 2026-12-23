@@ -6,7 +6,7 @@ const LS = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 /* ---------- sesi & API (backend FastAPI di /api) ---------- */
-const SESI = { user: null, vip: null, bookmarks: [], readlist: [], google: false };
+const SESI = { user: null, vip: null, bookmarks: [], readlist: [], google: false, gratis: false };
 async function api(path, method = 'GET', body){
   let r;
   try {
@@ -25,6 +25,7 @@ async function muatSesi(){
     const j = await api('/me');
     SESI.user = j.user || null;
     SESI.vip = normVip(j.vip);
+    SESI.gratis = !!j.premium_gratis;
     if (SESI.user){
       const [b, r] = await Promise.all([api('/bookmarks'), api('/readlist')]);
       SESI.bookmarks = b.daftar || []; SESI.readlist = r.daftar || [];
@@ -475,7 +476,7 @@ rsetEl.querySelector('#rsetSpeed').addEventListener('input', e => {
 let autoTimer = null, autoRaf = 0;
 const KEC_AUTO = [30, 50, 80, 110, 150, 190, 240, 300, 360, 430];
 function autoScroll(nyala){
-  if (nyala && !vipAktif()){ gerbangVip('Auto scroll'); return; }
+  if (nyala && !SESI.gratis && !vipAktif()){ gerbangVip('Auto scroll'); return; }
   cancelAnimationFrame(autoRaf); autoRaf = 0; autoTimer = nyala ? 1 : null;
   const tombol = document.getElementById('rAuto');
   if (tombol) tombol.classList.toggle('on', !!nyala);
@@ -798,7 +799,7 @@ function vipAktif(){ return !!vipData(); }
 const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
 const tglID = ts => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 async function segarkanVip(){
-  try { const j = await api('/me'); SESI.user = j.user || null; SESI.vip = normVip(j.vip); } catch(e){}
+  try { const j = await api('/me'); SESI.user = j.user || null; SESI.vip = normVip(j.vip); SESI.gratis = !!j.premium_gratis; } catch(e){}
 }
 let paketDipilih = 'tiga', metodeDipilih = 'qris';
 
@@ -869,7 +870,7 @@ function viewPremium(){
     ['Badge VIP di komentar', 0, 1],
     ['Prioritas komentar (tampil di atas)', 0, 1],
     ['Akses awal chapter baru', 0, 1]
-  ].map(([n, g, p]) => `<tr><td>${n}</td><td class="ya">${g ? '✓' : '—'}</td><td class="ya"><b>${p ? '✓' : '—'}</b></td></tr>`).join('');
+  ].map(([n, g, p]) => (SESI.gratis && (g = 1, p = 1), `<tr><td>${n}</td><td class="ya">${g ? '✓' : '—'}</td><td class="ya"><b>${p ? '✓' : '—'}</b></td></tr>`)).join('');
 
   const status = v ? `
     <div class="vip-card">
@@ -899,9 +900,13 @@ function viewPremium(){
       <p>Buka semua fitur premium: bebas iklan, auto-scroll, badge VIP, dan prioritas komentar.</p>
       <span class="vip-badge besar" style="margin-top:14px">VAULT PASS</span>
     </div>
+    ${SESI.gratis ? `<div class="vip-card promo-gratis">
+      <div class="vip-top"><span class="vip-badge">GRATIS</span><b>Vault Pass lagi dibuka gratis</b></div>
+      <div class="vip-meta">Sementara ini semua fitur premium — auto-scroll reader, bebas iklan, badge VIP, dan prioritas komentar — bisa dipakai semua pembaca tanpa bayar. Nanti kalau Vault Pass aktif lagi, infonya muncul di halaman ini.</div>
+    </div>` : ''}
     ${status}
-    ${v ? '' : `<div class="paket-grid" role="group" aria-label="Pilih paket">${kartu}</div>`}
-    ${bayar}
+    ${SESI.gratis ? '' : `${v ? '' : `<div class="paket-grid" role="group" aria-label="Pilih paket">${kartu}</div>`}
+    ${bayar}`}
     <div class="prem-fitur">
       <h2 class="dsec">Perbandingan paket</h2>
       <table class="ftabel"><thead><tr><th>Fitur</th><th>Gratis</th><th>Vault Pass</th></tr></thead><tbody>${fitur}</tbody></table>
