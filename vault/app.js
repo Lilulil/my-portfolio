@@ -12,6 +12,8 @@ const AUTH = {
   keluar(){ LS.del('kvlt:user'); }
 };
 function segarkanMasuk(){
+  const pill = document.getElementById('btnPremium');
+  if (pill){ const vip = vipAktif(); pill.textContent = vip ? 'VIP' : 'Premium'; pill.classList.toggle('vip', vip); }
   const u = AUTH.user(), b = document.getElementById('btnMasuk');
   if (!b) return;
   if (u){
@@ -414,7 +416,7 @@ function terapkanRset(){
   const sp = document.getElementById('rsetSpeed'); if (sp) sp.value = RSET.speed;
   const spv = document.getElementById('rsetSpeedV'); if (spv) spv.textContent = RSET.speed;
 }
-function bukaRset(){ terapkanRset(); rsetEl.classList.add('open'); }
+function bukaRset(){ ingatFokus(); terapkanRset(); rsetEl.classList.add('open'); }
 rsetEl.addEventListener('click', e => {
   if (e.target === rsetEl || e.target.closest('#rsetTutup')){ rsetEl.classList.remove('open'); return; }
   const bt = e.target.closest('.rset-row button');
@@ -431,6 +433,7 @@ rsetEl.querySelector('#rsetSpeed').addEventListener('input', e => {
 let autoTimer = null, autoRaf = 0;
 const KEC_AUTO = [30, 50, 80, 110, 150, 190, 240, 300, 360, 430];
 function autoScroll(nyala){
+  if (nyala && !vipAktif()){ gerbangVip('Auto scroll'); return; }
   cancelAnimationFrame(autoRaf); autoRaf = 0; autoTimer = nyala ? 1 : null;
   const tombol = document.getElementById('rAuto');
   if (tombol) tombol.classList.toggle('on', !!nyala);
@@ -475,6 +478,7 @@ chmEl.setAttribute('aria-label', 'Daftar chapter');
 document.body.appendChild(chmEl);
 function tutupChm(){ chmEl.classList.remove('open'); const b = document.getElementById('rChBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function bukaChm(slug, n, total, anchor){
+  ingatFokus();
   chmEl.innerHTML = `<div class="chm-head"><span>Daftar Chapter</span><i>${total} chapter</i></div>` +
     Array.from({length: total}, (_, i) => total - i)
       .map(c => {
@@ -510,6 +514,7 @@ shEl.innerHTML = `<div class="rset-card sh-card" role="dialog" aria-modal="true"
 document.body.appendChild(shEl);
 shEl.addEventListener('click', e => { if (e.target === shEl || e.target.closest('#shTutup')) shEl.classList.remove('open'); });
 function bukaShare(url, judul){
+  ingatFokus();
   const u = encodeURIComponent(url), t = encodeURIComponent(judul);
   const peta = {fb: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
     x: `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
@@ -550,10 +555,10 @@ function waktuLalu(ts){
 }
 function htmlKomentar(slug, n){
   const u = AUTH.user();
-  const arr = komentarCh(slug, n).slice().sort((x, y) => (y.waktu || 0) - (x.waktu || 0));
+  const arr = komentarCh(slug, n).slice().sort((x, y) => (Number(!!y.vip) - Number(!!x.vip)) || ((y.waktu || 0) - (x.waktu || 0)));
   const isi = arr.length
     ? arr.map(k => `<div class="comment"><div class="av">${esc(String(k.nama || 'P').trim().slice(0, 1).toUpperCase())}</div>
-        <div class="cb"><b>${esc(k.nama || 'Pembaca')} <i class="kom-waktu">${waktuLalu(k.waktu)}</i></b>${esc(k.teks || '')}</div></div>`).join('')
+        <div class="cb"><b>${esc(k.nama || 'Pembaca')} ${k.vip ? '<i class="kom-vip">VIP</i>' : ''}<i class="kom-waktu">${waktuLalu(k.waktu)}</i></b>${esc(k.teks || '')}</div></div>`).join('')
     : `<div class="kom-kosong"><span>Belum ada komentar di chapter ini.</span><b>Jadi yang pertama!</b></div>`;
   const form = u
     ? `<form class="kom-form" id="komForm" autocomplete="off">
@@ -579,6 +584,7 @@ function segarkanBadgeKomentar(){
   if (bd){ bd.textContent = n; bd.style.display = n ? '' : 'none'; }
 }
 function bukaKomentar(slug, n){
+  ingatFokus();
   komAktif = { slug, ch: n };
   komEl.innerHTML = htmlKomentar(slug, n);
   komEl.classList.add('open');
@@ -592,7 +598,7 @@ function bukaKomentar(slug, n){
       const u = AUTH.user();
       if (!u){ err.textContent = 'Masuk dulu buat ikut komentar.'; return; }
       const arr = komentarCh(slug, n);
-      arr.push({ nama: u.nama || 'Pembaca', teks: teks.slice(0, 400), waktu: Date.now() });
+      arr.push({ nama: u.nama || 'Pembaca', teks: teks.slice(0, 400), waktu: Date.now(), vip: vipAktif() });
       simpanKomentarCh(slug, n, arr);
       komEl.innerHTML = htmlKomentar(slug, n);
       segarkanBadgeKomentar();
@@ -616,6 +622,7 @@ clEl.innerHTML = `<div class="rset-card" role="dialog" aria-modal="true" aria-la
 document.body.appendChild(clEl);
 clEl.addEventListener('click', e => { if (e.target === clEl || e.target.closest('#clTutup')) clEl.classList.remove('open'); });
 function bukaChList(slug, n){
+  ingatFokus();
   const x = bySlug(slug); if (!x) return;
   const total = Math.max(1, x.ch || 1);
   const list = document.getElementById('rchlist');
@@ -706,6 +713,7 @@ function viewProfile(){
   const av = u ? esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase()) : 'P';
   return `
     <h1 class="sr-only">Profil Pembaca</h1>
+    ${vipAktif() ? `<div class="vip-card" style="margin:0 0 14px;max-width:none"><div class="vip-top"><span class="vip-badge">VIP</span><b>Vault Pass aktif</b></div><div class="vip-meta">Aktif sampai <b>${tglID(vipData().sampai)}</b> · paket ${PAKET[vipData().paket]?.nama || '—'}</div></div>` : ''}
     <div class="prof ${u ? 'is-masuk' : ''}">
       <div class="av">${av}</div>
       <div class="prof-txt">
@@ -720,6 +728,126 @@ function viewProfile(){
       <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${bm}</div>Bookmark</div>
       <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${rl}</div>Readlist</div>
     </div>`;
+}
+
+
+
+/* ---------- Vault Pass (premium) ---------- */
+const PAKET = {
+  bulan: { nama: 'Bulanan', harga: 15000, hari: 30, hemat: 0 },
+  tiga:  { nama: '3 Bulan', harga: 39000, hari: 90, hemat: 13 },
+  tahun: { nama: 'Tahunan', harga: 129000, hari: 365, hemat: 28 }
+};
+const METODE = [['qris', 'QRIS'], ['gopay', 'GoPay'], ['dana', 'DANA'], ['ovo', 'OVO'], ['bca', 'Transfer BCA']];
+function vipData(){ const v = LS.get('kvlt:vip', null); if (!v || !v.sampai || v.sampai < Date.now()) return null; return v; }
+function vipAktif(){ return !!vipData(); }
+const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
+const tglID = ts => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+function aktifkanVip(idPaket, metode){
+  const pk = PAKET[idPaket] || PAKET.tiga, kini = Date.now();
+  const lama = vipData();
+  const mulai = lama ? lama.sampai : kini;
+  const data = { paket: idPaket, metode, order: 'KV-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+    mulai: lama ? lama.mulai : kini, sampai: mulai + pk.hari * 864e5, bayar: kini };
+  LS.set('kvlt:vip', data);
+  return data;
+}
+let paketDipilih = 'tiga', metodeDipilih = 'qris';
+function viewPremium(){
+  const v = vipData(), u = AUTH.user();
+  const kartu = Object.entries(PAKET).map(([id, pk]) => `
+    <button type="button" class="paket${id === paketDipilih ? ' on' : ''}" data-paket="${id}" aria-pressed="${id === paketDipilih}">
+      ${pk.hemat ? `<span class="paket-hemat">Hemat ${pk.hemat}%</span>` : '<span class="paket-hemat kosong">&nbsp;</span>'}
+      <span class="paket-nama">${pk.nama}</span>
+      <span class="paket-harga">${rupiah(pk.harga)}</span>
+      <span class="paket-hari">${rupiah(Math.round(pk.harga / pk.hari))} / hari · aktif ${pk.hari} hari</span>
+    </button>`).join('');
+  const fitur = [
+    ['Baca semua judul & chapter', 1, 1],
+    ['Bookmark & readlist', 1, 1],
+    ['Komentar per chapter', 1, 1],
+    ['Bebas iklan', 0, 1],
+    ['Auto-scroll reader & Ctrl+Space', 0, 1],
+    ['Badge VIP di komentar', 0, 1],
+    ['Prioritas komentar (tampil di atas)', 0, 1],
+    ['Akses awal chapter baru', 0, 1]
+  ].map(([n, g, p]) => `<tr><td>${n}</td><td class="ya">${g ? '✓' : '—'}</td><td class="ya"><b>${p ? '✓' : '—'}</b></td></tr>`).join('');
+
+  const status = v ? `
+    <div class="vip-card">
+      <div class="vip-top"><span class="vip-badge">VIP</span><b>Vault Pass aktif</b></div>
+      <div class="vip-meta">Paket <b>${PAKET[v.paket]?.nama || v.paket}</b> · aktif sampai <b>${tglID(v.sampai)}</b></div>
+      <div class="vip-meta">Order ${esc(v.order || '-')} · bayar via ${esc((METODE.find(m => m[0] === v.metode) || [,'—'])[1])}</div>
+      <a class="prof-btn" href="#/">Mulai baca</a>
+    </div>` : '';
+
+  const bayar = v ? '' : (!u ? `
+    <div class="prem-login">
+      <b>Masuk dulu buat beli Vault Pass</b>
+      <p>Akun dipakai buat nyimpen status VIP kamu.</p>
+      <div class="stact"><a class="prof-btn solid" href="#/masuk">Masuk</a><a class="prof-btn" href="#/masuk/daftar">Daftar</a></div>
+    </div>` : `
+    <div class="prem-bayar" id="premBayar">
+      <h2 class="dsec">Pilih metode pembayaran</h2>
+      <div class="metode" role="radiogroup" aria-label="Metode pembayaran">
+        ${METODE.map(([id, nm]) => `<button type="button" class="met${id === metodeDipilih ? ' on' : ''}" data-met="${id}" role="radio" aria-checked="${id === metodeDipilih}">${nm}</button>`).join('')}
+      </div>
+      <div class="bayar-total"><span>Total bayar</span><b id="premTotal">${rupiah(PAKET[paketDipilih].harga)}</b></div>
+      <button type="button" class="auth-kirim" id="premBayarBtn">Bayar sekarang</button>
+      <p class="stnote">Prototipe — pembayaran tidak nyata, status disimpan di perangkat ini.</p>
+    </div>`);
+
+  return `<div class="prem">
+    <div class="prem-hero">
+      <h1>Baca lebih nyaman, tanpa gangguan.</h1>
+      <p>Buka semua fitur premium: bebas iklan, auto-scroll, badge VIP, dan prioritas komentar.</p>
+      <span class="vip-badge besar" style="margin-top:14px">VAULT PASS</span>
+    </div>
+    ${status}
+    ${v ? '' : `<div class="paket-grid" role="group" aria-label="Pilih paket">${kartu}</div>`}
+    ${bayar}
+    <div class="prem-fitur">
+      <h2 class="dsec">Perbandingan paket</h2>
+      <table class="ftabel"><thead><tr><th>Fitur</th><th>Gratis</th><th>Vault Pass</th></tr></thead><tbody>${fitur}</tbody></table>
+    </div>
+  </div>`;
+}
+
+function view404(){
+  return `<div class="empty stpage">
+    <div class="stnum">404</div>
+    <h1>Halaman tidak ditemukan</h1>
+    <p>Sepertinya tautan yang kamu buka sudah pindah atau belum pernah ada.</p>
+    <div class="stact"><a class="prof-btn solid" href="#/">Kembali ke Home</a><a class="prof-btn" href="#/browse">Lihat daftar komik</a></div>
+  </div>`;
+}
+function viewTentang(){
+  return `<div class="stpage">
+    <h1>Tentang Komik Vault</h1>
+    <p>Komik Vault adalah perpustakaan komik pribadi untuk membaca manhwa, manga, manhua, dan rilisan 21+ dalam satu tempat — rapi, cepat, dan nyaman dibaca di HP maupun PC.</p>
+    <p>Semua judul di sini berupa pratinjau katalog. Hak cipta seluruh karya tetap milik pembuat dan penerbit aslinya; komik tidak kami unggah ulang tanpa izin.</p>
+    <h2>Fitur</h2>
+    <ul>
+      <li>Reader immersive dengan mode scroll vertikal, klik-untuk-gulir, auto-scroll, dan auto next chapter.</li>
+      <li>Bookmark dan readlist tersimpan di perangkat.</li>
+      <li>Komentar per chapter, lapor chapter rusak, dan request judul.</li>
+      <li>Vault Pass untuk pengalaman tanpa iklan dan fitur ekstra.</li>
+    </ul>
+    <p class="stnote">Prototipe — data akun, komentar, dan pembayaran disimpan lokal di perangkat ini.</p>
+    <div class="stact"><a class="prof-btn" href="#/">Kembali ke Home</a></div>
+  </div>`;
+}
+function viewDmca(){
+  return `<div class="stpage">
+    <h1>DMCA &amp; Hak Cipta</h1>
+    <p>Komik Vault menghormati hak cipta. Kami tidak meng-host file komik; katalog hanya berisi metadata dan pratinjau dari sumber publik.</p>
+    <h2>Jika kamu pemegang hak cipta</h2>
+    <p>Kirim pemberitahuan resmi berisi: judul karya, URL halaman di Komik Vault, bukti kepemilikan atau kuasa, dan informasi kontak yang bisa dihubungi. Kami tindak lanjuti maksimal 2×24 jam kerja.</p>
+    <h2>Lapor lebih cepat</h2>
+    <p>Gunakan tombol <a href="#" data-lapor="lain">Lapor → Lainnya</a> di footer, atau kirim lewat halaman <a href="#/tentang">Tentang</a>.</p>
+    <p class="stnote">Prototipe — halaman ini belum terhubung ke alamat email resmi.</p>
+    <div class="stact"><a class="prof-btn" href="#/">Kembali ke Home</a></div>
+  </div>`;
 }
 
 function viewMasuk(tab){
@@ -760,25 +888,52 @@ function viewMasuk(tab){
 
 
 const META_DESK = document.querySelector('meta[name="description"]');
+const setAttr = (id, val, attr = 'content') => { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); };
+const OG_DEFAULT = 'https://vault.ulil-abshor.my.id/img/covers/mangadex-under-the-oak-tree.webp';
 function aturMeta(page, p){
   const x = p[1] ? bySlug(p[1]) : null;
   let ttl = 'Komik Vault — Baca Komik, Manhwa, Manga & Manhua Bahasa Indonesia';
   let desk = 'Komik Vault — perpustakaan komik pribadimu. Manhwa, manga, manhua, 21+.';
-  if (page === 'browse'){ ttl = 'Browse Komik — Manhwa, Manhua, Manga | Komik Vault'; desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga, dan 21+ di Komik Vault.`; }
-  else if (page === 'manga' && x){
+  let jenis = 'website', gambar = OG_DEFAULT, ld = null;
+  const url = 'https://vault.ulil-abshor.my.id/' + (location.hash || '');
+  if (page === 'browse'){
+    ttl = 'Browse Komik — Manhwa, Manhua, Manga | Komik Vault';
+    desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga, dan 21+ di Komik Vault.`;
+    ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Daftar Komik', url };
+  } else if (page === 'manga' && x){
     ttl = `${x.t} — Baca Komik ${x.ty} Bahasa Indonesia | Komik Vault`;
     desk = (x.desc_id || x.desc || `Baca ${x.t} (${x.ty}) lengkap di Komik Vault.`).slice(0, 155);
-  }
-  else if (page === 'read' && x){
+    jenis = 'article';
+    if (x.img) gambar = new URL(x.img, location.origin).href;
+    ld = { '@context': 'https://schema.org', '@type': 'Book', name: x.t,
+      alternateName: (x.alts || []).map(a => a.t).slice(0, 12),
+      description: x.desc_id || x.desc || '', image: gambar,
+      genre: x.tags || [], author: x.author ? { '@type': 'Person', name: x.author } : undefined,
+      inLanguage: 'id', url, bookFormat: 'https://schema.org/EBook' };
+    if (x.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: x.rating, bestRating: 10, ratingCount: Math.max(1, x.follows || 1) };
+  } else if (page === 'read' && x){
     const ch = p[2] || 1;
     ttl = `${x.t} Chapter ${ch} — Komik Vault`;
     desk = `Baca ${x.t} chapter ${ch} bahasa Indonesia di Komik Vault.`;
-  }
-  else if (page === 'bookmarks'){ ttl = 'Bookmarks — Komik Vault'; desk = 'Komik yang kamu simpan di Komik Vault.'; }
+    jenis = 'article';
+    if (x.img) gambar = new URL(x.img, location.origin).href;
+    ld = { '@context': 'https://schema.org', '@type': 'Chapter', name: `${x.t} Chapter ${ch}`,
+      isPartOf: { '@type': 'Book', name: x.t }, url, inLanguage: 'id' };
+  } else if (page === 'bookmarks'){ ttl = 'Bookmarks — Komik Vault'; desk = 'Komik yang kamu simpan di Komik Vault.'; }
   else if (page === 'profile'){ ttl = 'Profil — Komik Vault'; desk = 'Profil pembaca Komik Vault.'; }
   else if (page === 'masuk'){ ttl = (p[1] === 'daftar' ? 'Daftar Akun' : 'Masuk') + ' — Komik Vault'; desk = 'Masuk atau daftar akun Komik Vault buat simpan bookmark & komentar.'; }
+  else if (page === 'premium'){ ttl = 'Vault Pass — Fitur Premium | Komik Vault'; desk = 'Bebas iklan, auto-scroll reader, badge VIP, dan fitur premium lain di Komik Vault.'; }
+  else if (page === 'tentang'){ ttl = 'Tentang — Komik Vault'; desk = 'Tentang Komik Vault.'; }
+  else if (page === 'dmca'){ ttl = 'DMCA & Hak Cipta — Komik Vault'; desk = 'Kebijakan DMCA dan hak cipta Komik Vault.'; }
+  else if (page === '404'){ ttl = 'Halaman tidak ditemukan — Komik Vault'; desk = 'Halaman yang kamu cari tidak ada.'; }
   document.title = ttl;
   if (META_DESK) META_DESK.setAttribute('content', desk);
+  setAttr('ogTitle', ttl); setAttr('ogDesc', desk); setAttr('ogUrl', url); setAttr('ogType', jenis); setAttr('ogImg', gambar);
+  setAttr('twTitle', ttl); setAttr('twDesc', desk); setAttr('twImg', gambar);
+  const can = document.getElementById('canon'); if (can) can.setAttribute('href', url);
+  let sc = document.getElementById('ldjson');
+  if (!sc){ sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.id = 'ldjson'; document.head.appendChild(sc); }
+  sc.textContent = JSON.stringify(ld || { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Komik Vault', url, inLanguage: 'id' });
 }
 
 /* ---------- router ---------- */
@@ -789,6 +944,7 @@ function route(){
   if (document.__rscroll){ window.removeEventListener('scroll', document.__rscroll); document.__rscroll = null; }
   if (typeof autoTimer !== 'undefined' && autoTimer){ cancelAnimationFrame(autoRaf); autoTimer = null; }
   document.__rnextShown = false;
+  if (document.__premTimer){ clearInterval(document.__premTimer); document.__premTimer = null; }
   const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/').filter(Boolean);
@@ -801,9 +957,13 @@ function route(){
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
   else if (p[0] === 'masuk'){ html = viewMasuk(p[1]); crumb = ''; }
+  else if (p[0] === 'tentang'){ html = viewTentang(); crumb = ''; }
+  else if (p[0] === 'dmca'){ html = viewDmca(); crumb = ''; }
+  else if (p[0] === 'premium'){ html = viewPremium(); crumb = ''; }
+  else if (p[0] === '404' || (p[0] === 'manga' && !bySlug(p[1])) || (p[0] === 'read' && !bySlug(p[1]))){ html = view404(); crumb = ''; }
   else if (p[0] === 'manga' && p[1]){ if (state.seriesSlug !== p[1]){ state.seriesSlug = p[1]; state.tab = 'overview'; } html = viewSeries(p[1]); crumb = 'browse'; }
   else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
-  else html = viewHome();
+  else { html = view404(); crumb = ''; p[0] = '404'; }
   app.innerHTML = html;
   document.querySelectorAll('#topnav a,#botnav a').forEach(a => { const aktif = a.dataset.r === crumb; a.classList.toggle('on', aktif); if (aktif) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo({top:0, left:0, behavior:'instant'});
@@ -813,6 +973,50 @@ function route(){
   bindView(p[0]);
 }
 function bindView(page){
+  if (page === 'premium'){
+    const segar = () => {
+      document.querySelectorAll('.paket').forEach(b => { const on = b.dataset.paket === paketDipilih; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('.met').forEach(b => { const on = b.dataset.met === metodeDipilih; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      const tt = document.getElementById('premTotal'); if (tt) tt.textContent = rupiah(PAKET[paketDipilih].harga);
+    };
+    document.querySelectorAll('.paket').forEach(b => b.addEventListener('click', () => { paketDipilih = b.dataset.paket; segar(); }));
+    document.querySelectorAll('.met').forEach(b => b.addEventListener('click', () => { metodeDipilih = b.dataset.met; segar(); }));
+    const tombolBayar = document.getElementById('premBayarBtn');
+    if (tombolBayar) tombolBayar.addEventListener('click', () => {
+      const pk = PAKET[paketDipilih], wadah = document.getElementById('premBayar');
+      const order = 'KV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      const label = (METODE.find(m => m[0] === metodeDipilih) || [,'—'])[1];
+      const instruksi = metodeDipilih === 'qris'
+        ? `<div class="qr" aria-hidden="true">${Array.from({length: 21*21}, (_, i) => (((i * 7 + (i % 21) * 3) % 5) < 2 || i % 17 === 0) ? '<i></i>' : '').join('')}</div><p class="inv-note">Scan QR pakai aplikasi bank / e-wallet apa pun.</p>`
+        : metodeDipilih === 'bca'
+          ? `<div class="inv-va"><span>Virtual Account</span><b>8808 1234 5678</b></div><p class="inv-note">Transfer tepat sesuai total, a.n. Komik Vault.</p>`
+          : `<div class="inv-va"><span>Nomor tujuan (${label})</span><b>0812-3456-7890</b></div><p class="inv-note">Kirim ke nomor di atas, a.n. Komik Vault.</p>`;
+      wadah.innerHTML = `<h2 class="dsec">Selesaikan pembayaran</h2>
+        <div class="inv">
+          <div class="inv-row"><span>Order</span><b>${order}</b></div>
+          <div class="inv-row"><span>Paket</span><b>${pk.nama} · ${pk.hari} hari</b></div>
+          <div class="inv-row"><span>Metode</span><b>${label}</b></div>
+          <div class="inv-row total"><span>Total</span><b>${rupiah(pk.harga)}</b></div>
+          ${instruksi}
+          <div class="inv-sisa">Sisa waktu <b id="premSisa">15:00</b></div>
+          <div class="stact"><button type="button" class="prof-btn" id="premBatal">Batalkan</button>
+            <button type="button" class="auth-kirim prem-selesai" id="premSelesai">Simulasi: saya sudah bayar</button></div>
+        </div>`;
+      let sisa = 15 * 60;
+      clearInterval(document.__premTimer);
+      const tulis = () => { const el = document.getElementById('premSisa'); if (!el) return; el.textContent = String(Math.floor(sisa/60)).padStart(2,'0') + ':' + String(sisa%60).padStart(2,'0'); };
+      document.__premTimer = setInterval(() => { sisa -= 1; if (sisa <= 0){ clearInterval(document.__premTimer); route(); toast('Waktu pembayaran habis'); return; } tulis(); }, 1000);
+      document.getElementById('premBatal').addEventListener('click', () => { clearInterval(document.__premTimer); route(); });
+      document.getElementById('premSelesai').addEventListener('click', () => {
+        clearInterval(document.__premTimer);
+        aktifkanVip(paketDipilih, metodeDipilih);
+        segarkanMasuk();
+        route();
+        toast('Pembayaran berhasil — Vault Pass aktif');
+      });
+    });
+    return;
+  }
   if (page === 'masuk'){
     const f = document.getElementById('authForm');
     const daftar = !!document.getElementById('authNama');
@@ -1049,6 +1253,34 @@ function bindView(page){
 }
 
 
+
+/* ---------- fokus & Esc untuk semua lapisan (modal, sheet, menu) ---------- */
+let fokusAwal = null, lapisanTadi = false;
+function ingatFokus(){
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.closest('.lapor,.rset,.sh,.chmenu,#cmdk')){ fokusAwal = a; lapisanTadi = true; }
+}
+function pulihkanFokus(){
+  const a = fokusAwal; fokusAwal = null; lapisanTadi = false;
+  if (a && document.contains(a) && a.focus){ try{ a.focus({preventScroll: true}); }catch(e){} }
+}
+function adaLapisanTerbuka(){
+  return !!(document.querySelector('.lapor.open,.rset.open,#chmenu.open') ||
+    !document.getElementById('cmdk').hidden ||
+    !document.getElementById('veil').hidden);
+}
+function tutupLapisan(){
+  if (!document.getElementById('cmdk').hidden){ closeCmdk(); pulihkanFokus(); return; }
+  const rset = document.querySelector('.rset.open');
+  if (rset){ rset.classList.remove('open'); pulihkanFokus(); return; }
+  if (typeof laporEl !== 'undefined' && laporEl.classList.contains('open')){ laporEl.classList.remove('open'); pulihkanFokus(); return; }
+  if (typeof chmEl !== 'undefined' && chmEl.classList.contains('open')){ tutupChm(); pulihkanFokus(); return; }
+  const veil = document.getElementById('veil');
+  if (veil && !veil.hidden){ closeModal(); pulihkanFokus(); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ tutupLapisan(); } });
+document.addEventListener('click', () => setTimeout(() => { if (lapisanTadi && !adaLapisanTerbuka()) pulihkanFokus(); }, 0));
+
 /* ---------- modal lapor ---------- */
 const laporEl = document.createElement("div");
 laporEl.className = "lapor";
@@ -1168,6 +1400,7 @@ document.getElementById("laporSasaran").addEventListener("input", e => {
   e.target.classList.remove("galat"); document.getElementById("laporErr").textContent = "";
 });
 function bukaLapor(j = "rusak", judul = ""){
+  ingatFokus();
   laporCard.classList.remove("sukses");
   document.getElementById("laporErr").textContent = "";
   document.getElementById("laporSasaran").classList.remove("galat");
@@ -1200,7 +1433,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('#btnMasuk')){ location.hash = AUTH.user() ? '#/profile' : '#/masuk'; return; }
   if (e.target.closest('#btnKeluar')){ AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); location.hash = '#/profile'; return; }
-  if (e.target.closest('#btnPremium')){ openPremium(); return; }
+  if (e.target.closest('#btnPremium')){ location.hash = '#/premium'; return; }
   if (e.target.id === 'veil'){ closeModal(); }
   const per = e.target.closest('[data-periode]');
   if (per){ toast('Belum aktif — preview'); return; }
@@ -1213,17 +1446,21 @@ document.addEventListener('change', e => {
 });
 
 /* ---------- modal ---------- */
-function openPremium(){
+function gerbangVip(fitur){
+  ingatFokus();
   const m = document.getElementById('modal'), v = document.getElementById('veil');
-  m.innerHTML = `<div class="modal-box">
-    <h3>Vault Pass</h3>
-    <p>Bebas iklan, prioritas update, dan pengalaman baca lebih nyaman.</p>
-    <ul><li>Bebas iklan</li><li>Badge VIP</li><li>Priority komentar</li><li>Auto-scroll reader</li></ul>
-    <div class="row"><button data-periode="close">Nanti saja</button><button class="primary" data-periode="bulan">Lihat paket</button></div>
+  m.innerHTML = `<div class="modal-box vip-gate">
+    <span class="vip-badge">VAULT PASS</span>
+    <h3>${esc(fitur)} itu fitur premium</h3>
+    <p>Buka di Vault Pass: bebas iklan, badge VIP, prioritas komentar, dan auto-scroll reader.</p>
+    <ul><li>Bebas iklan</li><li>Badge VIP di komentar</li><li>Prioritas komentar</li><li>Auto-scroll reader</li></ul>
+    <div class="row"><button type="button" id="gateNanti">Nanti saja</button><a class="primary" href="#/premium" id="gateLihat">Lihat paket</a></div>
   </div>`;
   m.hidden = false; v.hidden = false;
-  m.querySelector('[data-periode="close"]').addEventListener('click', closeModal);
+  document.getElementById('gateNanti').addEventListener('click', closeModal);
+  document.getElementById('gateLihat').addEventListener('click', closeModal);
 }
+function openPremium(){ gerbangVip('Vault Pass'); }
 function closeModal(){
   document.getElementById('modal').hidden = true;
   document.getElementById('veil').hidden = true;
@@ -1233,6 +1470,7 @@ function closeModal(){
 const cmdk = document.getElementById('cmdk'), cmdkQ = document.getElementById('cmdkQ'), cmdkList = document.getElementById('cmdkList');
 let cmdkSel = 0, cmdkHits = [];
 function openCmdk(){
+  if (cmdk.hidden) ingatFokus();
   cmdk.hidden = false; cmdkQ.value = ''; cmdkHits = DATA.slice(0, 8); renderCmdk(); cmdkQ.focus();
 }
 function closeCmdk(){ cmdk.hidden = true; }

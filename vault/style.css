@@ -1592,3 +1592,83 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
   .foot a{display:inline-block;padding-top:6px;padding-bottom:6px}
   .fbot a{display:inline-block;padding:6px 0}
 }
+
+/* halaman statis & 404 */
+.stpage{max-width:760px;margin:40px auto;padding:0 18px;line-height:1.7}
+.stpage h1{font-family:var(--serif);font-weight:400;font-size:34px;color:var(--head);margin:0 0 14px}
+.stpage h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:26px 0 8px;color:var(--head)}
+.stpage p{color:#c3ccdc;margin:0 0 12px}
+.stpage ul{margin:0 0 14px;padding-left:20px;color:#c3ccdc}
+.stpage a{color:var(--gold)}
+.stnote{font-size:12.5px;color:var(--mut)}
+.stact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.empty.stpage{text-align:center}
+.stnum{font-family:var(--serif);font-size:96px;line-height:1;color:var(--gold);letter-spacing:-.02em}
+.empty.stpage h1{font-size:28px;margin:8px 0 6px;color:var(--head)}
+.empty.stpage .stact{justify-content:center}
+.skip{position:absolute;left:-999px;top:8px;z-index:200;background:var(--gold);color:#1b1204;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip:focus{left:12px}
+
+/* Vault Pass */
+.vip-badge{display:inline-grid;place-items:center;padding:4px 10px;border-radius:99px;background:linear-gradient(180deg,#f6c96f,#dfa93e);color:#1b1204;font-size:11px;font-weight:800;letter-spacing:.08em}
+.vip-badge.besar{padding:6px 14px;font-size:12px}
+.pill.gold.vip{background:linear-gradient(180deg,#f6c96f,#dfa93e);color:#1b1204}
+.prem{max-width:1080px;margin:0 auto;padding:34px 18px 90px}
+.prem-hero{text-align:center;max-width:640px;margin:0 auto 30px}
+.prem-hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:14px 0 10px;color:var(--head)}
+.prem-hero p{color:var(--mut);margin:0;font-size:14.5px;line-height:1.6}
+.paket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.paket{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 18px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.paket:hover{border-color:rgba(79,140,255,.45);transform:translateY(-2px)}
+.paket.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(246,201,111,.12),rgba(13,20,36,.9))}
+.paket-hemat{align-self:flex-start;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(74,222,128,.16);color:#5ee08c;letter-spacing:.04em}
+.paket-hemat.kosong{visibility:hidden}
+.paket-nama{font-size:13px;font-weight:700;color:#c9d4e8;letter-spacing:.02em}
+.paket-harga{font-family:var(--serif);font-size:32px;color:var(--head)}
+.paket-hari{font-size:12px;color:var(--mut)}
+.prem-bayar{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg2)}
+.metode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.met{padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#c9d4e8;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.met.on{border-color:rgba(79,140,255,.7);background:rgba(79,140,255,.16);color:#fff}
+.bayar-total{display:flex;align-items:center;justify-content:space-between;padding:12px 0 16px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mut)}
+.bayar-total b{font-family:var(--serif);font-size:30px;color:var(--gold)}
+.prem-login{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg2);text-align:center}
+.prem-login p{color:var(--mut);font-size:13px;margin:6px 0 0}
+.vip-card{margin:0 auto 22px;max-width:560px;border:1px solid rgba(246,201,111,.4);border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(246,201,111,.12),rgba(11,18,32,.95));display:flex;flex-direction:column;gap:8px}
+.vip-top{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:24px;color:var(--head)}
+.vip-meta{font-size:13px;color:#c3ccdc}
+.vip-meta b{color:#fff}
+.vip-card .prof-btn{align-self:flex-start;margin-top:8px}
+.prem-fitur{margin-top:30px}
+.ftabel{width:100%;border-collapse:collapse;font-size:13.5px}
+.ftabel th{text-align:left;padding:12px 10px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+.ftabel td{padding:12px 10px;border-bottom:1px solid var(--line);color:#c9d4e8}
+.ftabel th:not(:first-child),.ftabel td:not(:first-child){text-align:center;width:110px}
+.ftabel .ya{color:var(--gold);font-weight:700}
+.inv{border:1px solid var(--line);border-radius:14px;padding:18px;background:#0b1424}
+.inv-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;color:var(--mut)}
+.inv-row b{color:#fff}
+.inv-row.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:12px}
+.inv-row.total b{font-family:var(--serif);font-size:26px;color:var(--gold)}
+.qr{display:grid;grid-template-columns:repeat(21,1fr);gap:1px;width:168px;height:168px;margin:16px auto 8px;padding:8px;background:#fff;border-radius:10px}
+.qr i{display:block;background:#0b1220}
+.inv-note{text-align:center;font-size:12.5px;color:var(--mut);margin:0 0 6px}
+.inv-va{margin:16px auto 8px;max-width:320px;text-align:center;border:1px dashed var(--line2);border-radius:12px;padding:12px}
+.inv-va span{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.inv-va b{font-size:20px;letter-spacing:.04em;color:#fff}
+.inv-sisa{text-align:center;font-size:13px;color:var(--mut);margin:14px 0 4px}
+.inv-sisa b{color:var(--gold);font-variant-numeric:tabular-nums}
+.prem-selesai{width:auto;flex:1}
+.inv .stact{justify-content:center}
+.inv .prof-btn{height:48px;padding:0 20px;border-radius:12px}
+.kom-vip{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;color:#1b1204;background:linear-gradient(180deg,#f6c96f,#dfa93e);border-radius:99px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+@media (max-width:720px){
+  .paket-grid{grid-template-columns:1fr}
+  .paket{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .paket-nama{width:100%}
+  .paket-harga{font-size:26px}
+  .paket-hari{width:100%}
+}
+
+/* avatar profil (tamu) kontras */
+.prof .av{background:linear-gradient(160deg,#2b200d,#101625);color:#f6c96f}
