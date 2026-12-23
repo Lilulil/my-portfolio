@@ -152,6 +152,8 @@ function viewHome(){
   const hero = heroList();
   const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
   return `
+    <h1 class="sr-only">Komik Vault — baca komik, manhwa, manga, dan manhua bahasa Indonesia</h1>
+    <h2 class="sr-only">Pilihan utama</h2>
     <section class="hero-wrap">
       <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
       <div class="hero-dots" id="dots">${hero.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
@@ -275,6 +277,7 @@ function viewBrowse(){
       </div>
     </div>
     <div class="bcount" id="bcount">${semua.length} series ditemukan · halaman ${state.page} dari ${tp}</div>
+    <h2 class="sr-only">Hasil daftar komik</h2>
     <div id="bgrid">${cards(list)}</div>
     <nav class="pager" id="bpager" aria-label="Halaman daftar komik">${browsePager(tp)}</nav>`;
 }
@@ -702,6 +705,7 @@ function viewProfile(){
   const u = AUTH.user();
   const av = u ? esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase()) : 'P';
   return `
+    <h1 class="sr-only">Profil Pembaca</h1>
     <div class="prof ${u ? 'is-masuk' : ''}">
       <div class="av">${av}</div>
       <div class="prof-txt">
@@ -754,6 +758,29 @@ function viewMasuk(tab){
   </div>`;
 }
 
+
+const META_DESK = document.querySelector('meta[name="description"]');
+function aturMeta(page, p){
+  const x = p[1] ? bySlug(p[1]) : null;
+  let ttl = 'Komik Vault — Baca Komik, Manhwa, Manga & Manhua Bahasa Indonesia';
+  let desk = 'Komik Vault — perpustakaan komik pribadimu. Manhwa, manga, manhua, 21+.';
+  if (page === 'browse'){ ttl = 'Browse Komik — Manhwa, Manhua, Manga | Komik Vault'; desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga, dan 21+ di Komik Vault.`; }
+  else if (page === 'manga' && x){
+    ttl = `${x.t} — Baca Komik ${x.ty} Bahasa Indonesia | Komik Vault`;
+    desk = (x.desc_id || x.desc || `Baca ${x.t} (${x.ty}) lengkap di Komik Vault.`).slice(0, 155);
+  }
+  else if (page === 'read' && x){
+    const ch = p[2] || 1;
+    ttl = `${x.t} Chapter ${ch} — Komik Vault`;
+    desk = `Baca ${x.t} chapter ${ch} bahasa Indonesia di Komik Vault.`;
+  }
+  else if (page === 'bookmarks'){ ttl = 'Bookmarks — Komik Vault'; desk = 'Komik yang kamu simpan di Komik Vault.'; }
+  else if (page === 'profile'){ ttl = 'Profil — Komik Vault'; desk = 'Profil pembaca Komik Vault.'; }
+  else if (page === 'masuk'){ ttl = (p[1] === 'daftar' ? 'Daftar Akun' : 'Masuk') + ' — Komik Vault'; desk = 'Masuk atau daftar akun Komik Vault buat simpan bookmark & komentar.'; }
+  document.title = ttl;
+  if (META_DESK) META_DESK.setAttribute('content', desk);
+}
+
 /* ---------- router ---------- */
 function route(){
   document.querySelectorAll('.rset.open').forEach(e => e.classList.remove('open'));
@@ -782,6 +809,7 @@ function route(){
   window.scrollTo({top:0, left:0, behavior:'instant'});
   if (!p.length) wireHero(); else if (heroTimer){ clearInterval(heroTimer); heroTimer = null; }
   segarkanMasuk();
+  aturMeta(p[0], p);
   bindView(p[0]);
 }
 function bindView(page){
