@@ -776,6 +776,7 @@ function viewProfile(){
         ? `<button type="button" class="prof-btn" id="btnKeluar">Keluar</button>`
         : `<a class="prof-btn solid" href="#/masuk">Masuk</a>`}
     </div>
+    ${u && u.email_verified === false ? `<div class="verif-bar"><span>Email <b>${esc(u.email || '')}</b> belum diverifikasi. Cek inbox kamu (atau folder spam).</span><button type="button" class="prof-btn" id="btnVerif">Kirim ulang email</button></div>` : ''}
     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${bm}</div>Bookmark</div>
       <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${rl}</div>Readlist</div>
@@ -968,6 +969,7 @@ function viewMasuk(tab){
             <button type="button" class="auth-mata" id="authMata" aria-label="Tampilkan password" title="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
           </div>
         </div>
+        ${daftar ? '' : '<div class="auth-lupa-row"><a class="auth-lupa" href="#/masuk/lupa">Lupa password?</a></div>'}
         <span class="lapor-err" id="authErr" role="alert"></span>
         <button type="submit" class="auth-kirim">${daftar ? 'Buat akun' : 'Masuk'}</button>
       </form>
@@ -981,6 +983,49 @@ function viewMasuk(tab){
   </div>`;
 }
 
+
+function viewLupa(){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="auth-logo" aria-hidden="true">KV</span>
+        <h1>Lupa password?</h1>
+        <p>Masukkan email akun kamu — kami kirim tautan buat bikin password baru.</p>
+      </div>
+      <form class="auth-form" id="lupaForm" novalidate>
+        <div class="lapor-f"><label for="lupaEmail">Email</label><input id="lupaEmail" type="email" placeholder="nama@email.com" autocomplete="email" inputmode="email"></div>
+        <span class="lapor-err" id="lupaErr" role="alert"></span>
+        <button type="submit" class="auth-kirim">Kirim tautan reset</button>
+      </form>
+      <p class="auth-note"><a href="#/masuk">← Kembali ke halaman masuk</a></p>
+    </div>
+  </div>`;
+}
+function viewReset(token){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="auth-logo" aria-hidden="true">KV</span>
+        <h1>Bikin password baru</h1>
+        <p>Minimal 8 karakter. Setelah diganti, semua sesi lama otomatis keluar.</p>
+      </div>
+      <form class="auth-form" id="resetForm" novalidate>
+        <div class="lapor-f"><label for="resetPw">Password baru</label>
+          <div class="auth-pw">
+            <input id="resetPw" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password">
+            <button type="button" class="auth-mata" id="resetMata" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+          </div>
+        </div>
+        <div class="lapor-f"><label for="resetPw2">Ulangi password</label><input id="resetPw2" type="password" placeholder="Ketik ulang" autocomplete="new-password"></div>
+        <span class="lapor-err" id="resetErr" role="alert"></span>
+        <button type="submit" class="auth-kirim">Simpan password</button>
+      </form>
+      <p class="auth-note"><a href="#/masuk">← Kembali ke halaman masuk</a></p>
+    </div>
+  </div>`;
+}
 
 const META_DESK = document.querySelector('meta[name="description"]');
 const setAttr = (id, val, attr = 'content') => { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); };
@@ -1016,7 +1061,8 @@ function aturMeta(page, p){
       isPartOf: { '@type': 'Book', name: x.t }, url, inLanguage: 'id' };
   } else if (page === 'bookmarks'){ ttl = 'Bookmarks — Komik Vault'; desk = 'Komik yang kamu simpan di Komik Vault.'; }
   else if (page === 'profile'){ ttl = 'Profil — Komik Vault'; desk = 'Profil pembaca Komik Vault.'; }
-  else if (page === 'masuk'){ ttl = (p[1] === 'daftar' ? 'Daftar Akun' : 'Masuk') + ' — Komik Vault'; desk = 'Masuk atau daftar akun Komik Vault buat simpan bookmark & komentar.'; }
+  else if (page === 'masuk'){ ttl = (p[1] === 'daftar' ? 'Daftar Akun' : p[1] === 'lupa' ? 'Lupa Password' : 'Masuk') + ' — Komik Vault'; desk = 'Masuk atau daftar akun Komik Vault buat simpan bookmark & komentar.'; }
+  else if (page === 'reset'){ ttl = 'Reset Password — Komik Vault'; desk = 'Bikin password baru untuk akun Komik Vault kamu.'; }
   else if (page === 'premium'){ ttl = 'Vault Pass — Fitur Premium | Komik Vault'; desk = 'Bebas iklan, auto-scroll reader, badge VIP, dan fitur premium lain di Komik Vault.'; }
   else if (page === 'tentang'){ ttl = 'Tentang — Komik Vault'; desk = 'Tentang Komik Vault.'; }
   else if (page === 'dmca'){ ttl = 'DMCA & Hak Cipta — Komik Vault'; desk = 'Kebijakan DMCA dan hak cipta Komik Vault.'; }
@@ -1043,7 +1089,9 @@ function route(){
   if (document.__premPoll){ clearInterval(document.__premPoll); document.__premPoll = null; }
   const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
   const h = location.hash.replace(/^#\/?/, '');
-  const p = h.split('/').filter(Boolean);
+  const [hpath, hq] = h.split('?');
+  document.__hq = new URLSearchParams(hq || '');
+  const p = hpath.split('/').filter(Boolean);
   let html = '', crumb = 'home';
   if (p.length === 0) html = viewHome();
   else if (p[0] === 'browse'){
@@ -1052,7 +1100,8 @@ function route(){
     html = viewBrowse(); crumb = 'browse'; }
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
-  else if (p[0] === 'masuk'){ html = viewMasuk(p[1]); crumb = ''; }
+  else if (p[0] === 'masuk'){ html = p[1] === 'lupa' ? viewLupa() : viewMasuk(p[1]); crumb = ''; }
+  else if (p[0] === 'reset'){ html = viewReset(decodeURIComponent(p[1] || '')); crumb = ''; }
   else if (p[0] === 'tentang'){ html = viewTentang(); crumb = ''; }
   else if (p[0] === 'dmca'){ html = viewDmca(); crumb = ''; }
   else if (p[0] === 'premium'){ html = viewPremium(); crumb = ''; }
@@ -1100,6 +1149,24 @@ function bindView(page){
     return;
   }
   if (page === 'masuk'){
+    if (!document.getElementById('authForm')){
+      const lf = document.getElementById('lupaForm');
+      if (lf){
+        const em = document.getElementById('lupaEmail'), er = document.getElementById('lupaErr');
+        em.addEventListener('input', () => { er.textContent = ''; em.classList.remove('galat'); });
+        lf.addEventListener('submit', async e => {
+          e.preventDefault(); er.textContent = '';
+          const email = em.value.trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ er.textContent = 'Format email belum benar.'; em.classList.add('galat'); em.focus(); return; }
+          const b = lf.querySelector('.auth-kirim'); b.disabled = true; b.textContent = 'Mengirim…';
+          try {
+            await api('/auth/lupa', 'POST', { email });
+            lf.innerHTML = `<div class="auth-sukses"><b>Tautan sudah dikirim</b><span>Kalau email itu terdaftar, tautan reset password sudah masuk ke inbox (berlaku 1 jam). Cek folder spam juga ya.</span></div>`;
+          } catch(err2){ er.textContent = err2.message || 'Gagal. Coba lagi.'; b.disabled = false; b.textContent = 'Kirim tautan reset'; }
+        });
+      }
+      return;
+    }
     const f = document.getElementById('authForm');
     const daftar = !!document.getElementById('authNama');
     const err = document.getElementById('authErr');
@@ -1147,9 +1214,37 @@ function bindView(page){
     }
     return;
   }
+  if (page === 'reset'){
+    const f = document.getElementById('resetForm'); if (!f) return;
+    const token = decodeURIComponent((location.hash.replace(/^#\/?/, '').split('/')[1] || '').split('?')[0]);
+    const pw = document.getElementById('resetPw'), pw2 = document.getElementById('resetPw2'), er = document.getElementById('resetErr');
+    document.getElementById('resetMata').addEventListener('click', () => { const s = pw.type === 'password'; pw.type = s ? 'text' : 'password'; pw2.type = pw.type; });
+    [pw, pw2].forEach(i => i.addEventListener('input', () => { er.textContent = ''; i.classList.remove('galat'); }));
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); er.textContent = '';
+      if (pw.value.length < 8){ er.textContent = 'Password minimal 8 karakter.'; pw.classList.add('galat'); pw.focus(); return; }
+      if (pw.value !== pw2.value){ er.textContent = 'Password ulangan belum sama.'; pw2.classList.add('galat'); pw2.focus(); return; }
+      const b = f.querySelector('.auth-kirim'); b.disabled = true; b.textContent = 'Menyimpan…';
+      try { await api('/auth/reset', 'POST', { token, password: pw.value }); toast('Password berhasil diganti — silakan masuk'); location.hash = '#/masuk'; }
+      catch(err2){ er.textContent = err2.message || 'Gagal.'; b.disabled = false; b.textContent = 'Simpan password'; }
+    });
+    return;
+  }
   if (page === 'profile'){
     const kl = document.getElementById('btnKeluar');
     if (kl) kl.addEventListener('click', async () => { await AUTH.keluar(); segarkanMasuk(); toast('Kamu sudah keluar'); route(); });
+    const bv = document.getElementById('btnVerif');
+    if (bv) bv.addEventListener('click', async () => {
+      const t = bv.textContent; bv.disabled = true; bv.textContent = 'Mengirim…';
+      try { await api('/auth/verify/kirim', 'POST', {}); toast('Email verifikasi dikirim — cek inbox kamu'); bv.textContent = 'Terkirim'; }
+      catch(err2){ toast(err2.message || 'Gagal mengirim.'); bv.disabled = false; bv.textContent = t; }
+    });
+    const q = document.__hq;
+    if (q && q.get('verif')){
+      toast(q.get('verif') === 'ok' ? 'Email berhasil diverifikasi 🎉' : 'Tautan verifikasi nggak valid atau sudah kedaluwarsa');
+      history.replaceState(null, '', '#/profile');
+      muatSesi().then(segarkanMasuk);
+    }
   }
   if (page === 'browse'){
     const q = document.getElementById('bq'), sort = document.getElementById('bsort');
