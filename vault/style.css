@@ -1736,3 +1736,11 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
   .lapor-note{font-size:11.5px}
 }
 @media (min-width:901px){ .rrail #rTop,.rrail #rDown{display:grid} }
+
+/* tombol "Lihat paket" di modal gate ikut gaya tombol (bukan link polos) */
+.modal-box .row a.primary{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:10px;
+  background:linear-gradient(180deg,#3a72d8,#2c63c9);color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;
+  border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.modal-box .row a.primary:hover{filter:brightness(1.07)}
+.modal-box .row button{display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;cursor:pointer}
+.modal-box .row button:hover{border-color:rgba(79,140,255,.5);color:#fff}
