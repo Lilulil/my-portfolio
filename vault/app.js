@@ -144,20 +144,38 @@ function cards(list){ return `<div class="grid">${list.map((x,i)=>card(x,i)).joi
 function iklanSlot(nama){
   const A = window.ADS;
   if (!A || !A.aktif || vipAktif()) return '';
-  const isi = (A.slot || {})[nama];
+  let isi = (A.slot || {})[nama];
+  if (typeof isi === 'function') isi = isi();
+  if (isi && typeof isi === 'object'){
+    const w = typeof isi.w === 'function' ? isi.w() : isi.w, h = typeof isi.h === 'function' ? isi.h() : isi.h;
+    const doc = `<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent">${typeof isi.html === 'function' ? isi.html() : isi.html}</body></html>`;
+    return `<div class="ad-slot ad-${nama}" data-ad="${nama}" aria-label="Iklan"><iframe title="Iklan" width="${w}" height="${h}" style="border:0;display:block;width:${w}px;height:${h}px;max-width:100%" scrolling="no" srcdoc="${esc(doc)}"></iframe></div>`;
+  }
   if (!isi && !A.placeholder) return '';
   return `<div class="ad-slot" data-ad="${nama}" aria-label="Iklan">${isi || `<span>Slot iklan · ${nama}</span>`}</div>`;
+}
+function hidupkanScript(wadah){
+  wadah.querySelectorAll('script').forEach(s => {
+    const b = document.createElement('script');
+    [...s.attributes].forEach(a => b.setAttribute(a.name, a.value));
+    b.text = s.textContent; s.replaceWith(b);
+  });
 }
 function aktifkanIklan(){
   document.querySelectorAll('.ad-slot').forEach(w => {
     if (w.dataset.on) return; w.dataset.on = '1';
-    w.querySelectorAll('script').forEach(s => {
-      const b = document.createElement('script');
-      [...s.attributes].forEach(a => b.setAttribute(a.name, a.value));
-      b.text = s.textContent; s.replaceWith(b);
-    });
+    hidupkanScript(w);
   });
   if (window.adsbygoogle){ try { document.querySelectorAll('.ad-slot ins.adsbygoogle').forEach(() => (window.adsbygoogle = window.adsbygoogle || []).push({})); } catch(e){} }
+}
+function iklanGlobal(){
+  const A = window.ADS;
+  if (!A || !A.aktif || vipAktif() || window.__iklanGlobal) return;
+  window.__iklanGlobal = 1;
+  const w = document.createElement('div'); w.id = 'ads-global'; w.hidden = true;
+  w.innerHTML = (A.popunder || '') + (A.social || '');
+  document.body.appendChild(w);
+  hidupkanScript(w);
 }
 
 /* ---------- hero coverflow (gaya shini) ---------- */
@@ -241,6 +259,7 @@ function viewHome(){
     </section>
     <div class="grid" id="homegrid">${gridHTML()}</div>
     <nav class="pager" id="pager" aria-label="Halaman daftar komik">${pagerHTML()}</nav>
+    ${iklanSlot('native')}
     <section class="sec is-off">
       <div class="sechead"><h2>Populer</h2><span class="more">Berdasarkan follower</span></div>
       ${cards(popular)}
@@ -1777,6 +1796,7 @@ window.addEventListener('resize', () => {
   await muatSesi();
   try { const h = await api('/health'); SESI.google = !!h.google; } catch(e){}
   route();
+  iklanGlobal();
 })();
 
 
