@@ -1,5 +1,7 @@
 const abs = u => (typeof u === 'string' && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u;
-const DATA = (window.SHINI || []).map(x => ({...x, img: abs(x.img), slug: x.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}));
+const slugLama = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugAsli = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const DATA = (window.SHINI || []).map(x => ({...x, img: abs(x.img), slug: slugAsli(x.t), slugLama: slugLama(x.t)}));
 if (window.CHAPTERS) for (const sl in window.CHAPTERS) for (const c in window.CHAPTERS[sl]) window.CHAPTERS[sl][c] = window.CHAPTERS[sl][c].map(abs);
 /* akses awal chapter baru — N chapter terbaru khusus Vault Pass (saat promo gratis: dibuka semua) */
 const AWAL_VIP = 1;
@@ -64,7 +66,7 @@ const badge = x => x.adult ? `<span class="srcbadge adult">21+</span>`
   : `<span class="srcbadge flag" title="${x.ty}">${BENDERA[x.ty]||""}</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n >= 1000 ? (n/1000).toFixed(n >= 10000 ? 0 : 1).replace('.0','') + 'k' : String(n);
-const bySlug = s => DATA.find(x => x.slug === s);
+const bySlug = s => DATA.find(x => x.slug === s) || DATA.find(x => x.slugLama === s);
 const cocokCari = (x, q) => (x.t + ' ' + (x.alts || []).map(a => a.t).join(' ')).toLowerCase().includes(q);
 
 /* ---------- state ---------- */
@@ -468,6 +470,7 @@ function repaintBrowse(){
 function viewSeries(slug){
   const x = bySlug(slug);
   if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="/browse">Lihat daftar</a></div>`;
+  if (slug !== x.slug) history.replaceState(null, '', '/manga/' + x.slug);
   const marked = bookmarks().includes(slug);
   const inList = readlist().includes(slug);
   const tabs = [['overview', 'Overview'], ['chapter', `Chapter ${x.ch || 1}`], ['comment', 'Comment']];
@@ -829,6 +832,7 @@ function halamanContoh(x, i, total){
 function viewReader(slug, ch){
   const x = bySlug(slug);
   if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="/browse">Lihat daftar</a></div>`;
+  if (slug !== x.slug) history.replaceState(null, '', '/read/' + x.slug + '/' + (ch || 1));
   const total = Math.max(1, x.ch || 1);
   const n = Math.min(total, Math.max(1, Number(ch) || 1));
   if (chKunci(n, total)) return `
