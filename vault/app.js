@@ -213,25 +213,39 @@ function cekUlangAdblock(tombol){
 }
 function terapkanAdblock(page){
   __halamanIni = page || '';
+  if (document.__adbScroll){ window.removeEventListener('scroll', document.__adbScroll); document.__adbScroll = null; }
+  if (document.__adbTimer){ clearTimeout(document.__adbTimer); document.__adbTimer = null; }
   document.querySelectorAll('.adb-tutup,.adb-bar').forEach(e => e.remove());
   document.documentElement.classList.remove('adb-lock');
   if (!window.__adblock || vipAktif() || !window.ADS || !window.ADS.aktif) return;
   if (page === 'read'){
-    const d = document.createElement('div');
-    d.className = 'adb-tutup';
-    d.innerHTML = `<div class="adb-box" role="dialog" aria-modal="true" aria-label="Adblock terdeteksi">
-        <span class="adb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
-        <h2>Adblock terdeteksi</h2>
-        <p>Iklan bantu KomikVault tetap gratis. Matikan adblock buat <b>komikvault.my.id</b> dulu, terus lanjut baca.</p>
-        <div class="adb-act">
-          <button type="button" class="adb-btn primary" id="adbCek">Saya sudah matikan</button>
-          ${SESI.gratis ? '' : '<a class="adb-btn" href="#/premium">Pakai Vault Pass</a>'}
-        </div>
-        <p class="adb-note">${SESI.gratis ? 'Vault Pass lagi gratis — pemiliknya bebas iklan.' : 'Vault Pass bebas iklan, tanpa perlu matikan adblock.'}</p>
-      </div>`;
-    document.body.appendChild(d);
-    document.documentElement.classList.add('adb-lock');
-    document.getElementById('adbCek').addEventListener('click', e => cekUlangAdblock(e.currentTarget));
+    const tampil = () => {
+      if (document.__adbTampil) return;
+      document.__adbTampil = 1;
+      const d = document.createElement('div');
+      d.className = 'adb-tutup';
+      d.innerHTML = `<div class="adb-box" role="dialog" aria-modal="true" aria-label="Adblock terdeteksi">
+          <span class="adb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h2>Adblock terdeteksi</h2>
+          <p>Iklan bantu KomikVault tetap gratis. Matikan adblock buat <b>komikvault.my.id</b> dulu, terus lanjut baca.</p>
+          <div class="adb-act">
+            <button type="button" class="adb-btn primary" id="adbCek">Saya sudah matikan</button>
+            ${SESI.gratis ? '' : '<a class="adb-btn" href="#/premium">Pakai Vault Pass</a>'}
+          </div>
+          <p class="adb-note">${SESI.gratis ? 'Vault Pass lagi gratis — pemiliknya bebas iklan.' : 'Vault Pass bebas iklan, tanpa perlu matikan adblock.'}</p>
+        </div>`;
+      document.body.appendChild(d);
+      document.documentElement.classList.add('adb-lock');
+      document.getElementById('adbCek').addEventListener('click', e => cekUlangAdblock(e.currentTarget));
+    };
+    document.__adbTampil = 0;
+    const lepas = () => {
+      if (document.__adbScroll){ window.removeEventListener('scroll', document.__adbScroll); document.__adbScroll = null; }
+      if (document.__adbTimer){ clearTimeout(document.__adbTimer); document.__adbTimer = null; }
+    };
+    document.__adbScroll = () => { if (window.scrollY > innerHeight * 1.4){ lepas(); tampil(); } };
+    window.addEventListener('scroll', document.__adbScroll, {passive: true});
+    document.__adbTimer = setTimeout(() => { lepas(); tampil(); }, 15000);
     return;
   }
   if (sessionStorage.getItem('adb-ok')) return;
