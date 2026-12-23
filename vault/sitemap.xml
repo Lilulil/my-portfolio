@@ -9,4 +9,6 @@
   <url><loc>https://komikvault.my.id/#/premium</loc><priority>0.7</priority></url>
   <url><loc>https://komikvault.my.id/#/tentang</loc><priority>0.5</priority></url>
   <url><loc>https://komikvault.my.id/#/dmca</loc><priority>0.4</priority></url>
+  <url><loc>https://komikvault.my.id/privacy</loc><priority>0.4</priority></url>
+  <url><loc>https://komikvault.my.id/terms</loc><priority>0.4</priority></url>
 </urlset>
