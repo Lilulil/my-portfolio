@@ -742,17 +742,19 @@ const PAKET = {
   tahun: { nama: 'Tahunan', harga: 129000, hari: 365, hemat: 28 }
 };
 const METODE = [['qris', 'QRIS'], ['gopay', 'GoPay'], ['dana', 'DANA'], ['ovo', 'OVO'], ['bca', 'Transfer BCA']];
-function vipData(){ const v = LS.get('kvlt:vip', null); if (!v || !v.sampai || v.sampai < Date.now()) return null; return v; }
+function vipKey(){ const u = AUTH.user(); return u ? 'kvlt:vip:' + String(u.email || u.nama || '').toLowerCase() : null; }
+function vipData(){ const k = vipKey(); if (!k) return null; const v = LS.get(k, null); if (!v || !v.sampai || v.sampai < Date.now()) return null; return v; }
 function vipAktif(){ return !!vipData(); }
 const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
 const tglID = ts => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 function aktifkanVip(idPaket, metode){
+  const k = vipKey(); if (!k) return null;
   const pk = PAKET[idPaket] || PAKET.tiga, kini = Date.now();
   const lama = vipData();
   const mulai = lama ? lama.sampai : kini;
   const data = { paket: idPaket, metode, order: 'KV-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
     mulai: lama ? lama.mulai : kini, sampai: mulai + pk.hari * 864e5, bayar: kini };
-  LS.set('kvlt:vip', data);
+  LS.set(k, data);
   return data;
 }
 let paketDipilih = 'tiga', metodeDipilih = 'qris';
