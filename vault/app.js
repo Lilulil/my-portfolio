@@ -984,13 +984,13 @@ function viewMasuk(tab){
 
 const META_DESK = document.querySelector('meta[name="description"]');
 const setAttr = (id, val, attr = 'content') => { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); };
-const OG_DEFAULT = 'https://vault.ulil-abshor.my.id/img/covers/mangadex-under-the-oak-tree.webp';
+const OG_DEFAULT = location.origin + '/img/covers/mangadex-under-the-oak-tree.webp';
 function aturMeta(page, p){
   const x = p[1] ? bySlug(p[1]) : null;
   let ttl = 'Komik Vault — Baca Komik, Manhwa, Manga & Manhua Bahasa Indonesia';
   let desk = 'Komik Vault — perpustakaan komik pribadimu. Manhwa, manga, manhua, 21+.';
   let jenis = 'website', gambar = OG_DEFAULT, ld = null;
-  const url = 'https://vault.ulil-abshor.my.id/' + (location.hash || '');
+  const url = location.origin + '/' + (location.hash || '');
   if (page === 'browse'){
     ttl = 'Browse Komik — Manhwa, Manhua, Manga | Komik Vault';
     desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga, dan 21+ di Komik Vault.`;
