@@ -1,4 +1,6 @@
-const DATA = (window.SHINI || []).map(x => ({...x, slug: x.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}));
+const abs = u => (typeof u === 'string' && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u;
+const DATA = (window.SHINI || []).map(x => ({...x, img: abs(x.img), slug: x.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}));
+if (window.CHAPTERS) for (const sl in window.CHAPTERS) for (const c in window.CHAPTERS[sl]) window.CHAPTERS[sl][c] = window.CHAPTERS[sl][c].map(abs);
 const app = document.getElementById('app');
 const LS = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
@@ -49,9 +51,9 @@ function segarkanMasuk(){
   }
 }
 const BENDERA = {
-  Manhwa:`<img src="img/flags/kr.png" alt="Korea" loading="lazy">`,
-  Manhua:`<img src="img/flags/cn.png" alt="China" loading="lazy">`,
-  Manga:`<img src="img/flags/jp.png" alt="Jepang" loading="lazy">`
+  Manhwa:`<img src="/img/flags/kr.png" alt="Korea" loading="lazy">`,
+  Manhua:`<img src="/img/flags/cn.png" alt="China" loading="lazy">`,
+  Manga:`<img src="/img/flags/jp.png" alt="Jepang" loading="lazy">`
 };
 var heroTimer = null, heroRaf = 0;
 const badge = x => x.adult ? `<span class="srcbadge adult">21+</span>`
@@ -75,7 +77,7 @@ function toast(t){
 const bookmarks = () => SESI.bookmarks;
 const readlist = () => SESI.readlist;
 async function toggleBookmark(slug){
-  if (!SESI.user){ toast('Masuk dulu buat simpan bookmark'); location.hash = '#/masuk'; return false; }
+  if (!SESI.user){ toast('Masuk dulu buat simpan bookmark'); go('/masuk'); return false; }
   try {
     const j = await api('/bookmarks', 'POST', { slug });
     if (j.aktif && !SESI.bookmarks.includes(slug)) SESI.bookmarks.push(slug);
@@ -85,7 +87,7 @@ async function toggleBookmark(slug){
   } catch(e){ toast(e.message); return bookmarks().includes(slug); }
 }
 async function toggleReadlist(slug){
-  if (!SESI.user){ toast('Masuk dulu buat simpan readlist'); location.hash = '#/masuk'; return false; }
+  if (!SESI.user){ toast('Masuk dulu buat simpan readlist'); go('/masuk'); return false; }
   try {
     const j = await api('/readlist', 'POST', { slug });
     if (j.aktif && !SESI.readlist.includes(slug)) SESI.readlist.push(slug);
@@ -128,7 +130,7 @@ const pillRow = x => `<div class="crow">
 function card(x, i = 0){
   const baru = i < 8;
   const rating = x.rating ? x.rating.toFixed(1) : '—';
-  return `<a class="card" href="#/manga/${x.slug}">
+  return `<a class="card" href="/manga/${x.slug}">
     <div class="cv">
       <img src="${x.img}" alt="${esc(x.t)}" loading="lazy">
       ${badge(x)}
@@ -230,7 +232,7 @@ function terapkanAdblock(page){
           <p>Iklan bantu KomikVault tetap gratis. Matikan adblock buat <b>komikvault.my.id</b> dulu, terus lanjut baca.</p>
           <div class="adb-act">
             <button type="button" class="adb-btn primary" id="adbCek">Saya sudah matikan</button>
-            ${SESI.gratis ? '' : '<a class="adb-btn" href="#/premium">Pakai Vault Pass</a>'}
+            ${SESI.gratis ? '' : '<a class="adb-btn" href="/premium">Pakai Vault Pass</a>'}
           </div>
           <p class="adb-note">${SESI.gratis ? 'Vault Pass lagi gratis — pemiliknya bebas iklan.' : 'Vault Pass bebas iklan, tanpa perlu matikan adblock.'}</p>
         </div>`;
@@ -268,7 +270,7 @@ const grad = t => { const h = hue(t); return `linear-gradient(150deg,hsl(${h} 42
 const hue = str => { let h=0; for (const c of str) h=(h*31+c.charCodeAt(0))%360; return h; };
 function heroSlide(x){
   const glow = `hsl(${hue(x.t)} 78% 58%)`;
-  return `<div class="cf-slide"><a class="cf-inner" href="#/manga/${x.slug}">
+  return `<div class="cf-slide"><a class="cf-inner" href="/manga/${x.slug}">
     <span class="cf-glow" style="--glow:${glow}"></span>
     <div class="cf-media" style="--g:linear-gradient(150deg,#1c2333,#0f1420)">
       <img src="${x.img}" alt="${esc(x.t)}" loading="lazy" decoding="async">
@@ -301,7 +303,7 @@ function segarRankNav(){
 }
 
 function rankRow(tab){
-  return rankList(tab).map((b,i)=>`<a class="rcard" href="#/manga/${b.slug}">
+  return rankList(tab).map((b,i)=>`<a class="rcard" href="/manga/${b.slug}">
     <div class="rcover" style="--g:${grad(b.t)}"><img src="${b.img}" alt="" loading="lazy">${badge(b)}</div>
     <div class="rmeta"><span class="rnum">${i+1}</span>
     <div class="rtext"><b>${esc(b.t)}</b>${pillRow(b)}</div></div></a>`).join('');
@@ -334,9 +336,9 @@ function viewHome(){
     <section class="sec">
       <div class="chips rank-tabs tipo" id="tipoTabs">
         <button class="chip is-on" data-f="" aria-pressed="true">Semua</button>
-        <button class="chip" data-f="Manhwa"><img src="img/flags/kr.png" alt="" loading="lazy">Manhwa</button>
-        <button class="chip" data-f="Manhua"><img src="img/flags/cn.png" alt="" loading="lazy">Manhua</button>
-        <button class="chip" data-f="Manga"><img src="img/flags/jp.png" alt="" loading="lazy">Manga</button>
+        <button class="chip" data-f="Manhwa"><img src="/img/flags/kr.png" alt="" loading="lazy">Manhwa</button>
+        <button class="chip" data-f="Manhua"><img src="/img/flags/cn.png" alt="" loading="lazy">Manhua</button>
+        <button class="chip" data-f="Manga"><img src="/img/flags/jp.png" alt="" loading="lazy">Manga</button>
         <button class="chip adult-chip" data-f="21+">21+</button>
       </div>
     </section>
@@ -350,7 +352,7 @@ function viewHome(){
     <section class="sec is-off">
       <div class="sechead"><h2>Trending <em>Hari Ini</em></h2><span class="more">Rating × chapter</span></div>
       <div class="trows">${trending.map((x,i)=>`
-        <a class="trow" href="#/manga/${x.slug}">
+        <a class="trow" href="/manga/${x.slug}">
           <span class="num">${i+1}</span>
           <span class="th"><img src="${x.img}" alt="" loading="lazy"></span>
           <span class="tt"><b>${esc(x.t)}</b><span>Ch. ${x.ch} · ★ ${x.rating ? x.rating.toFixed(1) : '7.0'} · ${x.ty}</span></span>
@@ -461,7 +463,7 @@ function repaintBrowse(){
 /* ---------- view: detail ---------- */
 function viewSeries(slug){
   const x = bySlug(slug);
-  if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="#/browse">Lihat daftar</a></div>`;
+  if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="/browse">Lihat daftar</a></div>`;
   const marked = bookmarks().includes(slug);
   const inList = readlist().includes(slug);
   const tabs = [['overview', 'Overview'], ['chapter', `Chapter ${x.ch || 1}`], ['comment', 'Comment']];
@@ -478,7 +480,7 @@ function viewSeries(slug){
         <span id="chcount">${totalCh} chapter</span>
       </div>
       <div class="chlist" id="chList">${chapters.map(n =>
-      `<a href="#/read/${slug}/${n}"><span>Chapter ${n}</span><span>${n === totalCh ? 'Terbaru' : ''}</span></a>`).join('')}</div>`;
+      `<a href="/read/${slug}/${n}"><span>Chapter ${n}</span><span>${n === totalCh ? 'Terbaru' : ''}</span></a>`).join('')}</div>`;
   } else if (state.tab === 'overview'){
     body = `<h2 class="dsec">Sinopsis</h2>
       <p class="syn synopsis-text clamp" id="synText">${esc(x.desc_id || x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
@@ -497,7 +499,7 @@ function viewSeries(slug){
       <div class="drec-head"><div><h2 class="dsec">Rekomendasi Series</h2><p>Pembaca series ini juga menyukai…</p></div>
         <div class="rank-nav"><button class="rnav" data-rec="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="rnav" data-rec="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
-      <div class="rank-row" id="recRow">${mirip.map(y => `<a class="rcard" href="#/manga/${y.slug}">
+      <div class="rank-row" id="recRow">${mirip.map(y => `<a class="rcard" href="/manga/${y.slug}">
         <div class="rcover" style="--g:${grad(y.t)}"><img src="${y.img}" alt="" loading="lazy">${badge(y)}</div>
         <div class="rmeta"><div class="rtext"><b>${esc(y.t)}</b>${pillRow(y)}</div></div></a>`).join('')}</div>
     </div>` : '';
@@ -625,7 +627,7 @@ function autoScroll(nyala){
       const x = (bySlug((document.querySelector('.reader') || {}).dataset?.slug) || {});
       const n = Number((document.querySelector('.reader') || {}).dataset?.ch) || 0;
       autoScroll(false);
-      if (RSET.autonext && x.ch && n < x.ch) location.hash = `#/read/${x.slug}/${n + 1}`;
+      if (RSET.autonext && x.ch && n < x.ch) go(`/read/${x.slug}/${n + 1}`);
       else toast('Auto scroll selesai');
       return;
     }
@@ -651,7 +653,7 @@ function bukaChm(slug, n, total, anchor){
     Array.from({length: total}, (_, i) => total - i)
       .map(c => {
         const aktif = c === n;
-        return `<a role="option" href="#/read/${slug}/${c}" class="${aktif ? 'on' : ''}"${aktif ? ' aria-selected="true"' : ''}><span>Chapter ${c}</span>${aktif ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a>`;
+        return `<a role="option" href="/read/${slug}/${c}" class="${aktif ? 'on' : ''}"${aktif ? ' aria-selected="true"' : ''}><span>Chapter ${c}</span>${aktif ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a>`;
       }).join('');
   chmEl.classList.add('open');
   const btn = anchor || document.getElementById('rChBtn');
@@ -727,8 +729,8 @@ function htmlKomentar(slug, n, list, memuat){
         <button type="submit" class="kom-kirim" aria-label="Kirim komentar" title="Kirim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button>
       </form><span class="lapor-err" id="komErr" role="alert"></span>`
     : `<div class="kom-masuk"><span>Masuk dulu buat ikut komentar</span>
-        <a class="kom-masuk-btn solid" href="#/masuk">Masuk</a>
-        <a class="kom-masuk-btn" href="#/masuk/daftar">Daftar</a></div>`;
+        <a class="kom-masuk-btn solid" href="/masuk">Masuk</a>
+        <a class="kom-masuk-btn" href="/masuk/daftar">Daftar</a></div>`;
   return `<div class="rset-card kom-card" role="dialog" aria-modal="true" aria-label="Komentar chapter">
     <div class="rset-head"><b>Komentar <i class="kom-sub">Chapter ${n}</i></b>
       <button type="button" class="rround" id="komTutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -805,7 +807,7 @@ function bukaChList(slug, n){
   const total = Math.max(1, x.ch || 1);
   const list = document.getElementById('rchlist');
   list.innerHTML = Array.from({length: total}, (_, i) => total - i)
-    .map(c => `<a href="#/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-current="page"' : ''}>Chapter ${c}</a>`).join('');
+    .map(c => `<a href="/read/${slug}/${c}" class="${c === n ? 'on' : ''}"${c === n ? ' aria-current="page"' : ''}>Chapter ${c}</a>`).join('');
   clEl.classList.add('open');
   const aktif = list.querySelector('.on'); if (aktif) aktif.scrollIntoView({block: 'center'});
 }
@@ -822,7 +824,7 @@ function halamanContoh(x, i, total){
 }
 function viewReader(slug, ch){
   const x = bySlug(slug);
-  if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="#/browse">Lihat daftar</a></div>`;
+  if (!x) return `<div class="empty">Komik tidak ditemukan. <a href="/browse">Lihat daftar</a></div>`;
   const total = Math.max(1, x.ch || 1);
   const n = Math.min(total, Math.max(1, Number(ch) || 1));
   const dalam = n > 1 ? n - 1 : null;
@@ -837,10 +839,10 @@ function viewReader(slug, ch){
   return `
     <div class="reader rt-${RSET.theme} fit-width mode-strip" data-slug="${slug}" data-ch="${n}">
       <div class="rtool">
-        <a class="rround rback" href="#/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
+        <a class="rround rback" href="/manga/${slug}" aria-label="Kembali ke halaman detail" title="Kembali ke detail">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg></a>
         <div class="rtitle"><h1>${esc(x.t)}</h1><span><i id="rchap">Chapter ${n}</i> · <i id="rpage2">1 / ${jml}</i></span></div>
-        <a class="rround rhome" href="#/manga/${slug}" aria-label="Halaman detail seri" title="Detail seri">
+        <a class="rround rhome" href="/manga/${slug}" aria-label="Halaman detail seri" title="Detail seri">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
       </div>
       <div class="rrail" aria-label="Alat reader">
@@ -858,18 +860,18 @@ function viewReader(slug, ch){
       <div class="pages" id="rpages">${pages}</div>
       ${iklanSlot('reader')}
       <div class="rend">
-        ${dalam ? `<a class="rend-btn" href="#/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
+        ${dalam ? `<a class="rend-btn" href="/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
         <div class="rend-tengah">
           <button type="button" class="rend-sel" id="rChBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <a class="rend-home" href="#/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+          <a class="rend-home" href="/manga/${slug}" aria-label="Kembali ke detail seri" title="Detail seri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
         </div>
-        ${seterus ? `<a class="rend-btn next" href="#/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
+        ${seterus ? `<a class="rend-btn next" href="/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rend-kosong" aria-hidden="true"></span>`}
       </div>
       <div class="rbotbar">
         <div class="rbar" aria-hidden="true"><i id="rprog"></i></div>
-        ${dalam ? `<a class="rbb-btn" href="#/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
+        ${dalam ? `<a class="rbb-btn" href="/read/${slug}/${dalam}" aria-label="Chapter sebelumnya" title="Chapter sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
         <button type="button" class="rbb-ch" id="rBbCh" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih chapter"><span>Chapter ${n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        ${seterus ? `<a class="rbb-btn next" href="#/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
+        ${seterus ? `<a class="rbb-btn next" href="/read/${slug}/${seterus}" aria-label="Chapter berikutnya" title="Chapter berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : `<span class="rbb-kosong" aria-hidden="true"></span>`}
       </div>
       <button class="rfab" id="rfab" type="button" aria-label="Tampilkan menu reader" title="Tampilkan menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
@@ -901,7 +903,7 @@ function viewProfile(){
       </div>
       ${u
         ? `<button type="button" class="prof-btn" id="btnKeluar">Keluar</button>`
-        : `<a class="prof-btn solid" href="#/masuk">Masuk</a>`}
+        : `<a class="prof-btn solid" href="/masuk">Masuk</a>`}
     </div>
     ${u && u.email_verified === false ? `<div class="verif-bar"><span>Email <b>${esc(u.email || '')}</b> belum diverifikasi. Cek inbox kamu (atau folder spam).</span><button type="button" class="prof-btn" id="btnVerif">Kirim ulang email</button></div>` : ''}
     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -1003,14 +1005,14 @@ function viewPremium(){
       <div class="vip-top"><span class="vip-badge">VIP</span><b>Vault Pass aktif</b></div>
       <div class="vip-meta">Paket <b>${PAKET[v.paket]?.nama || v.paket}</b> · aktif sampai <b>${tglID(v.sampai)}</b></div>
       <div class="vip-meta">Order ${esc(v.order || '-')} · bayar via ${esc((METODE.find(m => m[0] === v.metode) || [,'—'])[1])}</div>
-      <a class="prof-btn" href="#/">Mulai baca</a>
+      <a class="prof-btn" href="/">Mulai baca</a>
     </div>` : '';
 
   const bayar = v ? '' : (!u ? `
     <div class="prem-login">
       <b>Masuk dulu buat beli Vault Pass</b>
       <p>Akun dipakai buat nyimpen status VIP kamu.</p>
-      <div class="stact"><a class="prof-btn solid" href="#/masuk">Masuk</a><a class="prof-btn" href="#/masuk/daftar">Daftar</a></div>
+      <div class="stact"><a class="prof-btn solid" href="/masuk">Masuk</a><a class="prof-btn" href="/masuk/daftar">Daftar</a></div>
     </div>` : `
     <div class="prem-bayar" id="premBayar">
       <h2 class="dsec">Pembayaran</h2>
@@ -1045,7 +1047,7 @@ function view404(){
     <div class="stnum">404</div>
     <h1>Halaman tidak ditemukan</h1>
     <p>Sepertinya tautan yang kamu buka sudah pindah atau belum pernah ada.</p>
-    <div class="stact"><a class="prof-btn solid" href="#/">Kembali ke Home</a><a class="prof-btn" href="#/browse">Lihat daftar komik</a></div>
+    <div class="stact"><a class="prof-btn solid" href="/">Kembali ke Home</a><a class="prof-btn" href="/browse">Lihat daftar komik</a></div>
   </div>`;
 }
 function viewTentang(){
@@ -1061,7 +1063,7 @@ function viewTentang(){
       <li>Vault Pass untuk pengalaman tanpa iklan dan fitur ekstra.</li>
     </ul>
     <p class="stnote">Akun, komentar, dan status Vault Pass tersimpan aman di server Komik Vault.</p>
-    <div class="stact"><a class="prof-btn" href="#/">Kembali ke Home</a></div>
+    <div class="stact"><a class="prof-btn" href="/">Kembali ke Home</a></div>
   </div>`;
 }
 function viewDmca(){
@@ -1071,9 +1073,9 @@ function viewDmca(){
     <h2>Jika kamu pemegang hak cipta</h2>
     <p>Kirim pemberitahuan resmi berisi: judul karya, URL halaman di Komik Vault, bukti kepemilikan atau kuasa, dan informasi kontak yang bisa dihubungi. Kami tindak lanjuti maksimal 2×24 jam kerja.</p>
     <h2>Lapor lebih cepat</h2>
-    <p>Gunakan tombol <a href="#" data-lapor="lain">Lapor → Lainnya</a> di footer, atau kirim lewat halaman <a href="#/tentang">Tentang</a>.</p>
+    <p>Gunakan tombol <a href="#" data-lapor="lain">Lapor → Lainnya</a> di footer, atau kirim lewat halaman <a href="/tentang">Tentang</a>.</p>
     
-    <div class="stact"><a class="prof-btn" href="#/">Kembali ke Home</a></div>
+    <div class="stact"><a class="prof-btn" href="/">Kembali ke Home</a></div>
   </div>`;
 }
 
@@ -1088,8 +1090,8 @@ function viewMasuk(tab){
         <p>${daftar ? 'Simpan bookmark & readlist kamu — baca lanjut kapan aja.' : 'Lanjut baca, simpan bookmark, dan rapiin readlist kamu.'}</p>
       </div>
       <div class="auth-tabs" role="tablist">
-        <a href="#/masuk" role="tab" aria-selected="${!daftar}" class="${!daftar ? 'on' : ''}">Masuk</a>
-        <a href="#/masuk/daftar" role="tab" aria-selected="${daftar}" class="${daftar ? 'on' : ''}">Daftar</a>
+        <a href="/masuk" role="tab" aria-selected="${!daftar}" class="${!daftar ? 'on' : ''}">Masuk</a>
+        <a href="/masuk/daftar" role="tab" aria-selected="${daftar}" class="${daftar ? 'on' : ''}">Daftar</a>
       </div>
       <form class="auth-form" id="authForm" novalidate>
         ${daftar ? `<div class="lapor-f"><label for="authNama">Nama</label><input id="authNama" placeholder="Nama panggilan" autocomplete="name"></div>` : ''}
@@ -1100,7 +1102,7 @@ function viewMasuk(tab){
             <button type="button" class="auth-mata" id="authMata" aria-label="Tampilkan password" title="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
           </div>
         </div>
-        ${daftar ? '' : '<div class="auth-lupa-row"><a class="auth-lupa" href="#/masuk/lupa">Lupa password?</a></div>'}
+        ${daftar ? '' : '<div class="auth-lupa-row"><a class="auth-lupa" href="/masuk/lupa">Lupa password?</a></div>'}
         <span class="lapor-err" id="authErr" role="alert"></span>
         <button type="submit" class="auth-kirim">${daftar ? 'Buat akun' : 'Masuk'}</button>
       </form>
@@ -1129,7 +1131,7 @@ function viewLupa(){
         <span class="lapor-err" id="lupaErr" role="alert"></span>
         <button type="submit" class="auth-kirim">Kirim tautan reset</button>
       </form>
-      <p class="auth-note"><a href="#/masuk">← Kembali ke halaman masuk</a></p>
+      <p class="auth-note"><a href="/masuk">← Kembali ke halaman masuk</a></p>
     </div>
   </div>`;
 }
@@ -1153,7 +1155,7 @@ function viewReset(token){
         <span class="lapor-err" id="resetErr" role="alert"></span>
         <button type="submit" class="auth-kirim">Simpan password</button>
       </form>
-      <p class="auth-note"><a href="#/masuk">← Kembali ke halaman masuk</a></p>
+      <p class="auth-note"><a href="/masuk">← Kembali ke halaman masuk</a></p>
     </div>
   </div>`;
 }
@@ -1166,7 +1168,7 @@ function aturMeta(page, p){
   let ttl = 'Komik Vault — Baca Komik, Manhwa, Manga & Manhua Bahasa Indonesia';
   let desk = 'Komik Vault — perpustakaan komik pribadimu. Manhwa, manga, manhua, 21+.';
   let jenis = 'website', gambar = OG_DEFAULT, ld = null;
-  const url = location.origin + '/' + (location.hash || '');
+  const url = location.origin + location.pathname;
   if (page === 'browse'){
     ttl = 'Browse Komik — Manhwa, Manhua, Manga | Komik Vault';
     desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga, dan 21+ di Komik Vault.`;
@@ -1219,10 +1221,10 @@ function route(){
   if (document.__premTimer){ clearInterval(document.__premTimer); document.__premTimer = null; }
   if (document.__premPoll){ clearInterval(document.__premPoll); document.__premPoll = null; }
   const __rEl = document.querySelector('.reader'); if (__rEl && __rEl.__io){ __rEl.__io.disconnect(); }
-  const h = location.hash.replace(/^#\/?/, '');
-  const [hpath, hq] = h.split('?');
-  document.__hq = new URLSearchParams(hq || '');
-  const p = hpath.split('/').filter(Boolean);
+  if (location.hash.startsWith('#/') || location.hash.startsWith('#!')) history.replaceState(null, '', '/' + location.hash.replace(/^#!?\/?/, ''));
+  const hpath = location.pathname.replace(/^\/+|\/+$/g, '');
+  document.__hq = new URLSearchParams(location.search);
+  const p = hpath ? hpath.split('/').filter(Boolean) : [];
   let html = '', crumb = 'home';
   if (p.length === 0) html = viewHome();
   else if (p[0] === 'browse'){
@@ -1329,7 +1331,7 @@ function bindView(page){
         await muatSesi();
         segarkanMasuk();
         toast(daftar ? `Akun dibuat — selamat datang, ${nama}` : `Selamat datang lagi, ${(SESI.user && SESI.user.nama) || ''}`);
-        location.hash = '#/profile';
+        go('/profile');
       } catch(err2){
         err.textContent = err2.message || 'Gagal. Coba lagi.';
         if (tombol) tombol.disabled = false;
@@ -1349,7 +1351,7 @@ function bindView(page){
   }
   if (page === 'reset'){
     const f = document.getElementById('resetForm'); if (!f) return;
-    const token = decodeURIComponent((location.hash.replace(/^#\/?/, '').split('/')[1] || '').split('?')[0]);
+    const token = decodeURIComponent(location.pathname.split('/')[2] || '');
     const pw = document.getElementById('resetPw'), pw2 = document.getElementById('resetPw2'), er = document.getElementById('resetErr');
     document.getElementById('resetMata').addEventListener('click', () => { const s = pw.type === 'password'; pw.type = s ? 'text' : 'password'; pw2.type = pw.type; });
     [pw, pw2].forEach(i => i.addEventListener('input', () => { er.textContent = ''; i.classList.remove('galat'); }));
@@ -1358,7 +1360,7 @@ function bindView(page){
       if (pw.value.length < 8){ er.textContent = 'Password minimal 8 karakter.'; pw.classList.add('galat'); pw.focus(); return; }
       if (pw.value !== pw2.value){ er.textContent = 'Password ulangan belum sama.'; pw2.classList.add('galat'); pw2.focus(); return; }
       const b = f.querySelector('.auth-kirim'); b.disabled = true; b.textContent = 'Menyimpan…';
-      try { await api('/auth/reset', 'POST', { token, password: pw.value }); toast('Password berhasil diganti — silakan masuk'); location.hash = '#/masuk'; }
+      try { await api('/auth/reset', 'POST', { token, password: pw.value }); toast('Password berhasil diganti — silakan masuk'); go('/masuk'); }
       catch(err2){ er.textContent = err2.message || 'Gagal.'; b.disabled = false; b.textContent = 'Simpan password'; }
     });
     return;
@@ -1375,7 +1377,7 @@ function bindView(page){
     const q = document.__hq;
     if (q && q.get('verif')){
       toast(q.get('verif') === 'ok' ? 'Email berhasil diverifikasi 🎉' : 'Tautan verifikasi nggak valid atau sudah kedaluwarsa');
-      history.replaceState(null, '', '#/profile');
+      history.replaceState(null, '', '/profile');
       muatSesi().then(segarkanMasuk);
     }
   }
@@ -1439,7 +1441,7 @@ function bindView(page){
       const x = bySlug(slug);
       try { localStorage.setItem('kvlt:last', JSON.stringify({slug, ch: n, t: Date.now()})); } catch(e){}
       document.querySelectorAll('.reader select.rsel, .reader #rch').forEach(sel => sel.addEventListener('change', () => {
-        location.hash = `#/read/${slug}/${sel.value}`;
+        go(`/read/${slug}/${sel.value}`);
       }));
       const prog = document.getElementById('rprog'), halaman = document.getElementById('rpages');
       const penanda = document.getElementById('rpage');
@@ -1462,7 +1464,7 @@ function bindView(page){
           }
         }
         if (RSET.autonext && x && n < (x.ch || 1) && (window.innerHeight + y) >= document.documentElement.scrollHeight - 6){
-          if (!document.__rnextShown){ document.__rnextShown = true; setTimeout(() => { location.hash = `#/read/${slug}/${n + 1}`; }, 700); }
+          if (!document.__rnextShown){ document.__rnextShown = true; setTimeout(() => { go(`/read/${slug}/${n + 1}`); }, 700); }
         }
         if (y > yLama + 4 && y > 140) el.classList.add('chrome-sembunyi');
         if (y < 24 && !autoTimer) el.classList.remove('chrome-sembunyi');
@@ -1527,8 +1529,8 @@ function bindView(page){
       if (lapor) lapor.addEventListener('click', () => bukaLapor('rusak', `${x ? x.t : ''} · Chapter ${n}`));
       const kunci = e => {
         if (e.target.closest('input,textarea,select')) return;
-        if (e.key === 'ArrowLeft' && x && n > 1) location.hash = `#/read/${slug}/${n - 1}`;
-        if (e.key === 'ArrowRight' && x && n < (x.ch || 1)) location.hash = `#/read/${slug}/${n + 1}`;
+        if (e.key === 'ArrowLeft' && x && n > 1) go(`/read/${slug}/${n - 1}`);
+        if (e.key === 'ArrowRight' && x && n < (x.ch || 1)) go(`/read/${slug}/${n + 1}`);
         if (e.ctrlKey && e.code === 'Space'){ e.preventDefault(); autoScroll(!autoTimer); toast(autoTimer ? 'Auto scroll aktif' : 'Auto scroll berhenti'); }
       };
       document.addEventListener('keydown', kunci);
@@ -1541,7 +1543,7 @@ function bindView(page){
       const sx = bySlug(state.seriesSlug), tot = Math.max(1, (sx && sx.ch) || 1);
       const semua = Array.from({length: tot}, (_, i) => tot - i);
       const gambar = arr => arr.length
-        ? arr.map(n => `<a href="#/read/${state.seriesSlug}/${n}"><span>Chapter ${n}</span><span>${n === tot ? 'Terbaru' : ''}</span></a>`).join('')
+        ? arr.map(n => `<a href="/read/${state.seriesSlug}/${n}"><span>Chapter ${n}</span><span>${n === tot ? 'Terbaru' : ''}</span></a>`).join('')
         : `<div class="chnote" style="grid-column:1/-1">Chapter itu nggak ada — coba nomor lain.</div>`;
       cq.addEventListener('input', () => {
         const q = cq.value.replace(/[^0-9]/g, '');
@@ -1744,25 +1746,25 @@ document.addEventListener('click', e => {
   const rl = e.target.closest('[data-rl]');
   if (rl){ toggleReadlist(rl.dataset.rl).then(on => { rl.classList.toggle('on', on); rl.textContent = on ? '✓ Di readlist' : '+ Readlist'; }); return; }
   const rd = e.target.closest('[data-read]');
-  if (rd){ const x = bySlug(rd.dataset.read); location.hash = `#/read/${rd.dataset.read}/${x.ch}`; return; }
+  if (rd){ const x = bySlug(rd.dataset.read); go(`/read/${rd.dataset.read}/${x.ch}`); return; }
   const sh = e.target.closest('[data-share]');
   if (sh){
-    const url = location.origin + location.pathname + '#/manga/' + sh.dataset.share;
+    const url = location.origin + '/manga/' + sh.dataset.share;
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link disalin'), () => toast(url));
     else toast(url);
     return;
   }
-  if (e.target.closest('#btnMasuk')){ location.hash = AUTH.user() ? '#/profile' : '#/masuk'; return; }
-  if (e.target.closest('#btnKeluar')){ AUTH.keluar().then(() => { segarkanMasuk(); toast('Kamu sudah keluar'); location.hash = '#/profile'; }); return; }
-  if (e.target.closest('#btnPremium')){ location.hash = '#/premium'; return; }
+  if (e.target.closest('#btnMasuk')){ go(AUTH.user() ? '/profile' : '/masuk'); return; }
+  if (e.target.closest('#btnKeluar')){ AUTH.keluar().then(() => { segarkanMasuk(); toast('Kamu sudah keluar'); go('/profile'); }); return; }
+  if (e.target.closest('#btnPremium')){ go('/premium'); return; }
   if (e.target.id === 'veil'){ closeModal(); }
   const per = e.target.closest('[data-periode]');
   if (per){ toast('Belum aktif — preview'); return; }
 });
 document.addEventListener('change', e => {
   if (e.target.matches('.rtool select')){
-    const slug = location.hash.split('/')[2];
-    location.hash = `#/read/${slug}/${e.target.value}`;
+    const slug = document.querySelector('.reader')?.dataset.slug || '';
+    go(`/read/${slug}/${e.target.value}`);
   }
 });
 
@@ -1775,7 +1777,7 @@ function gerbangVip(fitur){
     <h3>${esc(fitur)} itu fitur premium</h3>
     <p>Buka di Vault Pass: bebas iklan, badge VIP, prioritas komentar, dan auto-scroll reader.</p>
     <ul><li>Bebas iklan</li><li>Badge VIP di komentar</li><li>Prioritas komentar</li><li>Auto-scroll reader</li></ul>
-    <div class="row"><button type="button" id="gateNanti">Nanti saja</button><a class="primary" href="#/premium" id="gateLihat">Lihat paket</a></div>
+    <div class="row"><button type="button" id="gateNanti">Nanti saja</button><a class="primary" href="/premium" id="gateLihat">Lihat paket</a></div>
   </div>`;
   m.hidden = false; v.hidden = false;
   document.getElementById('gateNanti').addEventListener('click', closeModal);
@@ -1797,7 +1799,7 @@ function openCmdk(){
 function closeCmdk(){ cmdk.hidden = true; }
 function renderCmdk(){
   cmdkList.innerHTML = cmdkHits.length
-    ? cmdkHits.map((x, i) => `<a href="#/manga/${x.slug}" class="${i===cmdkSel?'sel':''}" data-cm="${i}">
+    ? cmdkHits.map((x, i) => `<a href="/manga/${x.slug}" class="${i===cmdkSel?'sel':''}" data-cm="${i}">
         <img src="${x.img}" alt=""><span><b>${esc(x.t)}</b><span>${x.ty} · Ch. ${x.ch}</span></span></a>`).join('')
     : `<div class="cmdk-empty">Tidak ada judul yang cocok.</div>`;
 }
@@ -1809,13 +1811,13 @@ cmdkQ.addEventListener('input', () => {
 cmdk.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown'){ e.preventDefault(); cmdkSel = Math.min(cmdkSel + 1, cmdkHits.length - 1); renderCmdk(); }
   else if (e.key === 'ArrowUp'){ e.preventDefault(); cmdkSel = Math.max(cmdkSel - 1, 0); renderCmdk(); }
-  else if (e.key === 'Enter'){ const hit = cmdkHits[cmdkSel]; if (hit){ closeCmdk(); location.hash = `#/manga/${hit.slug}`; } }
+  else if (e.key === 'Enter'){ const hit = cmdkHits[cmdkSel]; if (hit){ closeCmdk(); go(`/manga/${hit.slug}`); } }
   else if (e.key === 'Escape'){ closeCmdk(); }
 });
 cmdk.addEventListener('click', e => {
   if (e.target === cmdk) return closeCmdk();
   const it = e.target.closest('[data-cm]');
-  if (it){ closeCmdk(); location.hash = `#/manga/${cmdkHits[Number(it.dataset.cm)].slug}`; }
+  if (it){ closeCmdk(); go(`/manga/${cmdkHits[Number(it.dataset.cm)].slug}`); }
 });
 document.getElementById('btnSearch').addEventListener('click', openCmdk);
 document.addEventListener('keydown', e => {
@@ -1864,7 +1866,23 @@ document.addEventListener('click', e => {
     segarRankNav();
   }
 });
-window.addEventListener('hashchange', route);
+function go(path){
+  if ((location.pathname + location.search) === path) return;
+  history.pushState(null, '', path);
+  route();
+}
+window.addEventListener('popstate', route);
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (!href.startsWith('/') || href.startsWith('//') || a.target === '_blank' || a.hasAttribute('download')) return;
+  e.preventDefault();
+  const veil = document.getElementById('veil');
+  if (veil && !veil.hidden) closeModal();
+  go(href);
+});
 let __perLama = perPage();
 let __tResize = 0;
 window.addEventListener('resize', () => {
