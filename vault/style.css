@@ -1744,3 +1744,8 @@ input::placeholder,textarea::placeholder{color:#8b93a6;opacity:1}
 .modal-box .row a.primary:hover{filter:brightness(1.07)}
 .modal-box .row button{display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;cursor:pointer}
 .modal-box .row button:hover{border-color:rgba(79,140,255,.5);color:#fff}
+
+/* metode pembayaran: grid rata, nggak kumpul di kiri */
+.metode{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.met{width:100%;text-align:center;padding:10px 8px;display:flex;align-items:center;justify-content:center}
+@media (max-width:720px){ .metode{grid-template-columns:repeat(3,minmax(0,1fr))} }
