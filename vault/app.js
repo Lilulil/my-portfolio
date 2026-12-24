@@ -14,7 +14,13 @@ const LS = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 /* ---------- sesi & API (backend FastAPI di /api) ---------- */
-const SESI = { user: null, vip: null, bookmarks: [], readlist: [], google: false, gratis: false };
+const SESI = { user: null, vip: null, bookmarks: [], readlist: [], google: false, gratis: false, komentar: null };
+async function muatKomentarSaya(){
+  try { const j = await api('/akun/komentar'); SESI.komentar = j.komentar || []; } catch(e){ SESI.komentar = []; }
+  const isi = document.getElementById('ptabIsi');
+  const aktif = document.querySelector('.ptabs [data-ptab].on');
+  if (isi && aktif && aktif.dataset.ptab === 'kom') isi.innerHTML = pTabIsi('kom');
+}
 async function api(path, method = 'GET', body){
   let r;
   try {
@@ -906,31 +912,99 @@ function viewBookmarks(){
     <div class="sechead" style="margin-top:34px"><h2>Readlist</h2></div>
     ${rl.length ? cards(rl) : `<div class="empty">Readlist masih kosong.</div>`}`;
 }
+function pTabIsi(nama){
+  if (nama === 'bm'){
+    const list = bookmarks().map(bySlug).filter(Boolean);
+    return list.length ? cards(list) : `<div class="empty">Belum ada bookmark. Buka halaman komik lalu tekan Bookmark.</div>`;
+  }
+  if (nama === 'rl'){
+    const list = readlist().map(bySlug).filter(Boolean);
+    return list.length ? cards(list) : `<div class="empty">Readlist masih kosong.</div>`;
+  }
+  if (!SESI.komentar) return `<div class="empty">Memuat komentar…</div>`;
+  if (!SESI.komentar.length) return `<div class="empty">Belum ada komentar. Buka chapter lalu tulis komentar pertamamu.</div>`;
+  return `<div class="pkom">${SESI.komentar.map(k => {
+    const x = bySlug(k.slug);
+    return `<a class="pkom-row" href="/read/${esc(k.slug)}/${k.ch}">
+      <div class="pkom-head"><b>${x ? esc(x.t) : esc(k.slug)}</b><span>Ch. ${k.ch}</span><i>${tglID(k.waktu * 1000)}</i></div>
+      <p>${esc(k.teks)}</p></a>`;
+  }).join('')}</div>`;
+}
 function viewProfile(){
-  const bm = bookmarks().length, rl = readlist().length;
   const u = AUTH.user();
-  const av = u ? esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase()) : 'P';
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem('kvlt:last') || 'null'); } catch(e){}
+  const lx = last && last.slug ? bySlug(last.slug) : null;
+  if (!u){
+    const av = 'P';
+    return `
+    <h1 class="sr-only">Profil Pembaca</h1>
+    <div class="prof">
+      <div class="av">${av}</div>
+      <div class="prof-txt">
+        <h2>Pembaca</h2>
+        <div class="prof-sub">Belum masuk · bookmark & readlist tersimpan di perangkat ini</div>
+      </div>
+      <a class="prof-btn solid" href="/masuk">Masuk</a>
+    </div>
+    <div class="pgrid">
+      <div class="pstat"><b>${bookmarks().length}</b><span>Bookmark</span></div>
+      <div class="pstat"><b>${readlist().length}</b><span>Readlist</span></div>
+    </div>
+    ${lx ? `<div class="lanjut"><div><span class="lanjut-lab">Terakhir dibaca</span><b>${esc(lx.t)}</b><span class="lanjut-sub">Chapter ${last.ch}</span></div><a class="prof-btn solid" href="/read/${lx.slug}/${last.ch}">Lanjut</a></div>` : ''}`;
+  }
+  const av = esc(String(u.nama || 'P').trim().slice(0, 1).toUpperCase());
+  const nbm = u.bookmark ?? bookmarks().length, nrl = u.readlist ?? readlist().length, nkom = u.komentar ?? 0;
   return `
     <h1 class="sr-only">Profil Pembaca</h1>
     ${vipAktif() ? `<div class="vip-card" style="margin:0 0 14px;max-width:none"><div class="vip-top"><span class="vip-badge">VIP</span><b>Vault Pass aktif</b></div><div class="vip-meta">Aktif sampai <b>${tglID(vipData().sampai)}</b> · paket ${PAKET[vipData().paket]?.nama || '—'}</div></div>` : ''}
-    <div class="prof ${u ? 'is-masuk' : ''}">
+    <div class="prof is-masuk">
       <div class="av">${av}</div>
       <div class="prof-txt">
-        <h2>${u ? esc(u.nama || 'Pembaca') : 'Pembaca'}</h2>
-        <div class="prof-sub">${u ? esc(u.email || '') : 'Belum masuk · data tersimpan di perangkat ini'}</div>
+        <h2>${esc(u.nama || 'Pembaca')} ${u.email_verified ? '<span class="pbadge ok">✓ Terverifikasi</span>' : '<span class="pbadge warn">Belum verifikasi</span>'}</h2>
+        <div class="prof-sub">${esc(u.email || '')}${u.dibuat ? ` · Gabung ${tglID(u.dibuat * 1000)}` : ''}</div>
       </div>
-      ${u
-        ? `<button type="button" class="prof-btn" id="btnKeluar">Keluar</button>`
-        : `<a class="prof-btn solid" href="/masuk">Masuk</a>`}
+      <button type="button" class="prof-btn" id="btnKeluar">Keluar</button>
     </div>
-    ${u && u.email_verified === false ? `<div class="verif-bar"><span>Email <b>${esc(u.email || '')}</b> belum diverifikasi. Cek inbox kamu (atau folder spam).</span><button type="button" class="prof-btn" id="btnVerif">Kirim ulang email</button></div>` : ''}
-    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${bm}</div>Bookmark</div>
-      <div class="empty" style="padding:20px"><div style="font-size:24px;font-weight:800;color:var(--gold)">${rl}</div>Readlist</div>
+    ${u.email_verified === false ? `<div class="verif-bar"><span>Email <b>${esc(u.email || '')}</b> belum diverifikasi. Cek inbox kamu (atau folder spam).</span><button type="button" class="prof-btn" id="btnVerif">Kirim ulang email</button></div>` : ''}
+    <div class="pgrid">
+      <div class="pstat"><b>${nbm}</b><span>Bookmark</span></div>
+      <div class="pstat"><b>${nrl}</b><span>Readlist</span></div>
+      <div class="pstat"><b>${nkom}</b><span>Komentar</span></div>
+      <div class="pstat"><b>${vipAktif() ? 'VIP' : '—'}</b><span>Vault Pass</span></div>
+    </div>
+    ${lx ? `<div class="lanjut"><div><span class="lanjut-lab">Lanjut baca</span><b>${esc(lx.t)}</b><span class="lanjut-sub">Chapter ${last.ch}</span></div><a class="prof-btn solid" href="/read/${lx.slug}/${last.ch}">Lanjut</a></div>` : ''}
+    <h2 class="dsec">Aktivitas</h2>
+    <div class="ptabs" role="tablist" aria-label="Aktivitas akun">
+      <button type="button" role="tab" data-ptab="bm" class="on" aria-selected="true">Bookmark <i>${nbm}</i></button>
+      <button type="button" role="tab" data-ptab="rl" aria-selected="false">Readlist <i>${nrl}</i></button>
+      <button type="button" role="tab" data-ptab="kom" aria-selected="false">Komentar <i>${nkom}</i></button>
+    </div>
+    <div id="ptabIsi">${pTabIsi('bm')}</div>
+    <h2 class="dsec">Pengaturan akun</h2>
+    <div class="pset">
+      <form class="pset-row" id="setNama" novalidate>
+        <label for="setNamaIn">Nama tampilan</label>
+        <div class="pset-act"><input id="setNamaIn" value="${esc(u.nama || '')}" maxlength="40" autocomplete="nickname"><button class="prof-btn" type="submit">Simpan</button></div>
+      </form>
+      <form class="pset-row" id="setPw" novalidate>
+        <label for="setPwBaru">${u.punya_password ? 'Ganti password' : 'Buat password (akun Google)'}</label>
+        ${u.punya_password ? '<div class="pset-act"><input id="setPwLama" type="password" placeholder="Password lama" autocomplete="current-password"></div>' : ''}
+        <div class="pset-act"><input id="setPwBaru" type="password" placeholder="Password baru (min. 8 karakter)" autocomplete="new-password"><button class="prof-btn" type="submit">${u.punya_password ? 'Ganti' : 'Buat'}</button></div>
+        <span class="lapor-err" id="setPwErr" role="alert"></span>
+      </form>
+      <div class="pset-row">
+        <label>Keamanan sesi</label>
+        <div class="pset-act"><button type="button" class="prof-btn" id="btnKeluarSemua">Keluar dari semua perangkat</button></div>
+        <p class="pset-note">Semua sesi login di perangkat lain langsung keluar.</p>
+      </div>
+      <div class="pset-row danger">
+        <label>Zona bahaya</label>
+        <div class="pset-act"><button type="button" class="prof-btn danger" id="btnHapusAkun">Hapus akun</button></div>
+        <p class="pset-note">Menghapus akun berarti menghapus permanen data akun, bookmark, readlist, komentar, dan status Vault Pass.</p>
+      </div>
     </div>`;
 }
-
-
 
 /* ---------- Vault Pass (premium) ---------- */
 const PAKET = {
@@ -1391,6 +1465,76 @@ function bindView(page){
       const t = bv.textContent; bv.disabled = true; bv.textContent = 'Mengirim…';
       try { await api('/auth/verify/kirim', 'POST', {}); toast('Email verifikasi dikirim — cek inbox kamu'); bv.textContent = 'Terkirim'; }
       catch(err2){ toast(err2.message || 'Gagal mengirim.'); bv.disabled = false; bv.textContent = t; }
+    });
+    const ptab = document.querySelector('.ptabs'), pisi = document.getElementById('ptabIsi');
+    if (ptab && pisi){
+      ptab.addEventListener('click', e => {
+        const b = e.target.closest('[data-ptab]'); if (!b) return;
+        ptab.querySelectorAll('[data-ptab]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
+        pisi.innerHTML = pTabIsi(b.dataset.ptab);
+        if (b.dataset.ptab === 'kom' && SESI.user && !SESI.komentar) muatKomentarSaya();
+      });
+    }
+    if (SESI.user) muatKomentarSaya();
+    const sn = document.getElementById('setNama');
+    if (sn) sn.addEventListener('submit', async e => {
+      e.preventDefault();
+      const inp = document.getElementById('setNamaIn'), nb = sn.querySelector('button');
+      const nama = inp.value.trim();
+      if (nama.length < 2){ toast('Nama minimal 2 karakter'); inp.focus(); return; }
+      nb.disabled = true;
+      try {
+        const j = await api('/akun/nama', 'POST', { nama });
+        if (SESI.user) SESI.user.nama = j.nama || nama;
+        segarkanMasuk(); toast('Nama diperbarui'); route();
+      } catch(err2){ toast(err2.message || 'Gagal menyimpan'); nb.disabled = false; }
+    });
+    const sp = document.getElementById('setPw');
+    if (sp) sp.addEventListener('submit', async e => {
+      e.preventDefault();
+      const er = document.getElementById('setPwErr'), baru = document.getElementById('setPwBaru'), lama = document.getElementById('setPwLama');
+      er.textContent = '';
+      if (baru.value.length < 8){ er.textContent = 'Password baru minimal 8 karakter.'; baru.focus(); return; }
+      const nb = sp.querySelector('button'); nb.disabled = true;
+      try {
+        await api('/akun/password', 'POST', { lama: lama ? lama.value : '', baru: baru.value });
+        if (lama) lama.value = ''; baru.value = '';
+        toast('Password diperbarui');
+      } catch(err2){ er.textContent = err2.message || 'Gagal.'; }
+      nb.disabled = false;
+    });
+    const ks = document.getElementById('btnKeluarSemua');
+    if (ks) ks.addEventListener('click', async () => {
+      ks.disabled = true;
+      try { await api('/akun/keluar-semua', 'POST', {}); } catch(err2){}
+      SESI.user = null; SESI.vip = null; SESI.bookmarks = []; SESI.readlist = []; segarkanMasuk();
+      toast('Kamu sudah keluar dari semua perangkat'); go('/masuk');
+    });
+    const ha = document.getElementById('btnHapusAkun');
+    if (ha) ha.addEventListener('click', () => {
+      ingatFokus();
+      const m = document.getElementById('modal'), v = document.getElementById('veil');
+      m.innerHTML = `<div class="modal-box hapus-box">
+        <h3>Hapus akun?</h3>
+        <p>Tindakan ini permanen. Akun, bookmark, readlist, komentar, dan status Vault Pass akan dihapus.</p>
+        <label class="hapus-lab" for="hapusKetik">Ketik <b>HAPUS</b> buat konfirmasi</label>
+        <input id="hapusKetik" class="hapus-inp" autocomplete="off" placeholder="HAPUS">
+        <div class="row"><button type="button" id="hapusBatal">Batal</button><button type="button" class="danger" id="hapusGo" disabled>Hapus akun</button></div>
+      </div>`;
+      m.hidden = false; v.hidden = false;
+      const inp = document.getElementById('hapusKetik'), goBtn = document.getElementById('hapusGo');
+      inp.addEventListener('input', () => { goBtn.disabled = inp.value.trim().toUpperCase() !== 'HAPUS'; });
+      document.getElementById('hapusBatal').addEventListener('click', closeModal);
+      goBtn.addEventListener('click', async () => {
+        goBtn.disabled = true; goBtn.textContent = 'Menghapus…';
+        try {
+          await api('/akun', 'DELETE');
+          closeModal();
+          SESI.user = null; SESI.vip = null; SESI.bookmarks = []; SESI.readlist = []; SESI.komentar = null; segarkanMasuk();
+          toast('Akun dihapus. Sampai jumpa 👋'); go('/');
+        } catch(err2){ toast(err2.message || 'Gagal menghapus.'); goBtn.disabled = false; goBtn.textContent = 'Hapus akun'; }
+      });
+      inp.focus();
     });
     const q = document.__hq;
     if (q && q.get('verif')){
