@@ -422,8 +422,8 @@ function viewBrowse(){
   const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
   return `
     <div class="bhead">
-      <h1>Daftar Komik 21+</h1>
-      <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga 21+</p>
+      <h1>Daftar Komik 21+ Dewasa</h1>
+      <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga 21+ bahasa Indonesia — update tiap hari.</p>
     </div>
     ${iklanSlot('browse')}
     <div class="filter-panel">
@@ -1258,16 +1258,16 @@ const setAttr = (id, val, attr = 'content') => { const el = document.getElementB
 const OG_DEFAULT = location.origin + '/img/covers/mangadex-under-the-oak-tree.webp';
 function aturMeta(page, p){
   const x = p[1] ? bySlug(p[1]) : null;
-  let ttl = 'KomikVault 21+ — Baca Komik 21+ Bahasa Indonesia';
-  let desk = 'KomikVault 21+ — perpustakaan komik 21+ bahasa Indonesia: manhwa, manhua, dan manga.';
+  let ttl = 'KomikVault 21+ — Baca Komik 21+ (Manhwa, Manga, Manhua) Dewasa Bahasa Indonesia';
+  let desk = 'Baca komik 21+ / manhwa dewasa bahasa Indonesia gratis: manhwa, manhua, manga 21+ update tiap hari di KomikVault 21+.';
   let jenis = 'website', gambar = OG_DEFAULT, ld = null;
   const url = location.origin + location.pathname;
   if (page === 'browse'){
-    ttl = 'Browse Komik 21+ — Manhwa, Manhua, Manga | KomikVault 21+';
-    desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga 21+ di KomikVault 21+.`;
+    ttl = 'Browse Komik 21+ — Manhwa, Manga, Manhua Dewasa Bahasa Indonesia | KomikVault 21+';
+    desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga 21+ (dewasa) bahasa Indonesia di KomikVault 21+.`;
     ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Daftar Komik', url };
   } else if (page === 'manga' && x){
-    ttl = `${x.t} — Baca ${x.ty} 21+ Bahasa Indonesia | KomikVault 21+`;
+    ttl = `${x.t} — Baca ${x.ty} 21+ Dewasa Bahasa Indonesia | KomikVault 21+`;
     desk = (x.desc_id || x.desc || `Baca ${x.t} (${x.ty}) lengkap di KomikVault 21+.`).slice(0, 155);
     jenis = 'article';
     if (x.img) gambar = new URL(x.img, location.origin).href;
@@ -1279,8 +1279,8 @@ function aturMeta(page, p){
     if (x.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: x.rating, bestRating: 10, ratingCount: Math.max(1, x.follows || 1) };
   } else if (page === 'read' && x){
     const ch = p[2] || 1;
-    ttl = `${x.t} Chapter ${ch} — KomikVault 21+`;
-    desk = `Baca ${x.t} chapter ${ch} bahasa Indonesia di KomikVault 21+.`;
+    ttl = `${x.t} Chapter ${ch} — Baca ${x.ty} 21+ Bahasa Indonesia | KomikVault 21+`;
+    desk = `Baca ${x.t} chapter ${ch} ${x.ty} 21+ bahasa Indonesia gratis di KomikVault 21+.`;
     jenis = 'article';
     if (x.img) gambar = new URL(x.img, location.origin).href;
     ld = { '@context': 'https://schema.org', '@type': 'Chapter', name: `${x.t} Chapter ${ch}`,
