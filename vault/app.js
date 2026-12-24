@@ -1294,6 +1294,9 @@ function aturMeta(page, p){
   else if (page === 'dmca'){ ttl = 'DMCA & Hak Cipta — KomikVault 21+'; desk = 'Kebijakan DMCA dan hak cipta KomikVault 21+.'; }
   else if (page === '404'){ ttl = 'Halaman tidak ditemukan — KomikVault 21+'; desk = 'Halaman yang kamu cari tidak ada.'; }
   document.title = ttl;
+  let rm = document.querySelector('meta[name="robots"]');
+  if (!rm){ rm = document.createElement('meta'); rm.name = 'robots'; document.head.appendChild(rm); }
+  rm.content = page === '404' ? 'noindex,follow' : 'index,follow';
   if (META_DESK) META_DESK.setAttribute('content', desk);
   setAttr('ogTitle', ttl); setAttr('ogDesc', desk); setAttr('ogUrl', url); setAttr('ogType', jenis); setAttr('ogImg', gambar);
   setAttr('twTitle', ttl); setAttr('twDesc', desk); setAttr('twImg', gambar);
@@ -1321,9 +1324,12 @@ function route(){
   let html = '', crumb = 'home';
   if (p.length === 0) html = viewHome();
   else if (p[0] === 'browse'){
+    let tipenya = false;
     if (p[1]){ const t = decodeURIComponent(p[1]).toLowerCase();
-      state.type = (t === '21+' || ['manhwa','manhua','manga'].includes(t)) ? t : 'all'; state.page = 1; }
-    html = viewBrowse(); crumb = 'browse'; }
+      if (t === '21+' || ['manhwa','manhua','manga'].includes(t)){ state.type = t; state.page = 1; tipenya = true; }
+    }
+    if (p[1] && !tipenya && !p[1].match(/^\d+$/)){ html = view404(); crumb = ''; p[0] = '404'; }
+    else { html = viewBrowse(); crumb = 'browse'; } }
   else if (p[0] === 'bookmarks'){ html = viewBookmarks(); crumb = 'bookmarks'; }
   else if (p[0] === 'profile'){ html = viewProfile(); crumb = 'profile'; }
   else if (p[0] === 'masuk'){ html = p[1] === 'lupa' ? viewLupa() : viewMasuk(p[1]); crumb = ''; }
@@ -1331,7 +1337,7 @@ function route(){
   else if (p[0] === 'tentang'){ html = viewTentang(); crumb = ''; }
   else if (p[0] === 'dmca'){ html = viewDmca(); crumb = ''; }
   else if (p[0] === 'premium'){ html = viewPremium(); crumb = ''; }
-  else if (p[0] === '404' || (p[0] === 'manga' && !bySlug(p[1])) || (p[0] === 'read' && !bySlug(p[1]))){ html = view404(); crumb = ''; }
+  else if (p[0] === '404' || (p[0] === 'manga' && !bySlug(p[1])) || (p[0] === 'read' && !bySlug(p[1]))){ html = view404(); crumb = ''; p[0] = '404'; }
   else if (p[0] === 'manga' && p[1]){ if (state.seriesSlug !== p[1]){ state.seriesSlug = p[1]; state.tab = 'overview'; } html = viewSeries(p[1]); crumb = 'browse'; }
   else if (p[0] === 'read' && p[1]){
     if (!(window.CHAPTERS || {})[p[1]] && !(window.__chLoad || {})[p[1]]){
