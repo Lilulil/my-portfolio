@@ -316,7 +316,7 @@ function segarRankNav(){
 
 function rankRow(tab){
   return rankList(tab).map((b,i)=>`<a class="rcard" href="/manga/${b.slug}">
-    <div class="rcover" style="--g:${grad(b.t)}"><img src="${b.img}" alt="" loading="lazy">${badge(b)}</div>
+    <div class="rcover" style="--g:${grad(b.t)}"><img src="${b.img}" alt="${esc(b.t)}" loading="lazy">${badge(b)}</div>
     <div class="rmeta"><span class="rnum">${i+1}</span>
     <div class="rtext"><b>${esc(b.t)}</b>${pillRow(b)}</div></div></a>`).join('');
 }
@@ -366,7 +366,7 @@ function viewHome(){
       <div class="trows">${trending.map((x,i)=>`
         <a class="trow" href="/manga/${x.slug}">
           <span class="num">${i+1}</span>
-          <span class="th"><img src="${x.img}" alt="" loading="lazy"></span>
+          <span class="th"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></span>
           <span class="tt"><b>${esc(x.t)}</b><span>Ch. ${x.ch} · ★ ${x.rating ? x.rating.toFixed(1) : '7.0'} · ${x.ty}</span></span>
         </a>`).join('')}</div>
     </section>`;
@@ -513,7 +513,7 @@ function viewSeries(slug){
         <div class="rank-nav"><button class="rnav" data-rec="-1" aria-label="Sebelumnya" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="rnav" data-rec="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
       <div class="rank-row" id="recRow">${mirip.map(y => `<a class="rcard" href="/manga/${y.slug}">
-        <div class="rcover" style="--g:${grad(y.t)}"><img src="${y.img}" alt="" loading="lazy">${badge(y)}</div>
+        <div class="rcover" style="--g:${grad(y.t)}"><img src="${y.img}" alt="${esc(y.t)}" loading="lazy">${badge(y)}</div>
         <div class="rmeta"><div class="rtext"><b>${esc(y.t)}</b>${pillRow(y)}</div></div></a>`).join('')}</div>
     </div>` : '';
   return `
@@ -1964,7 +1964,7 @@ function closeCmdk(){ cmdk.hidden = true; }
 function renderCmdk(){
   cmdkList.innerHTML = cmdkHits.length
     ? cmdkHits.map((x, i) => `<a href="/manga/${x.slug}" class="${i===cmdkSel?'sel':''}" data-cm="${i}">
-        <img src="${x.img}" alt=""><span><b>${esc(x.t)}</b><span>${x.ty} · Ch. ${x.ch}</span></span></a>`).join('')
+        <img src="${x.img}" alt="${esc(x.t)}"><span><b>${esc(x.t)}</b><span>${x.ty} · Ch. ${x.ch}</span></span></a>`).join('')
     : `<div class="cmdk-empty">Tidak ada judul yang cocok.</div>`;
 }
 cmdkQ.addEventListener('input', () => {
