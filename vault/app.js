@@ -330,7 +330,7 @@ function viewHome(){
   const hero = heroList();
   const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
   return `
-    <h1 class="sr-only">Komik Vault — baca komik, manhwa, manga, dan manhua bahasa Indonesia</h1>
+    <h1 class="sr-only">KomikVault 21+ — baca manhwa 21+ bahasa Indonesia</h1>
     <h2 class="sr-only">Pilihan utama</h2>
     <section class="hero-wrap">
       <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
@@ -352,7 +352,6 @@ function viewHome(){
         <button class="chip" data-f="Manhwa"><img src="/img/flags/kr.png" alt="" loading="lazy">Manhwa</button>
         <button class="chip" data-f="Manhua"><img src="/img/flags/cn.png" alt="" loading="lazy">Manhua</button>
         <button class="chip" data-f="Manga"><img src="/img/flags/jp.png" alt="" loading="lazy">Manga</button>
-        <button class="chip adult-chip" data-f="21+">21+</button>
       </div>
     </section>
     <div class="grid" id="homegrid">${gridHTML()}</div>
@@ -420,12 +419,12 @@ function viewBrowse(){
   if (state.page > tp) state.page = tp;
   const list = semua.slice((state.page - 1) * perBrowse(), state.page * perBrowse());
   const statuses = [['all','Semua'],['ongoing','Ongoing'],['completed','Completed'],['hiatus','Hiatus']];
-  const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga'],['21+','21+']];
+  const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga']];
   const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
   return `
     <div class="bhead">
-      <h1>Daftar Komik</h1>
-      <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga</p>
+      <h1>Daftar Manhwa 21+</h1>
+      <p>Jelajahi ${DATA.length} series manhwa 21+</p>
     </div>
     ${iklanSlot('browse')}
     <div class="filter-panel">
@@ -497,7 +496,7 @@ function viewSeries(slug){
       `<a href="/read/${slug}/${n}"${chKunci(n, totalCh) ? ' class="kunci"' : ''}><span>Chapter ${n}</span><span>${chKunci(n, totalCh) ? 'Awal · VIP' : (n === totalCh ? 'Terbaru' : '')}</span></a>`).join('')}</div>`;
   } else if (state.tab === 'overview'){
     body = `<h2 class="dsec">Sinopsis</h2>
-      <p class="syn synopsis-text clamp" id="synText">${esc(x.desc_id || x.desc || `${x.t} — ${x.ty} terbaru di Komik Vault.`)}</p>
+      <p class="syn synopsis-text clamp" id="synText">${esc(x.desc_id || x.desc || `${x.t} — ${x.ty} terbaru di KomikVault 21+.`)}</p>
       <button type="button" class="syn-more" id="synMore">View More ▾</button>
       ${genres.length ? `<h2 class="dsec">Genre</h2><div class="gchips">${genres.map(g => `<span class="gpill">${esc(g)}</span>`).join('')}</div>` : ''}
       <div class="dreport"><button type="button" class="report-btn" data-lapor="rusak">⚑ Report</button></div>`;
@@ -1033,8 +1032,8 @@ function tampilkanInvoice(j){
   const instruksi = metodeDipilih === 'qris'
     ? `<div class="qr" aria-hidden="true">${Array.from({length: 21*21}, (_, i) => (((i * 7 + (i % 21) * 3) % 5) < 2 || i % 17 === 0) ? '<i></i>' : '').join('')}</div><p class="inv-note">Scan QR pakai aplikasi bank / e-wallet apa pun.</p>`
     : metodeDipilih === 'bca'
-      ? `<div class="inv-va"><span>Virtual Account</span><b>8808 1234 5678</b></div><p class="inv-note">Transfer tepat sesuai total, a.n. Komik Vault.</p>`
-      : `<div class="inv-va"><span>Nomor tujuan (${label})</span><b>0812-3456-7890</b></div><p class="inv-note">Kirim ke nomor di atas, a.n. Komik Vault.</p>`;
+      ? `<div class="inv-va"><span>Virtual Account</span><b>8808 1234 5678</b></div><p class="inv-note">Transfer tepat sesuai total, a.n. KomikVault 21+.</p>`
+      : `<div class="inv-va"><span>Nomor tujuan (${label})</span><b>0812-3456-7890</b></div><p class="inv-note">Kirim ke nomor di atas, a.n. KomikVault 21+.</p>`;
   wadah.innerHTML = `<h2 class="dsec">Selesaikan pembayaran</h2>
     <div class="inv">
       <div class="inv-row"><span>Order</span><b>${esc(j.order_id || '-')}</b></div>
@@ -1147,8 +1146,8 @@ function view404(){
 }
 function viewTentang(){
   return `<div class="stpage">
-    <h1>Tentang Komik Vault</h1>
-    <p>Komik Vault adalah perpustakaan komik pribadi untuk membaca manhwa, manga, manhua, dan rilisan 21+ dalam satu tempat — rapi, cepat, dan nyaman dibaca di HP maupun PC.</p>
+    <h1>Tentang KomikVault 21+</h1>
+    <p>KomikVault 21+ adalah perpustakaan manhwa 21+ bahasa Indonesia — rapi, cepat, dan nyaman dibaca di HP maupun PC.</p>
     <p>Semua judul di sini berupa pratinjau katalog. Hak cipta seluruh karya tetap milik pembuat dan penerbit aslinya; komik tidak kami unggah ulang tanpa izin.</p>
     <h2>Fitur</h2>
     <ul>
@@ -1157,16 +1156,16 @@ function viewTentang(){
       <li>Komentar per chapter, lapor chapter rusak, dan request judul.</li>
       <li>Vault Pass untuk pengalaman tanpa iklan dan fitur ekstra.</li>
     </ul>
-    <p class="stnote">Akun, komentar, dan status Vault Pass tersimpan aman di server Komik Vault.</p>
+    <p class="stnote">Akun, komentar, dan status Vault Pass tersimpan aman di server KomikVault 21+.</p>
     <div class="stact"><a class="prof-btn" href="/">Kembali ke Home</a></div>
   </div>`;
 }
 function viewDmca(){
   return `<div class="stpage">
     <h1>DMCA &amp; Hak Cipta</h1>
-    <p>Komik Vault menghormati hak cipta. Kami tidak meng-host file komik; katalog hanya berisi metadata dan pratinjau dari sumber publik.</p>
+    <p>KomikVault 21+ menghormati hak cipta. Kami tidak meng-host file komik; katalog hanya berisi metadata dan pratinjau dari sumber publik.</p>
     <h2>Jika kamu pemegang hak cipta</h2>
-    <p>Kirim pemberitahuan resmi berisi: judul karya, URL halaman di Komik Vault, bukti kepemilikan atau kuasa, dan informasi kontak yang bisa dihubungi. Kami tindak lanjuti maksimal 2×24 jam kerja.</p>
+    <p>Kirim pemberitahuan resmi berisi: judul karya, URL halaman di KomikVault 21+, bukti kepemilikan atau kuasa, dan informasi kontak yang bisa dihubungi. Kami tindak lanjuti maksimal 2×24 jam kerja.</p>
     <h2>Lapor lebih cepat</h2>
     <p>Gunakan tombol <a href="#" data-lapor="lain">Lapor → Lainnya</a> di footer, atau kirim lewat halaman <a href="/tentang">Tentang</a>.</p>
     
@@ -1260,17 +1259,17 @@ const setAttr = (id, val, attr = 'content') => { const el = document.getElementB
 const OG_DEFAULT = location.origin + '/img/covers/mangadex-under-the-oak-tree.webp';
 function aturMeta(page, p){
   const x = p[1] ? bySlug(p[1]) : null;
-  let ttl = 'Komik Vault — Baca Komik, Manhwa, Manga & Manhua Bahasa Indonesia';
-  let desk = 'Komik Vault — perpustakaan komik pribadimu. Manhwa, manga, manhua, 21+.';
+  let ttl = 'KomikVault 21+ — Baca Manhwa 21+ Bahasa Indonesia';
+  let desk = 'KomikVault 21+ — perpustakaan manhwa 21+ bahasa Indonesia.';
   let jenis = 'website', gambar = OG_DEFAULT, ld = null;
   const url = location.origin + location.pathname;
   if (page === 'browse'){
-    ttl = 'Browse Komik — Manhwa, Manhua, Manga | Komik Vault';
-    desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga, dan 21+ di Komik Vault.`;
+    ttl = 'Browse Manhwa 21+ | KomikVault 21+';
+    desk = `Jelajahi ${DATA.length} judul manhwa 21+ di KomikVault 21+.`;
     ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Daftar Komik', url };
   } else if (page === 'manga' && x){
-    ttl = `${x.t} — Baca Komik ${x.ty} Bahasa Indonesia | Komik Vault`;
-    desk = (x.desc_id || x.desc || `Baca ${x.t} (${x.ty}) lengkap di Komik Vault.`).slice(0, 155);
+    ttl = `${x.t} — Baca Manhwa 21+ Bahasa Indonesia | KomikVault 21+`;
+    desk = (x.desc_id || x.desc || `Baca ${x.t} (${x.ty}) lengkap di KomikVault 21+.`).slice(0, 155);
     jenis = 'article';
     if (x.img) gambar = new URL(x.img, location.origin).href;
     ld = { '@context': 'https://schema.org', '@type': 'Book', name: x.t,
@@ -1281,20 +1280,20 @@ function aturMeta(page, p){
     if (x.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: x.rating, bestRating: 10, ratingCount: Math.max(1, x.follows || 1) };
   } else if (page === 'read' && x){
     const ch = p[2] || 1;
-    ttl = `${x.t} Chapter ${ch} — Komik Vault`;
-    desk = `Baca ${x.t} chapter ${ch} bahasa Indonesia di Komik Vault.`;
+    ttl = `${x.t} Chapter ${ch} — KomikVault 21+`;
+    desk = `Baca ${x.t} chapter ${ch} bahasa Indonesia di KomikVault 21+.`;
     jenis = 'article';
     if (x.img) gambar = new URL(x.img, location.origin).href;
     ld = { '@context': 'https://schema.org', '@type': 'Chapter', name: `${x.t} Chapter ${ch}`,
       isPartOf: { '@type': 'Book', name: x.t }, url, inLanguage: 'id' };
-  } else if (page === 'bookmarks'){ ttl = 'Bookmarks — Komik Vault'; desk = 'Komik yang kamu simpan di Komik Vault.'; }
-  else if (page === 'profile'){ ttl = 'Profil — Komik Vault'; desk = 'Profil pembaca Komik Vault.'; }
-  else if (page === 'masuk'){ ttl = (p[1] === 'daftar' ? 'Daftar Akun' : p[1] === 'lupa' ? 'Lupa Password' : 'Masuk') + ' — Komik Vault'; desk = 'Masuk atau daftar akun Komik Vault buat simpan bookmark & komentar.'; }
-  else if (page === 'reset'){ ttl = 'Reset Password — Komik Vault'; desk = 'Bikin password baru untuk akun Komik Vault kamu.'; }
-  else if (page === 'premium'){ ttl = 'Vault Pass — Fitur Premium | Komik Vault'; desk = 'Bebas iklan, auto-scroll reader, badge VIP, dan fitur premium lain di Komik Vault.'; }
-  else if (page === 'tentang'){ ttl = 'Tentang — Komik Vault'; desk = 'Tentang Komik Vault.'; }
-  else if (page === 'dmca'){ ttl = 'DMCA & Hak Cipta — Komik Vault'; desk = 'Kebijakan DMCA dan hak cipta Komik Vault.'; }
-  else if (page === '404'){ ttl = 'Halaman tidak ditemukan — Komik Vault'; desk = 'Halaman yang kamu cari tidak ada.'; }
+  } else if (page === 'bookmarks'){ ttl = 'Bookmarks — KomikVault 21+'; desk = 'Komik yang kamu simpan di KomikVault 21+.'; }
+  else if (page === 'profile'){ ttl = 'Profil — KomikVault 21+'; desk = 'Profil pembaca KomikVault 21+.'; }
+  else if (page === 'masuk'){ ttl = (p[1] === 'daftar' ? 'Daftar Akun' : p[1] === 'lupa' ? 'Lupa Password' : 'Masuk') + ' — KomikVault 21+'; desk = 'Masuk atau daftar akun KomikVault 21+ buat simpan bookmark & komentar.'; }
+  else if (page === 'reset'){ ttl = 'Reset Password — KomikVault 21+'; desk = 'Bikin password baru untuk akun KomikVault 21+ kamu.'; }
+  else if (page === 'premium'){ ttl = 'Vault Pass — Fitur Premium | KomikVault 21+'; desk = 'Bebas iklan, auto-scroll reader, badge VIP, dan fitur premium lain di KomikVault 21+.'; }
+  else if (page === 'tentang'){ ttl = 'Tentang — KomikVault 21+'; desk = 'Tentang KomikVault 21+.'; }
+  else if (page === 'dmca'){ ttl = 'DMCA & Hak Cipta — KomikVault 21+'; desk = 'Kebijakan DMCA dan hak cipta KomikVault 21+.'; }
+  else if (page === '404'){ ttl = 'Halaman tidak ditemukan — KomikVault 21+'; desk = 'Halaman yang kamu cari tidak ada.'; }
   document.title = ttl;
   if (META_DESK) META_DESK.setAttribute('content', desk);
   setAttr('ogTitle', ttl); setAttr('ogDesc', desk); setAttr('ogUrl', url); setAttr('ogType', jenis); setAttr('ogImg', gambar);
@@ -1302,7 +1301,7 @@ function aturMeta(page, p){
   const can = document.getElementById('canon'); if (can) can.setAttribute('href', url);
   let sc = document.getElementById('ldjson');
   if (!sc){ sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.id = 'ldjson'; document.head.appendChild(sc); }
-  sc.textContent = JSON.stringify(ld || { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Komik Vault', url, inLanguage: 'id' });
+  sc.textContent = JSON.stringify(ld || { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KomikVault 21+', url, inLanguage: 'id' });
 }
 
 /* ---------- router ---------- */
@@ -1808,7 +1807,7 @@ laporEl.innerHTML = `
         <textarea id="laporPesan" rows="3" placeholder="Ceritakan masalahnya — gambar tidak muncul, chapter kelewat, atau judul yang mau diminta"></textarea>
       </div>
       <button class="lapor-kirim" id="laporKirim" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span>Kirim laporan</span></button>
-      <p class="lapor-note">Laporan langsung masuk ke antrean tim Komik Vault.</p>
+      <p class="lapor-note">Laporan langsung masuk ke antrean tim KomikVault 21+.</p>
     </div>
     <div class="lapor-sukses" aria-live="polite">
       <span class="lapor-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
