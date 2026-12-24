@@ -1,7 +1,8 @@
 const abs = u => (typeof u === 'string' && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u;
 const slugLama = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugAsli = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const DATA = (window.SHINI || []).map(x => ({...x, img: abs(x.img), slug: x.slug || slugAsli(x.t), slugLama: slugLama(x.t)}));
+const SITE = Object.assign({mode: '21'}, window.KV_SITE || {});
+const DATA = (window.SHINI || []).map(x => ({...x, img: abs(x.img), slug: x.slug || slugAsli(x.t), slugLama: slugLama(x.t)})).filter(x => SITE.mode !== 'umum' || !x.adult);
 if (window.CHAPTERS) for (const sl in window.CHAPTERS) for (const c in window.CHAPTERS[sl]) window.CHAPTERS[sl][c] = window.CHAPTERS[sl][c].map(abs);
 /* akses awal chapter baru — N chapter terbaru khusus Vault Pass (saat promo gratis: dibuka semua) */
 const AWAL_VIP = 1;
