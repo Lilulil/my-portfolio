@@ -1,1 +1,1 @@
-window.KV_SITE = {mode: '21', nama: 'KomikVault 21+'};
+window.KV_SITE = {mode: '21', nama: 'KomikVault'};
