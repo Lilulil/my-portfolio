@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /api/
+Disallow: /data-lama.js
 Sitemap: https://komikvault.my.id/sitemap.xml
