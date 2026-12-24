@@ -329,7 +329,7 @@ function viewHome(){
   const hero = heroList();
   const heroHTML = [0,1,2].map(() => hero.map(heroSlide).join('')).join('');
   return `
-    <h1 class="sr-only">KomikVault 21+ — baca manhwa 21+ bahasa Indonesia</h1>
+    <h1 class="sr-only">KomikVault 21+ — baca komik 21+ bahasa Indonesia</h1>
     <h2 class="sr-only">Pilihan utama</h2>
     <section class="hero-wrap">
       <div class="cf">${[0,1,2].map(() => hero.map(heroSlide).join('')).join('')}</div>
@@ -422,8 +422,8 @@ function viewBrowse(){
   const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
   return `
     <div class="bhead">
-      <h1>Daftar Manhwa 21+</h1>
-      <p>Jelajahi ${DATA.length} series manhwa 21+</p>
+      <h1>Daftar Komik 21+</h1>
+      <p>Jelajahi ${DATA.length} series manhwa, manhua, dan manga 21+</p>
     </div>
     ${iklanSlot('browse')}
     <div class="filter-panel">
@@ -1146,7 +1146,7 @@ function view404(){
 function viewTentang(){
   return `<div class="stpage">
     <h1>Tentang KomikVault 21+</h1>
-    <p>KomikVault 21+ adalah perpustakaan manhwa 21+ bahasa Indonesia — rapi, cepat, dan nyaman dibaca di HP maupun PC.</p>
+    <p>KomikVault 21+ adalah perpustakaan komik 21+ (manhwa, manhua, manga) bahasa Indonesia — rapi, cepat, dan nyaman dibaca di HP maupun PC.</p>
     <p>Semua judul di sini berupa pratinjau katalog. Hak cipta seluruh karya tetap milik pembuat dan penerbit aslinya; komik tidak kami unggah ulang tanpa izin.</p>
     <h2>Fitur</h2>
     <ul>
@@ -1258,16 +1258,16 @@ const setAttr = (id, val, attr = 'content') => { const el = document.getElementB
 const OG_DEFAULT = location.origin + '/img/covers/mangadex-under-the-oak-tree.webp';
 function aturMeta(page, p){
   const x = p[1] ? bySlug(p[1]) : null;
-  let ttl = 'KomikVault 21+ — Baca Manhwa 21+ Bahasa Indonesia';
-  let desk = 'KomikVault 21+ — perpustakaan manhwa 21+ bahasa Indonesia.';
+  let ttl = 'KomikVault 21+ — Baca Komik 21+ Bahasa Indonesia';
+  let desk = 'KomikVault 21+ — perpustakaan komik 21+ bahasa Indonesia: manhwa, manhua, dan manga.';
   let jenis = 'website', gambar = OG_DEFAULT, ld = null;
   const url = location.origin + location.pathname;
   if (page === 'browse'){
-    ttl = 'Browse Manhwa 21+ | KomikVault 21+';
-    desk = `Jelajahi ${DATA.length} judul manhwa 21+ di KomikVault 21+.`;
+    ttl = 'Browse Komik 21+ — Manhwa, Manhua, Manga | KomikVault 21+';
+    desk = `Jelajahi ${DATA.length} judul manhwa, manhua, manga 21+ di KomikVault 21+.`;
     ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Daftar Komik', url };
   } else if (page === 'manga' && x){
-    ttl = `${x.t} — Baca Manhwa 21+ Bahasa Indonesia | KomikVault 21+`;
+    ttl = `${x.t} — Baca ${x.ty} 21+ Bahasa Indonesia | KomikVault 21+`;
     desk = (x.desc_id || x.desc || `Baca ${x.t} (${x.ty}) lengkap di KomikVault 21+.`).slice(0, 155);
     jenis = 'article';
     if (x.img) gambar = new URL(x.img, location.origin).href;
