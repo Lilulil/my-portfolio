@@ -541,7 +541,6 @@ function viewSeries(slug){
           <div class="tags">
             <span class="tag gold">${x.ty}</span>
             <span class="tag">${x.adult ? '21+' : 'Semua umur'}</span>
-            <span class="tag">${{manhwadesu:'Manhwadesu',komiktap:'Komiktap',mangadex:'MangaDex'}[x.src] || x.src}</span>
             ${x.year ? `<span class="tag">${x.year}</span>` : ''}
           </div>
           ${(x.alts && x.alts.length) ? `<div class="dalt">
