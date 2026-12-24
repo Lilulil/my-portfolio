@@ -137,7 +137,7 @@ function repaintGrid(scrollTo){
 }
 const pillRow = x => `<div class="crow">
       <span class="cpill ch-pill">Chapter ${x.ch || '—'}</span>
-      <span class="cpill rate-pill">${STAR}${x.rating ? x.rating.toFixed(1) : '—'}</span>
+      ${x.rating ? `<span class="cpill rate-pill">${STAR}${x.rating.toFixed(1)}</span>` : ''}
     </div>`;
 function card(x, i = 0){
   const baru = i < 8;
@@ -367,7 +367,7 @@ function viewHome(){
         <a class="trow" href="/manga/${x.slug}">
           <span class="num">${i+1}</span>
           <span class="th"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></span>
-          <span class="tt"><b>${esc(x.t)}</b><span>Ch. ${x.ch} · ★ ${x.rating ? x.rating.toFixed(1) : '7.0'} · ${x.ty}</span></span>
+          <span class="tt"><b>${esc(x.t)}</b><span>Ch. ${x.ch}${x.rating ? ` · ★ ${x.rating.toFixed(1)}` : ''} · ${x.ty}</span></span>
         </a>`).join('')}</div>
     </section>`;
 }
@@ -524,12 +524,13 @@ function viewSeries(slug){
           <div class="dcover"><img src="${x.img}" alt="${esc(x.t)}">${badge(x)}</div>
           <button class="dbtn solid${marked ? ' on' : ''}" data-bm="${slug}">${marked ? '★ Tersimpan' : 'Bookmark'}</button>
           <button class="dbtn light" data-read="${slug}">Baca Chapter ${totalCh}</button>
+          <button class="dbtn" data-read="${slug}" data-ch="1">Baca Chapter 1</button>
           <button class="dbtn${inList ? ' on' : ''}" data-rl="${slug}">${inList ? '✓ Di readlist' : '+ Tambah ke Readlist'}</button>
           <button class="dbtn" data-share="${slug}">Bagikan</button>
           <dl class="dmeta">
             <div><dt>Type</dt><dd>${x.ty}</dd></div>
             <div><dt>Chapter Terbaru</dt><dd>${totalCh}</dd></div>
-            <div><dt>Score</dt><dd>★ ${x.rating ? x.rating.toFixed(1) : '—'}</dd></div>
+            ${x.rating ? `<div><dt>Score</dt><dd>★ ${x.rating.toFixed(1)}</dd></div>` : ''}
             <div><dt>Status</dt><dd class="st-${x.status || 'none'}">${stLabel}</dd></div>
             <div><dt>Author</dt><dd>${x.author ? esc(x.author) : '—'}</dd></div>
             <div><dt>Artist</dt><dd>—</dd></div>
@@ -540,7 +541,7 @@ function viewSeries(slug){
           <div class="tags">
             <span class="tag gold">${x.ty}</span>
             <span class="tag">${x.adult ? '21+' : 'Semua umur'}</span>
-            <span class="tag">${x.src === 'manhwadesu' ? 'Manhwadesu' : 'MangaDex'}</span>
+            <span class="tag">${{manhwadesu:'Manhwadesu',komiktap:'Komiktap',mangadex:'MangaDex'}[x.src] || x.src}</span>
             ${x.year ? `<span class="tag">${x.year}</span>` : ''}
           </div>
           ${(x.alts && x.alts.length) ? `<div class="dalt">
@@ -1919,7 +1920,7 @@ document.addEventListener('click', e => {
   const rl = e.target.closest('[data-rl]');
   if (rl){ toggleReadlist(rl.dataset.rl).then(on => { rl.classList.toggle('on', on); rl.textContent = on ? '✓ Di readlist' : '+ Readlist'; }); return; }
   const rd = e.target.closest('[data-read]');
-  if (rd){ const x = bySlug(rd.dataset.read); go(`/read/${rd.dataset.read}/${x.ch}`); return; }
+  if (rd){ const x = bySlug(rd.dataset.read); go(`/read/${rd.dataset.read}/${rd.dataset.ch || x.ch}`); return; }
   const sh = e.target.closest('[data-share]');
   if (sh){
     const url = location.origin + '/manga/' + sh.dataset.share;
