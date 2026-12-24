@@ -841,6 +841,8 @@ function viewReader(slug, ch){
   if (slug !== x.slug) history.replaceState(null, '', '/read/' + x.slug + '/' + (ch || 1));
   const total = Math.max(1, x.ch || 1);
   const n = Math.min(total, Math.max(1, Number(ch) || 1));
+  const chMinta = String(ch == null ? '' : ch);
+  if (chMinta !== '' && String(n) !== chMinta) history.replaceState(null, '', '/read/' + x.slug + '/' + n);
   if (chKunci(n, total)) return `
     <div class="kunci-wrap">
       <div class="kunci-box">
