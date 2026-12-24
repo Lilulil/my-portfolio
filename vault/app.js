@@ -417,7 +417,10 @@ function viewBrowse(){
   const tp = Math.max(1, Math.ceil(semua.length / perBrowse()));
   if (state.page > tp) state.page = tp;
   const list = semua.slice((state.page - 1) * perBrowse(), state.page * perBrowse());
-  const statuses = [['all','Semua'],['ongoing','Ongoing'],['completed','Completed'],['hiatus','Hiatus']];
+  const adaStatus = new Set(DATA.map(x => (x.status || 'ongoing').toLowerCase()));
+  const statuses = [['all','Semua'],['ongoing','Ongoing'],['completed','Completed'],['hiatus','Hiatus']]
+    .filter(([v]) => v === 'all' || adaStatus.has(v));
+  if (!statuses.some(([v]) => v === state.status)) state.status = 'all';
   const types = [['all','Semua'],['manhwa','Manhwa'],['manhua','Manhua'],['manga','Manga']];
   const sorts = [['update','Update Terbaru'],['popular','Popular'],['rating','Rating'],['az','A-Z'],['newest','Terbaru Rilis']];
   return `
