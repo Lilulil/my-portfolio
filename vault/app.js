@@ -113,7 +113,7 @@ async function toggleReadlist(slug){
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
 let filterTipe = null, page = 1;
 const perPage = () => window.innerWidth < 600 ? 18 : 20;
-const cocok = x => !filterTipe || (filterTipe === '21+' ? x.adult : (x.ty === filterTipe && !x.adult));
+const cocok = x => !filterTipe || (filterTipe === '21+' ? x.adult : x.ty === filterTipe);
 const homeList = () => DATA.filter(cocok);
 const totalPages = () => Math.max(1, Math.ceil(homeList().length / perPage()));
 const gridHTML = () => homeList().slice((page - 1) * perPage(), page * perPage()).map((x,i)=>card(x,i)).join('');
@@ -296,9 +296,9 @@ function heroSlide(x){
 const fmtNum = n => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace('.0','')+'k' : String(n);
 const RANK_TABS = ['Rekomendasi','Rank Harian','Rank Mingguan','Rank All Time'];
 function rankList(tab){
-  if (tab === 'Rekomendasi') return kocok(DATA.filter(x=>!x.adult)).slice(0,10);
+  if (tab === 'Rekomendasi') return kocok(DATA).slice(0,10);
   if (tab === 'Rank Harian') return [...DATA].sort((a,b)=>b.follows-a.follows).slice(0,10);
-  if (tab === 'Rank Mingguan') return [...DATA].filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating).slice(0,10);
+  if (tab === 'Rank Mingguan') return [...DATA].sort((a,b)=>b.rating-a.rating).slice(0,10);
   return [...DATA].sort((a,b)=>b.ch-a.ch).slice(0,10);
 }
 const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
@@ -385,7 +385,7 @@ function filtered(){
   const min = Number(state.minch);
   let list = DATA.filter(x => {
     if (state.type === '21+' && !x.adult) return false;
-    if (state.type !== 'all' && state.type !== '21+' && (x.ty.toLowerCase() !== state.type || x.adult)) return false;
+    if (state.type !== 'all' && state.type !== '21+' && x.ty.toLowerCase() !== state.type) return false;
     if (state.status !== 'all' && (x.status || '') !== state.status) return false;
     if (min && (x.ch || 0) < min) return false;
     if (state.genres.length && !state.genres.every(g => (x.tags || []).includes(g))) return false;
@@ -505,7 +505,7 @@ function viewSeries(slug){
       <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca2</b>Gambarnya jernih, enak dibaca di HP.</div></div>
       <div class="comment"><div class="av"></div><div class="cb"><b>Pembaca3</b>Kalau ada halaman rusak langsung dilaporin ya.</div></div>`;
   }
-  const mirip = DATA.filter(y => y.slug !== slug && y.ty === x.ty && !y.adult)
+  const mirip = DATA.filter(y => y.slug !== slug && y.ty === x.ty)
     .map(y => ({y, skor: (y.tags || []).filter(t => genres.includes(t)).length}))
     .sort((a, b) => b.skor - a.skor || b.y.follows - a.y.follows).slice(0, 10).map(o => o.y);
   const recHTML = mirip.length ? `<div class="drec">
@@ -1334,7 +1334,16 @@ function route(){
   else if (p[0] === 'premium'){ html = viewPremium(); crumb = ''; }
   else if (p[0] === '404' || (p[0] === 'manga' && !bySlug(p[1])) || (p[0] === 'read' && !bySlug(p[1]))){ html = view404(); crumb = ''; }
   else if (p[0] === 'manga' && p[1]){ if (state.seriesSlug !== p[1]){ state.seriesSlug = p[1]; state.tab = 'overview'; } html = viewSeries(p[1]); crumb = 'browse'; }
-  else if (p[0] === 'read' && p[1]){ html = viewReader(p[1], p[2]); crumb = 'browse'; }
+  else if (p[0] === 'read' && p[1]){
+    if (!(window.CHAPTERS || {})[p[1]] && !(window.__chLoad || {})[p[1]]){
+      (window.__chLoad = window.__chLoad || {})[p[1]] = 1;
+      fetch('/data/chapters/' + p[1] + '.json').then(r => r.ok ? r.json() : {}).then(j => {
+        (window.CHAPTERS = window.CHAPTERS || {})[p[1]] = j;
+        if (location.pathname.indexOf('/read/' + p[1]) >= 0 || location.hash.indexOf('/read/' + p[1]) >= 0) route();
+      }).catch(() => {});
+    }
+    html = viewReader(p[1], p[2]); crumb = 'browse';
+  }
   else { html = view404(); crumb = ''; p[0] = '404'; }
   app.innerHTML = html;
   aktifkanIklan();
