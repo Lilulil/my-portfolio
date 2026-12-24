@@ -45,7 +45,7 @@ def baca_data():
         raise SystemExit("data.js: window.SHINI tidak ketemu")
     judul = json.loads(m.group(1))
     for x in judul:
-        x["slug"] = slug(x["t"])
+        x["slug"] = x.get("slug") or slug(x["t"])
     return judul
 
 
