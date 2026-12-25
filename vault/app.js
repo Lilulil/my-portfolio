@@ -297,13 +297,13 @@ const fmtNum = n => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace('.0','')+'k
 const RANK_TABS = ['Rekomendasi','Rank Harian','Rank Mingguan','Rank All Time'];
 function rankList(tab){
   if (tab === 'Rekomendasi') return kocok(DATA).slice(0,10);
-  if (tab === 'Rank Harian') return [...DATA].sort((a,b)=>b.follows-a.follows).slice(0,10);
-  if (tab === 'Rank Mingguan') return [...DATA].sort((a,b)=>b.rating-a.rating).slice(0,10);
-  return [...DATA].sort((a,b)=>b.ch-a.ch).slice(0,10);
+  if (tab === 'Rank Harian') return [...DATA].sort((a,b)=> (b.updated||'').localeCompare(a.updated||'') || b.rating-a.rating).slice(0,10);
+  if (tab === 'Rank Mingguan') return [...DATA].sort((a,b)=> (b.rating-a.rating) || (b.follows-a.follows)).slice(0,10);
+  return [...DATA].sort((a,b)=> (b.follows-a.follows) || (b.ch-a.ch)).slice(0,10);
 }
-const rankInfo = (b, tab) => tab==='Rank Mingguan' ? '★ '+b.rating.toFixed(2)
-  : tab==='Rank All Time' ? 'Ch. '+b.ch
-  : 'Ch. '+b.ch+' · '+fmtNum(b.follows)+' follower';
+const rankInfo = (b, tab) => tab==='Rank Harian' ? (b.updated ? 'Update '+b.updated : 'Ch. '+b.ch)
+  : tab==='Rank Mingguan' ? '★ '+(b.rating ? b.rating.toFixed(1) : '—')
+  : (b.follows ? fmtNum(b.follows)+' follower' : 'Ch. '+b.ch);
 
 function segarRankNav(){
   const row = document.getElementById('rankRow');
