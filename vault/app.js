@@ -412,6 +412,13 @@ function browsePager(tp){
   out.push(`<button class="pg-arrow" data-bp="next" aria-label="Halaman berikutnya"${cur === tp ? ' disabled' : ''}>›</button>`);
   return out.join('');
 }
+const dsel = (key, opts, cur) => {
+  const lbl = (opts.find(o => o[0] === cur) || opts[0])[1];
+  return `<div class="dwrap" data-d="${key}">
+    <button type="button" class="gbtn" aria-haspopup="listbox" aria-expanded="false"><span class="dval">${esc(lbl)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="dpop" role="listbox">${opts.map(([v, l]) => `<button type="button" class="dopt${v === cur ? ' on' : ''}" data-v="${esc(v)}" role="option" aria-selected="${v === cur}">${esc(l)}</button>`).join('')}</div>
+  </div>`;
+};
 function viewBrowse(){
   const semua = filtered();
   const tp = Math.max(1, Math.ceil(semua.length / perBrowse()));
@@ -434,15 +441,13 @@ function viewBrowse(){
         <div class="ff grow"><label for="bq">Cari Series</label>
           <div class="bsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input id="bq" placeholder="Ketik judul komik…" value="${esc(state.q)}"></div></div>
-        <div class="ff"><label for="bsort">Urutkan</label>
+        <div class="ff"><label>Urutkan</label>
           <div class="sort-group">
-            <select id="bsort">${sorts.map(([v,l]) => `<option value="${v}"${state.sort===v?' selected':''}>${l}</option>`).join('')}</select>
+            ${dsel('sort', sorts, state.sort)}
             <button type="button" class="order-btn" id="border" aria-label="Urutan">${state.order === 'asc' ? '↑ Asc' : '↓ Desc'}</button>
           </div></div>
-        <div class="ff"><label for="bstatus">Status</label>
-          <select id="bstatus">${statuses.map(([v,l]) => `<option value="${v}"${state.status===v?' selected':''}>${l}</option>`).join('')}</select></div>
-        <div class="ff"><label for="btype">Type</label>
-          <select id="btype">${types.map(([v,l]) => `<option value="${v}"${state.type===v?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="ff"><label>Status</label>${dsel('status', statuses, state.status)}</div>
+        <div class="ff"><label>Type</label>${dsel('type', types, state.type)}</div>
         <div class="ff ff-genre"><label>Genre</label>
           <div class="gwrap">
             <button type="button" class="gbtn" id="bgenre" aria-haspopup="true" aria-expanded="false">
@@ -1563,17 +1568,36 @@ function bindView(page){
     }
   }
   if (page === 'browse'){
-    const q = document.getElementById('bq'), sort = document.getElementById('bsort');
-    const st = document.getElementById('bstatus'), ty = document.getElementById('btype');
+    const q = document.getElementById('bq');
     const mn = document.getElementById('bmin'), od = document.getElementById('border');
     const ubah = () => { state.page = 1; repaintBrowse(); };
     q.addEventListener('input', () => { state.q = q.value; ubah(); });
-    [sort, st, ty].forEach(el => el.addEventListener('change', () => {
-      if (el === sort) state.sort = sort.value;
-      if (el === st) state.status = st.value;
-      if (el === ty) state.type = ty.value;
-      ubah();
-    }));
+    document.querySelectorAll('.dwrap').forEach(w => {
+      const btn = w.querySelector('.gbtn'), pop = w.querySelector('.dpop'), val = w.querySelector('.dval');
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const buka = !pop.classList.contains('open');
+        document.querySelectorAll('.dpop.open, .gpop.open').forEach(o => o.classList.remove('open'));
+        document.querySelectorAll('[aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+        pop.classList.toggle('open', buka); btn.setAttribute('aria-expanded', String(buka));
+      });
+      pop.addEventListener('click', e => {
+        const o = e.target.closest('.dopt');
+        if (!o) return;
+        e.stopPropagation();
+        const v = o.dataset.v, key = w.dataset.d;
+        state[key] = v;
+        val.textContent = o.textContent.trim();
+        pop.querySelectorAll('.dopt').forEach(x => { x.classList.toggle('on', x === o); x.setAttribute('aria-selected', String(x === o)); });
+        pop.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+        ubah();
+      });
+    });
+    document.addEventListener('click', e => {
+      if (e.target.closest('.dwrap') || e.target.closest('.gwrap')) return;
+      document.querySelectorAll('.dpop.open, .gpop.open').forEach(o => o.classList.remove('open'));
+      document.querySelectorAll('.gbtn[aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    });
     mn.addEventListener('input', () => { state.minch = mn.value; ubah(); });
     const gb = document.getElementById('bgenre'), gp = document.getElementById('gpop');
     const gTxt = document.getElementById('bgenreTxt');

@@ -1884,3 +1884,20 @@ html.adb-lock,html.adb-lock body{overflow:hidden!important}
 
 .logo21{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:#e0322d;padding:3px 6px;border-radius:5px;line-height:1;margin-left:2px;align-self:center;vertical-align:middle}
 .flogo .logo21{font-size:12px;padding:3px 7px}
+
+/* dropdown custom (urutkan / status / type) */
+.dwrap{position:relative}
+.dwrap .gbtn .dval{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpop{display:none;position:absolute;z-index:70;top:46px;left:0;min-width:190px;max-width:80vw;
+  background:#0d1524;border:1px solid var(--line2);border-radius:12px;padding:6px;
+  box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.dpop.open{display:block}
+.dopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;
+  color:#b9c3d8;font:inherit;font-size:13px;padding:9px 10px;border-radius:8px;cursor:pointer}
+.dopt:hover{background:rgba(79,140,255,.12);color:#fff}
+.dopt.on{color:#fff;font-weight:700;background:rgba(79,140,255,.18)}
+.dopt.on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+@media (max-width:640px){
+  .dwrap{position:static}
+  .dpop{position:static;min-width:0;width:auto;margin-top:8px;box-shadow:none}
+}
