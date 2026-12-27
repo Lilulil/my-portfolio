@@ -377,7 +377,7 @@ const ABAIKAN_TAG = ['Long Strip','Web Comic','Full Color','Adaptation'];
 const GENRE_LIST = (() => {
   const c = {};
   DATA.forEach(x => (x.tags || []).forEach(t => { if (!ABAIKAN_TAG.includes(t)) c[t] = (c[t] || 0) + 1; }));
-  return Object.keys(c).sort((a,b) => c[b] - c[a] || a.localeCompare(b));
+  return Object.keys(c).sort((a,b) => a.localeCompare(b, 'id', {sensitivity: 'base'}));
 })();
 function filtered(){
   const q = state.q.trim().toLowerCase();
