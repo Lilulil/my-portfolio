@@ -91,23 +91,54 @@ def tulis_manga(judul, lm: str, ke: int):
     return nama
 
 
+def tulis_chapter(judul, lm: str):
+    """Sitemap halaman chapter (/read/<slug>/<n>) dari manifest data/chapters/*.json."""
+    berkas = []
+    for x in judul:
+        mf = ROOT / "data" / "chapters" / f"{x['slug']}.json"
+        if not mf.exists():
+            continue
+        try:
+            man = json.loads(mf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for n in sorted(man, key=lambda s: (len(s), s)):
+            berkas.append((f"{SITE}/read/{x['slug']}/{n}", f"{x['t']} Chapter {n}"))
+    anak = []
+    for i in range(0, len(berkas), CHUNK):
+        potong = berkas[i:i + CHUNK]
+        out = ['<?xml version="1.0" encoding="UTF-8"?>',
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for loc, _t in potong:
+            out.append(f"  <url><loc>{esc(loc)}</loc><lastmod>{lm}</lastmod></url>")
+        out.append("</urlset>")
+        nama = f"sitemap-chapter-{i // CHUNK + 1}.xml"
+        (ROOT / nama).write_text("\n".join(out) + "\n", encoding="utf-8")
+        anak.append(nama)
+    return anak, len(berkas)
+
+
 def main():
     judul = baca_data()
     lm = lastmod_date()
     # bersihkan chunk lama
     for f in ROOT.glob("sitemap-manga-*.xml"):
         f.unlink()
+    for f in ROOT.glob("sitemap-chapter-*.xml"):
+        f.unlink()
     anak = ["sitemap-pages.xml"]
     (ROOT / "sitemap-pages.xml").write_text(tulis_pages(lm), encoding="utf-8")
     for i in range(0, len(judul), CHUNK):
         anak.append(tulis_manga(judul[i:i + CHUNK], lm, i // CHUNK + 1))
+    anak_ch, n_ch = tulis_chapter(judul, lm)
+    anak += anak_ch
     idx = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for a in anak:
         idx.append(f"  <sitemap><loc>{SITE}/{a}</loc><lastmod>{lm}</lastmod></sitemap>")
     idx.append("</sitemapindex>")
     (ROOT / "sitemap.xml").write_text("\n".join(idx) + "\n", encoding="utf-8")
-    print(f"sitemap: {len(judul)} judul, {len(anak)} file anak, lastmod {lm}")
+    print(f"sitemap: {len(judul)} judul, {n_ch} chapter, {len(anak)} file anak, lastmod {lm}")
 
 
 if __name__ == "__main__":
