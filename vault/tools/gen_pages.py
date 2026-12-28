@@ -33,30 +33,38 @@ def esc(s):
     return html.escape(str(s or ""), quote=True)
 
 
-def ganti(pat, repl, teks, wajib=True):
-    baru, n = re.subn(pat, lambda m: repl, teks, count=1)
-    if wajib and n == 0:
+def sub(pat, repl, teks):
+    baru, n = re.subn(pat, repl, teks, count=1)
+    if n == 0:
         raise SystemExit("pola tidak ketemu: " + pat[:60])
     return baru
 
 
 def buat_head(tpl, title, desc, url, img, jenis, jsonld):
     t = tpl
-    t = ganti(r"<title>.*?</title>", f"<title>{esc(title)}</title>", t)
-    t = ganti(r'<meta name="description" content="[^"]*"',
-              f'<meta name="description" content="{esc(desc)}">', t)
-    t = ganti(r'<link rel="canonical" id="canon" href="[^"]*"',
-              f'<link rel="canonical" id="canon" href="{esc(url)}">', t)
-    t = ganti(r'(<meta property="og:type" id="ogType" content=")[^"]*"', f'\\1{jenis}"', t)
-    t = ganti(r'(<meta property="og:title" id="ogTitle" content=")[^"]*"', f'\\1{esc(title)}"', t)
-    t = ganti(r'(<meta property="og:description" id="ogDesc" content=")[^"]*"', f'\\1{esc(desc)}"', t)
-    t = ganti(r'(<meta property="og:image" id="ogImg" content=")[^"]*"', f'\\1{esc(img)}"', t)
-    t = ganti(r'(<meta property="og:url" id="ogUrl" content=")[^"]*"', f'\\1{esc(url)}"', t)
-    t = ganti(r'(<meta name="twitter:title" id="twTitle" content=")[^"]*"', f'\\1{esc(title)}"', t)
-    t = ganti(r'(<meta name="twitter:description" id="twDesc" content=")[^"]*"', f'\\1{esc(desc)}"', t)
-    t = ganti(r'(<meta name="twitter:image" id="twImg" content=")[^"]*"', f'\\1{esc(img)}"', t)
-    t = ganti(r"</head>",
-              '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + "</script>\n</head>", t)
+    t = sub(r"<title>.*?</title>", "<title>" + esc(title) + "</title>", t)
+    t = sub(r'<meta name="description" content="[^"]*">',
+            '<meta name="description" content="' + esc(desc) + '">', t)
+    t = sub(r'<link rel="canonical" id="canon" href="[^"]*">',
+            '<link rel="canonical" id="canon" href="' + esc(url) + '">', t)
+    t = sub(r'<meta property="og:type" id="ogType" content="[^"]*">',
+            '<meta property="og:type" id="ogType" content="' + jenis + '">', t)
+    t = sub(r'<meta property="og:title" id="ogTitle" content="[^"]*">',
+            '<meta property="og:title" id="ogTitle" content="' + esc(title) + '">', t)
+    t = sub(r'<meta property="og:description" id="ogDesc" content="[^"]*">',
+            '<meta property="og:description" id="ogDesc" content="' + esc(desc) + '">', t)
+    t = sub(r'<meta property="og:image" id="ogImg" content="[^"]*">',
+            '<meta property="og:image" id="ogImg" content="' + esc(img) + '">', t)
+    t = sub(r'<meta property="og:url" id="ogUrl" content="[^"]*">',
+            '<meta property="og:url" id="ogUrl" content="' + esc(url) + '">', t)
+    t = sub(r'<meta name="twitter:title" id="twTitle" content="[^"]*">',
+            '<meta name="twitter:title" id="twTitle" content="' + esc(title) + '">', t)
+    t = sub(r'<meta name="twitter:description" id="twDesc" content="[^"]*">',
+            '<meta name="twitter:description" id="twDesc" content="' + esc(desc) + '">', t)
+    t = sub(r'<meta name="twitter:image" id="twImg" content="[^"]*">',
+            '<meta name="twitter:image" id="twImg" content="' + esc(img) + '">', t)
+    ld = json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")
+    t = sub(r"</head>", '<script type="application/ld+json">' + ld + "</script>\n</head>", t)
     return t
 
 
