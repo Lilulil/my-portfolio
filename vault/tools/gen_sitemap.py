@@ -29,6 +29,12 @@ def slug(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
 
+def tulis_atomik(path: Path, teks: str) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(teks, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def esc(s: str) -> str:
     return sx.escape(str(s), {'"': "&quot;", "'": "&apos;"})
 
@@ -84,10 +90,11 @@ def tulis_manga(judul, lm: str, ke: int):
         img_tag = ""
         if img_url and img_url.startswith("https://"):
             img_tag = f"<image:image><image:loc>{esc(img_url)}</image:loc><image:title>{esc(x['t'])}</image:title></image:image>"
-        out.append(f"  <url><loc>{esc(loc)}</loc><lastmod>{lm}</lastmod>{img_tag}</url>")
+        lmx = x.get("updated") or lm
+        out.append(f"  <url><loc>{esc(loc)}</loc><lastmod>{lmx}</lastmod>{img_tag}</url>")
     out.append("</urlset>")
     nama = f"sitemap-manga-{ke}.xml"
-    (ROOT / nama).write_text("\n".join(out) + "\n", encoding="utf-8")
+    tulis_atomik(ROOT / nama, "\n".join(out) + "\n")
     return nama
 
 
@@ -113,7 +120,7 @@ def tulis_chapter(judul, lm: str):
             out.append(f"  <url><loc>{esc(loc)}</loc><lastmod>{lm}</lastmod></url>")
         out.append("</urlset>")
         nama = f"sitemap-chapter-{i // CHUNK + 1}.xml"
-        (ROOT / nama).write_text("\n".join(out) + "\n", encoding="utf-8")
+        tulis_atomik(ROOT / nama, "\n".join(out) + "\n")
         anak.append(nama)
     return anak, len(berkas)
 
@@ -121,13 +128,8 @@ def tulis_chapter(judul, lm: str):
 def main():
     judul = baca_data()
     lm = lastmod_date()
-    # bersihkan chunk lama
-    for f in ROOT.glob("sitemap-manga-*.xml"):
-        f.unlink()
-    for f in ROOT.glob("sitemap-chapter-*.xml"):
-        f.unlink()
     anak = ["sitemap-pages.xml"]
-    (ROOT / "sitemap-pages.xml").write_text(tulis_pages(lm), encoding="utf-8")
+    tulis_atomik(ROOT / "sitemap-pages.xml", tulis_pages(lm))
     for i in range(0, len(judul), CHUNK):
         anak.append(tulis_manga(judul[i:i + CHUNK], lm, i // CHUNK + 1))
     anak_ch, n_ch = tulis_chapter(judul, lm)
@@ -137,7 +139,11 @@ def main():
     for a in anak:
         idx.append(f"  <sitemap><loc>{SITE}/{a}</loc><lastmod>{lm}</lastmod></sitemap>")
     idx.append("</sitemapindex>")
-    (ROOT / "sitemap.xml").write_text("\n".join(idx) + "\n", encoding="utf-8")
+    tulis_atomik(ROOT / "sitemap.xml", "\n".join(idx) + "\n")
+    # baru hapus chunk lama setelah yang baru tertulis (biar tidak ada jendela 404)
+    for f in list(ROOT.glob("sitemap-manga-*.xml")) + list(ROOT.glob("sitemap-chapter-*.xml")):
+        if f.name not in anak:
+            f.unlink()
     print(f"sitemap: {len(judul)} judul, {n_ch} chapter, {len(anak)} file anak, lastmod {lm}")
 
 

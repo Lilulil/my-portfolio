@@ -11,6 +11,7 @@ Jalankan setelah data.js berubah:
 """
 import html
 import json
+import os
 import re
 from pathlib import Path
 
@@ -72,7 +73,9 @@ def tulis(jalur: Path, isi: str) -> bool:
     if jalur.exists() and jalur.read_text(encoding="utf-8") == isi:
         return False
     jalur.parent.mkdir(parents=True, exist_ok=True)
-    jalur.write_text(isi, encoding="utf-8")
+    tmp = jalur.with_suffix(jalur.suffix + ".tmp")
+    tmp.write_text(isi, encoding="utf-8")
+    os.replace(tmp, jalur)
     return True
 
 
