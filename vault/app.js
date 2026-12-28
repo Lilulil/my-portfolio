@@ -117,12 +117,19 @@ const cocok = x => !filterTipe || (filterTipe === '21+' ? x.adult : x.ty === fil
 const homeList = () => DATA.filter(cocok);
 const totalPages = () => Math.max(1, Math.ceil(homeList().length / perPage()));
 const gridHTML = () => homeList().slice((page - 1) * perPage(), page * perPage()).map((x,i)=>card(x,i)).join('');
+const pageNums = (tp, cur) => {
+  if (tp <= 7) return Array.from({length: tp}, (_, i) => i + 1);
+  if (cur <= 3) return [1, 2, 3, '…', tp];
+  if (cur >= tp - 2) return [1, '…', tp - 2, tp - 1, tp];
+  return [1, '…', cur - 1, cur, cur + 1, '…', tp];
+};
 function pagerHTML(){
   const tp = totalPages();
   if (tp <= 1) return '';
-  const nums = Array.from({length: tp}, (_,i) => i + 1);
   return `<button class="pg-arrow" data-pg="prev" aria-label="Halaman sebelumnya"${page === 1 ? ' disabled' : ''}>‹</button>` +
-    nums.map(n => `<button class="pg-num${n === page ? ' on' : ''}" data-pg="${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>`).join('') +
+    pageNums(tp, page).map(n => n === '…'
+      ? '<span class="pg-ell">…</span>'
+      : `<button class="pg-num${n === page ? ' on' : ''}" data-pg="${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>`).join('') +
     `<button class="pg-arrow" data-pg="next" aria-label="Halaman berikutnya"${page === tp ? ' disabled' : ''}>›</button>`;
 }
 function repaintGrid(scrollTo){
@@ -402,15 +409,12 @@ function filtered(){
 }
 function browsePager(tp){
   if (tp <= 1) return '';
-  const cur = state.page, out = [];
-  out.push(`<button class="pg-arrow" data-bp="prev" aria-label="Halaman sebelumnya"${cur === 1 ? ' disabled' : ''}>‹</button>`);
-  const tambah = n => out.push(`<button class="pg-num${n === cur ? ' on' : ''}" data-bp="${n}"${n === cur ? ' aria-current="page"' : ''}>${n}</button>`);
-  if (tp <= 7){ for (let i = 1; i <= tp; i++) tambah(i); }
-  else if (cur <= 3){ tambah(1); tambah(2); tambah(3); out.push('<span class="pg-ell">…</span>'); tambah(tp); }
-  else if (cur >= tp - 2){ tambah(1); out.push('<span class="pg-ell">…</span>'); tambah(tp-2); tambah(tp-1); tambah(tp); }
-  else { tambah(1); out.push('<span class="pg-ell">…</span>'); tambah(cur-1); tambah(cur); tambah(cur+1); out.push('<span class="pg-ell">…</span>'); tambah(tp); }
-  out.push(`<button class="pg-arrow" data-bp="next" aria-label="Halaman berikutnya"${cur === tp ? ' disabled' : ''}>›</button>`);
-  return out.join('');
+  const cur = state.page;
+  return `<button class="pg-arrow" data-bp="prev" aria-label="Halaman sebelumnya"${cur === 1 ? ' disabled' : ''}>‹</button>` +
+    pageNums(tp, cur).map(n => n === '…'
+      ? '<span class="pg-ell">…</span>'
+      : `<button class="pg-num${n === cur ? ' on' : ''}" data-bp="${n}"${n === cur ? ' aria-current="page"' : ''}>${n}</button>`).join('') +
+    `<button class="pg-arrow" data-bp="next" aria-label="Halaman berikutnya"${cur === tp ? ' disabled' : ''}>›</button>`;
 }
 const dsel = (key, opts, cur) => {
   const lbl = (opts.find(o => o[0] === cur) || opts[0])[1];

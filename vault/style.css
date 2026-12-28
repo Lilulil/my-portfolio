@@ -522,7 +522,8 @@ html[data-theme="light"] .cf-caption b,html[data-theme="light"] .rcard b{color:#
 @media (max-width:700px){ .chips.tipo{justify-content:flex-start} }
 
 /* pagination daftar komik */
-.pager{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:26px 0 10px}
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:nowrap;padding:26px 0 10px;overflow-x:auto;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
 .pager button{font-family:Rubik,Inter,system-ui,sans-serif;min-width:38px;height:38px;padding:0 12px;
   border-radius:10px;border:1px solid rgba(255,255,255,.09);background:#121a2a;color:#c9d3e6;
   font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;
