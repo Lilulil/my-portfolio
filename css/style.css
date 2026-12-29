@@ -2161,3 +2161,5 @@ span.error {
 #posts .portfolio-item-content p:last-child {
   margin-bottom: 0;
 }
+/* kartu tanpa tangkapan layar asli — disembunyikan, bukan dihapus (29 Des 2026) */
+.item.sembunyi{display:none !important}

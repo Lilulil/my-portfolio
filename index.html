@@ -219,7 +219,7 @@
               </div>
 
               <!-- Project 2: Shopify Catalog Sync -->
-              <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-scraping cat-automation">
+              <div class="item sembunyi web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-scraping cat-automation">
                 <div class="portfolio-item isotope-item">
               <a href="images/case-shopify-sync.webp" data-fancybox="gallery" class="card-media">
                     <img src="images/case-shopify-sync.webp" alt="Shopify storefront beside the Catalog Sync dashboard: 47 products, supplier price vs sell price with 20% markup, per-variant stock, sync runs" class="img-fluid card-img" width="1400" height="787" loading="lazy" decoding="async">
@@ -238,7 +238,7 @@
               <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-desktop cat-scraping">
                 <div class="portfolio-item isotope-item">
               <a href="images/case-manga-desktop-r2.svg" data-fancybox="gallery" class="card-media">
-                    <img src="images/case-manga-desktop-r2.svg" alt="Desktop manga scraper GUI: sources, HTTPX parser, Pillow WebP q65, Cloudflare R2 multipart upload, local HTML manifest" class="img-fluid card-img" width="800" height="450" loading="lazy" decoding="async">
+                    <img src="images/case-manga-desktop-r2.svg" alt="Desktop manga scraper GUI: sources, HTTPX parser, Pillow WebP q65, Cloudflare R2 multipart upload, local HTML manifest" class="img-fluid card-img" width="1400" height="868" loading="lazy" decoding="async">
                   </a>
             <div class="portfolio-item-content">
                       <h3>Standalone Desktop Manga Scraper &amp; Cloudflare R2 Pipeline</h3>
@@ -268,7 +268,7 @@
               <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-automation">
                 <div class="portfolio-item isotope-item">
               <a href="images/auto-apply-ss.webp" data-fancybox="gallery" class="card-media">
-                    <img src="images/auto-apply-ss.webp" alt="Auto-Apply Bot Demo" class="img-fluid card-img" width="1400" height="751" loading="lazy" decoding="async">
+                    <img src="images/auto-apply-ss.webp" alt="Auto-Apply Bot: 5 lamaran terkirim, 0 gagal, log dari sistem di VPS" class="img-fluid card-img" width="1400" height="588" loading="lazy" decoding="async">
                   </a>
             <div class="portfolio-item-content">
                       <h3>Auto-Apply Bot</h3>
@@ -277,6 +277,23 @@
                       <p>✅ Runs on its own every 3 hours via systemd timer, max 10 applications/day with randomised 1.5–4 minute gaps</p>
                       <p>✅ One application per HRD address (deduplicated), every send logged to SQLite, daily summary emailed to the applicant</p>
                       <p>⏱️ First batch: 5 applications delivered, 0 failures</p>
+                    </div>
+          </div>
+              </div>
+
+              <!-- Case Study: KomikVault AGC pipeline -->
+              <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-automation">
+                <div class="portfolio-item isotope-item">
+              <a href="images/case-komikvault.webp" data-fancybox="gallery" class="card-media">
+                    <img src="images/case-komikvault.webp" alt="KomikVault AGC pipeline: 4.200 seri, 21.900 chapter, media WebP 55 GB" class="img-fluid card-img" width="1400" height="615" loading="lazy" decoding="async">
+                  </a>
+            <div class="portfolio-item-content">
+                      <h3>Comic Aggregation Pipeline — 4.200 series, 21.9k chapters</h3>
+                      <p><strong>Tech:</strong> Python, SQLite, httpx, WebP pipeline, nginx, systemd, Cloudflare Tunnel</p>
+                      <p>Content pipeline that pulls series and chapters from two sources, deduplicates titles and alternate names in SQLite (UNIQUE on series + chapter), converts every page to WebP q65 — splitting strips longer than 16,383 px, the hard WebP limit — and serves 55 GB of media with per-chapter JSON manifests.</p>
+                      <p>✅ 4.200 series · 21.900 chapters indexed · incremental sync skips duplicates automatically</p>
+                      <p>✅ Sitemap generated for 20k+ URLs, IndexNow ping on every publish, prerendered detail pages for crawlers</p>
+                      <p>⏱️ Runs unattended on a 1-core VPS behind a Cloudflare Tunnel</p>
                     </div>
           </div>
               </div>
@@ -295,7 +312,7 @@
           </div>
               </div>
               <!-- Case Study: Automation Bot -->
-              <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-automation">
+              <div class="item sembunyi web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-automation">
                 <div class="portfolio-item isotope-item">
               <a href="images/case-bot.svg" data-fancybox="gallery" class="card-media">
                     <img src="images/case-bot.svg" alt="Automation bot dashboard: 112 cycles in 24h, 0 failed batches, action log" class="img-fluid card-img" width="800" height="450" loading="lazy" decoding="async">
@@ -313,8 +330,8 @@
               <!-- Case Study: AI Admin -->
               <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-automation">
                 <div class="portfolio-item isotope-item">
-              <a href="images/case-ai-admin.svg" data-fancybox="gallery" class="card-media">
-                    <img src="images/case-ai-admin.svg" alt="AI Admin flow: customer chat, Google Sheets order row, WhatsApp confirmation" class="img-fluid card-img" width="800" height="450" loading="lazy" decoding="async">
+              <a href="images/case-ai-admin.webp" data-fancybox="gallery" class="card-media">
+                    <img src="images/case-ai-admin.webp" alt="AI Admin: log chat pelanggan, order ke Google Sheets, konfirmasi WhatsApp" class="img-fluid card-img" width="1400" height="615" loading="lazy" decoding="async">
                   </a>
             <div class="portfolio-item-content">
                       <h3>AI Admin — chat, order, Sheets, WhatsApp</h3>
@@ -404,8 +421,8 @@
               <!-- Project 9: Edge AI Motion Classifier -->
               <div class="item web illustration col-sm-12 col-md-6 col-lg-6 isotope-mb-2 cat-web">
                 <div class="portfolio-item isotope-item">
-              <a href="images/case-motion.svg" data-fancybox="gallery" class="card-media">
-                    <img src="images/case-motion.svg" alt="Edge AI motion pipeline diagram: webcam, getUserMedia, MediaPipe Pose Landmarker, kinematic classifier, CodeIgniter 4 view" class="img-fluid card-img" width="1200" height="420" loading="lazy" decoding="async">
+              <a href="images/case-motion.webp" data-fancybox="gallery" class="card-media">
+                    <img src="images/case-motion.webp" alt="Edge AI motion pipeline diagram: webcam, getUserMedia, MediaPipe Pose Landmarker, kinematic classifier, CodeIgniter 4 view" class="img-fluid card-img" width="1200" height="420" loading="lazy" decoding="async">
                   </a>
             <div class="portfolio-item-content">
                       <h3>Edge AI Motion Classifier &amp; CI4 Pipeline</h3>
