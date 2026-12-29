@@ -272,10 +272,11 @@
                   </a>
             <div class="portfolio-item-content">
                       <h3>Auto-Apply Bot</h3>
-                      <p><strong>Tech:</strong> Python, SMTP, Excel, Gmail</p>
-                      <p>Automated job application bot that reads job listings from Excel, filters vacancies, and sends applications via Gmail.</p>
-                      <p>✅ 12 applications sent out of 33 vacancies</p>
-                      <p>⏱️ Automatic delay between applications</p>
+                      <p><strong>Tech:</strong> Python, httpx, SQLite, SMTP + Gmail App Password, systemd</p>
+                      <p>Job-application bot that pulls fresh vacancies from a job board's RSS feed, parses each posting to recover the HRD email address, scores the listing against the applicant's CV, then sends a tailored cover letter with the CV attached.</p>
+                      <p>✅ Runs on its own every 3 hours via systemd timer, max 10 applications/day with randomised 1.5–4 minute gaps</p>
+                      <p>✅ One application per HRD address (deduplicated), every send logged to SQLite, daily summary emailed to the applicant</p>
+                      <p>⏱️ First batch: 5 applications delivered, 0 failures</p>
                     </div>
           </div>
               </div>
