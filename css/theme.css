@@ -411,7 +411,7 @@ a:hover { color: #e8808e; }
 .cert-kicker {
   margin: 0 0 8px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -587,3 +587,7 @@ a.case-cta:hover, a.case-cta:focus { color: #fff; border-bottom-color: var(--acc
 @keyframes kartuMasuk { from { opacity: 0; transform: translateY(100px); } to { opacity: 1; transform: translateY(0); } }
 .portfolio-item.reveal-in, .cert-plate.reveal-in { animation: kartuMasuk 800ms ease backwards; }
 @media (prefers-reduced-motion: reduce) { .portfolio-item.reveal-ready, .cert-plate.reveal-ready { opacity: 1; } .portfolio-item.reveal-in, .cert-plate.reveal-in { animation: none; } }
+
+/* ikon sosial SVG inline (30 Des 2026) */
+.footer-site-social .soc-ico{width:40px;height:40px;display:block;vertical-align:middle}
+.footer-site-social a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
