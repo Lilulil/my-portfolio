@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ulil Abshor — Pengembang Python, Aplikasi Web & Otomasi (CV)</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, "Liberation Sans", sans-serif; color: #111; font-size: 9.6pt; line-height: 1.38; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2px; letter-spacing: .2px; }
+  .role { font-size: 10.6pt; font-weight: 700; margin-bottom: 3px; }
+  .contact { font-size: 8.8pt; color: #333; margin-bottom: 8px; }
+  .contact a { color: #111; text-decoration: none; }
+  h2 { font-size: 9.2pt; text-transform: uppercase; letter-spacing: 1px; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #999; }
+  p { margin: 0 0 5px; }
+  ul { margin: 0 0 6px; padding-left: 15px; }
+  li { margin-bottom: 1.5px; }
+  .job { margin-bottom: 7px; }
+  .job-title { font-weight: 700; }
+  .job-sub { color: #444; font-size: 8.8pt; }
+</style>
+</head>
+<body>
+
+<h1>ULIL ABSHOR</h1>
+<div class="role">Pengembang Python - Aplikasi Web &amp; Otomasi</div>
+<div class="contact">
+  Demak, Jawa Tengah, Indonesia | +62 819 5238 7500 | uabshor43@gmail.com<br>
+  ulil-abshor.my.id | github.com/Lilulil | linkedin.com/in/ulil-abshor-124810213
+</div>
+
+<h2>Ringkasan</h2>
+<p>Web developer dengan pengalaman 5-6 tahun membangun situs dan landing page, sekarang merilis aplikasi web Python dan otomasi. Dua demo live: aplikasi barang hilang dengan FastAPI dan 56 tes otomatis, serta sinkronisasi katalog Shopify yang mengisi toko dari feed pemasok (47 produk, 47 tes).</p>
+<p>Saya mengerjakan satu pekerjaan dari awal sampai akhir: menarik atau mengimpor data, menyimpannya, menampilkannya di aplikasi web, men-deploy-nya di VPS Linux di balik tunnel, dan menyerahkan tes supaya orang berikutnya bisa memercayainya.</p>
+
+<h2>Keahlian Inti</h2>
+<p><strong>Web:</strong> HTML, CSS, JavaScript, desain responsif, WordPress, Elementor, WooCommerce, Bootstrap, Git<br>
+<strong>Python:</strong> FastAPI, Jinja2, SQLite, pytest, pandas, HTTPX, BeautifulSoup4<br>
+<strong>Otomasi:</strong> n8n, Playwright, cron, systemd, REST/JSON API, bot WhatsApp dan Telegram<br>
+<strong>Data &amp; API:</strong> Shopify Admin GraphQL API, Google Sheets API, Cloudflare R2 (S3), web scraping, pipeline dedupe<br>
+<strong>AI:</strong> Claude API / [OI] API, RAG, vector search<br>
+<strong>Ops:</strong> Linux VPS, Nginx, Cloudflare Tunnel, systemd, dokumentasi teknis</p>
+
+<h2>Proyek Terpilih</h2>
+
+<div class="job">
+  <div class="job-title">Sinkronisasi Katalog Shopify</div>
+  <div class="job-sub">Python, FastAPI, Shopify Admin GraphQL API, SQLite<br>shopify.ulil-abshor.my.id | lilu-studio.myshopify.com</div>
+  <ul>
+    <li>Mengimpor katalog pemasok ke Shopify lewat productSet: varian, koleksi, dan stok per varian.</li>
+    <li>Aturan bisnis: markup ritel 20%, produk habis otomatis tidak ditayangkan, setiap perubahan harga pemasok dicatat.</li>
+    <li>47 produk, 46 tayang, 47 tes otomatis; menjalankan ulang tidak membuat duplikat.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="job-title">Lapor Barang Hilang - Aplikasi Web Barang Hilang &amp; Temuan</div>
+  <div class="job-sub">Python, FastAPI, Jinja2, SQLite, Bootstrap<br>lapor.ulil-abshor.my.id</div>
+  <ul>
+    <li>Papan barang hilang &amp; temuan yang dirender server: laporan dengan foto, pencarian, filter kategori, dan kontak WhatsApp.</li>
+    <li>Keamanan: rate limit per IP, kolom honeypot, login admin ber-hash, cookie aman di balik proxy, unggahan tanpa EXIF.</li>
+    <li>56 tes otomatis; di-deploy di domain sendiri lewat Cloudflare Tunnel.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="job-title">Scraper Manga Desktop Mandiri &amp; Pipeline Cloudflare R2</div>
+  <div class="job-sub">Python, CustomTkinter, Pillow, HTTPX, BeautifulSoup4</div>
+  <ul>
+    <li>Aplikasi GUI Windows yang scrape tiga sumber, mengubah setiap halaman ke WebP (kualitas 65), dan multipart-upload ke Cloudflare R2.</li>
+    <li>Threading latar non-blocking; .exe portabel tanpa dependensi eksternal.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="job-title">Bot Otomasi - API game browser</div>
+  <div class="job-sub">Python, REST, cron</div>
+  <ul>
+    <li>Membongkar API privat dan login tanda tangan wallet; loop terjadwal berjalan 112 siklus dalam 24 jam dengan 0 batch gagal.</li>
+    <li>Aturan keamanan: batas minimum token, stok dipesan, berhenti bila sesi diambil alih; setiap aksi dicatat dan di-alert ke Telegram.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="job-title">Classifier Gerak Edge AI</div>
+  <div class="job-sub">MediaPipe, WebAssembly, CodeIgniter 4</div>
+  <ul>
+    <li>Classifier pose berjalan penuh di browser (33 landmark 3D, 12-22 ms per frame); hanya ~120 B event status yang sampai ke backend PHP.</li>
+  </ul>
+</div>
+
+<h2>Pengalaman</h2>
+<div class="job">
+  <div class="job-title">Operasional E-commerce - Luna Lumina | 2024 - 2025</div>
+  <ul>
+    <li>Menjalankan operasional toko dan optimasi listing; menangani layanan pelanggan dalam bahasa Inggris.</li>
+    <li>Menaikkan penjualan bulanan dari $250 ke $3.000+ lewat kualitas listing, uji harga, dan respons lebih cepat.</li>
+  </ul>
+</div>
+
+<h2>Sertifikasi</h2>
+<ul>
+  <li>International Joint Lecture - Cybersecurity &amp; AI for Academic Transformation, Universitas Semarang x National United University Taiwan (2026)</li>
+  <li>Frontend Web Development - MySkill (2025)</li>
+  <li>Artificial Intelligence Specialization - MySkill (2025)</li>
+  <li>WordPress Development - MySkill (2025)</li>
+  <li>Website Development Fundamentals - MySkill (2025)</li>
+  <li>Multimedia Production - BLKK Semarang (2021)</li>
+</ul>
+
+<h2>Bahasa</h2>
+<p>Indonesia (native), Inggris (profesional)</p>
+
+<h2>Ketersediaan</h2>
+<p>Freelance dan kerja remote, di mana saja</p>
+
+</body>
+</html>
